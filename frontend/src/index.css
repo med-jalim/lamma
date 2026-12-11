@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/*
+  Couleurs et polices de LAMMA, déclarées une seule fois.
+  Tailwind crée automatiquement les classes : bg-orange, text-encre, font-titre, etc.
+*/
+@theme {
+  --color-orange: #F07A1E;      /* Orange amère : actions principales */
+  --color-menthe: #2F7D5B;      /* Menthe : confirmations, liens */
+  --color-menthe-pale: #EAF4EC; /* Menthe pâle : fonds et en-têtes */
+  --color-encre: #1F2A1A;       /* Encre : titres et texte */
+  --color-grenade: #C8323C;     /* Grenade : erreurs */
+
+  --font-titre: "Marhey", sans-serif;
+  --font-texte: "Readex Pro", sans-serif;
+}
+
+body {
+  @apply bg-menthe-pale text-encre font-texte;
+}

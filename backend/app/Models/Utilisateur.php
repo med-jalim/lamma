@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+
+/*
+  Modèle UTILISATEUR.
+  Il hérite de Authenticatable pour pouvoir se connecter,
+  et utilise HasApiTokens (Sanctum) pour recevoir un jeton de connexion.
+*/
+class Utilisateur extends Authenticatable
+{
+    use HasApiTokens, Notifiable;
+
+    protected $table = 'utilisateurs';
+
+    // Colonnes que l'on peut remplir en une fois (protection contre l'envoi de champs non prévus)
+    protected $fillable = [
+        'nom', 'prenom', 'email', 'password',
+        'photo', 'bio', 'telephone', 'fuseau', 'langue',
+    ];
+
+    // Colonnes jamais renvoyées dans les réponses JSON
+    protected $hidden = ['password', 'remember_token'];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed', // le mot de passe est haché automatiquement
+        ];
+    }
+
+    // Les événements que j'organise (ORGANISER)
+    public function evenementsOrganises(): HasMany
+    {
+        return $this->hasMany(Evenement::class, 'organisateur_id');
+    }
+
+    // Les événements où je suis co-organisateur (CO_ORGANISER)
+    public function evenementsCoOrganises(): BelongsToMany
+    {
+        return $this->belongsToMany(Evenement::class, 'co_organisateurs')->withTimestamps();
+    }
+
+    // Les invitations que j'ai reçues (RECEVOIR)
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(Invitation::class);
+    }
+
+    // Les tâches dont je suis responsable (ASSIGNER)
+    public function taches(): HasMany
+    {
+        return $this->hasMany(Tache::class, 'responsable_id');
+    }
+
+    public function estAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+}
