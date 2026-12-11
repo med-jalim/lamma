@@ -96,8 +96,8 @@ return [
         'users' => [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
-            'expire' => 60,
-            'throttle' => 60,
+            'expire' => 60,   // lien de réinitialisation valable 60 minutes (AUT-04)
+            'throttle' => 60, // une nouvelle demande au plus toutes les 60 secondes
         ],
     ],
 
@@ -111,6 +111,11 @@ return [
     | confirmation screen. By default, the timeout lasts for three hours.
     |
     */
+
+    // Durée de validité du lien de vérification de l'adresse : 24 heures (AUT-02)
+    'verification' => [
+        'expire' => 1440, // en minutes
+    ],
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 

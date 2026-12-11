@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Notifications\ReinitialisationMotDePasse;
+use App\Notifications\VerificationEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -10,10 +13,11 @@ use Laravel\Sanctum\HasApiTokens;
 
 /*
   Modèle UTILISATEUR.
-  Il hérite de Authenticatable pour pouvoir se connecter,
-  et utilise HasApiTokens (Sanctum) pour recevoir un jeton de connexion.
+  - Authenticatable : il peut se connecter.
+  - MustVerifyEmail : son adresse e-mail doit être vérifiée.
+  - HasApiTokens (Sanctum) : il reçoit un jeton de connexion.
 */
-class Utilisateur extends Authenticatable
+class Utilisateur extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens, Notifiable;
 
@@ -58,6 +62,18 @@ class Utilisateur extends Authenticatable
     public function taches(): HasMany
     {
         return $this->hasMany(Tache::class, 'responsable_id');
+    }
+
+    // Envoie notre e-mail de vérification en français (à la place de celui de Laravel)
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerificationEmail);
+    }
+
+    // Envoie notre e-mail de réinitialisation en français
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ReinitialisationMotDePasse($token));
     }
 
     public function estAdmin(): bool
