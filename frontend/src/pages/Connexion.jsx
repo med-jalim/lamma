@@ -59,7 +59,6 @@ function Connexion() {
 
   return (
     <MiseEnPageCompte
-      etape="01 — Connexion"
       titre="Content de vous revoir."
       sousTitre="Vos événements, vos invités et vos tâches vous attendent."
     >

@@ -45,7 +45,6 @@ function ReinitialiserMotDePasse() {
 
   return (
     <MiseEnPageCompte
-      etape="04 — Nouveau mot de passe"
       titre="On repart à neuf."
       sousTitre={`Choisissez un nouveau mot de passe pour ${parametres.get('email') ?? 'votre compte'}.`}
     >

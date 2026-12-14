@@ -35,7 +35,6 @@ function MotDePasseOublie() {
 
   return (
     <MiseEnPageCompte
-      etape="04 — Mot de passe oublié"
       titre="Ça arrive à tout le monde."
       sousTitre="Entrez votre adresse : nous vous envoyons un lien pour choisir un nouveau mot de passe."
     >

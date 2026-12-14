@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import RouteProtegee from './components/RouteProtegee'
 import RoutePublique from './components/RoutePublique'
+import ZoneCompte from './components/ZoneCompte'
 import Connexion from './pages/Connexion'
 import Inscription from './pages/Inscription'
 import MotDePasseOublie from './pages/MotDePasseOublie'
@@ -27,11 +28,14 @@ function App() {
           {/* Page publique d'un événement (EVT-08), sans compte */}
           <Route path="/e/:jeton" element={<PagePublique />} />
 
-          {/* Pages de compte (pour les visiteurs non connectés) */}
-          <Route path="/connexion" element={<RoutePublique><Connexion /></RoutePublique>} />
-          <Route path="/inscription" element={<RoutePublique><Inscription /></RoutePublique>} />
-          <Route path="/mot-de-passe-oublie" element={<RoutePublique><MotDePasseOublie /></RoutePublique>} />
-          <Route path="/reinitialiser-mot-de-passe" element={<ReinitialiserMotDePasse />} />
+          {/* Pages de compte (pour les visiteurs non connectés).
+              Elles partagent le même cadre ZoneCompte, qui reste affiché d'une page à l'autre. */}
+          <Route element={<ZoneCompte />}>
+            <Route path="/connexion" element={<RoutePublique><Connexion /></RoutePublique>} />
+            <Route path="/inscription" element={<RoutePublique><Inscription /></RoutePublique>} />
+            <Route path="/mot-de-passe-oublie" element={<RoutePublique><MotDePasseOublie /></RoutePublique>} />
+            <Route path="/reinitialiser-mot-de-passe" element={<ReinitialiserMotDePasse />} />
+          </Route>
 
           {/* Adresse inconnue : retour à l'accueil */}
           <Route path="*" element={<Navigate to="/" replace />} />

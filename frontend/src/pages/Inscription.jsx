@@ -47,7 +47,7 @@ function Inscription() {
   // Après l'inscription : on demande d'ouvrir l'e-mail de vérification
   if (compteCree) {
     return (
-      <MiseEnPageCompte etape="03 — Vérification" titre="Ouvrez votre boîte mail.">
+      <MiseEnPageCompte titre="Ouvrez votre boîte mail.">
         <div className="rounded-2xl bg-creme p-6">
           <MailCheck size={40} className="text-menthe" />
           <p className="mt-4">
@@ -67,7 +67,6 @@ function Inscription() {
 
   return (
     <MiseEnPageCompte
-      etape="02 — Inscription"
       titre="Rassemblez votre monde."
       sousTitre="Un compte gratuit pour organiser vos fêtes, repas et sorties entre proches."
     >
