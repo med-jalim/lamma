@@ -25,7 +25,7 @@ class EvenementsTest extends TestCase
         // On fixe « aujourd'hui » au 1er décembre 2026 : les dates de janvier 2027 restent dans le futur
         $this->travelTo('2026-12-01 10:00');
 
-        $this->categorie = Categorie::create(['libelle' => 'Anniversaire', 'icone' => 'cake']);
+        $this->categorie = Categorie::firstOrCreate(['libelle' => 'Anniversaire'], ['icone' => 'cake']);
     }
 
     // Crée un utilisateur vérifié

@@ -38,7 +38,7 @@ class EmailsTest extends TestCase
         $this->organisateur = Utilisateur::create(['nom' => 'Elazzaoui', 'prenom' => 'Nihad', 'email' => 'nihad@lamma.test', 'password' => 'MotDePasse1']);
         $this->organisateur->markEmailAsVerified();
 
-        $categorie = Categorie::create(['libelle' => 'Anniversaire', 'icone' => 'cake']);
+        $categorie = Categorie::firstOrCreate(['libelle' => 'Anniversaire'], ['icone' => 'cake']);
         $id = $this->actingAs($this->organisateur)->postJson('/evenements', [
             'categorie_id' => $categorie->id,
             'titre' => 'Anniversaire de Sara',
