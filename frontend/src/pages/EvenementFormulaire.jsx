@@ -98,7 +98,12 @@ function EvenementFormulaire() {
     if (mouvementReduit()) {
       return
     }
-    const animation = animate(ecran.current, { x: [sens * 40, 0], opacity: [0, 1], duration: 500, ease: 'outExpo' })
+    const animation = animate(ecran.current, {
+      x: [sens * 40, 0], opacity: [0, 1], duration: 500, ease: 'outExpo',
+      // À la fin, on retire le « transform » laissé par l'animation :
+      // sinon la fenêtre du calendrier (position fixed) ne pourrait pas se coller en bas de l'écran du téléphone
+      onComplete: () => ecran.current?.style.removeProperty('transform'),
+    })
     return () => animation.pause()
   }, [etape, sens])
 

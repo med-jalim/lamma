@@ -123,78 +123,85 @@ function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansP
 
       {erreur && <p id={`${name}-erreur`} className="apparaitre mt-1.5 text-sm text-grenade">{erreur}</p>}
 
-      {/* La fenêtre du calendrier.
-          Sur téléphone elle s'ouvre dans la page (elle pousse la suite vers le bas),
-          pour ne pas passer sous la barre de boutons collée en bas de l'écran. */}
+      {/* La fenêtre, comme celle du navigateur : le calendrier à gauche, l'heure à droite.
+          Ordinateur : elle flotte sous le champ.
+          Téléphone : elle monte du bas de l'écran, avec un fond sombre derrière (on touche le fond pour fermer). */}
       {ouvert && (
-        <div
-          role="dialog"
-          aria-label={`${label} : choisir une date`}
-          onKeyDown={(evenement) => evenement.key === 'Escape' && fermer()}
-          className={`menu-ouvert z-30 mt-2 w-full sm:absolute sm:w-[22rem] ${aDroite ? 'sm:right-0' : 'sm:left-0'} rounded-2xl border border-encre/10 bg-creme p-4 shadow-md shadow-encre/5`}
-        >
-          {/* Mois affiché et flèches pour changer de mois */}
-          <div className="flex items-center justify-between">
-            <button type="button" onClick={() => changerMois(-1)} aria-label="Mois précédent"
-              className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg hover:bg-encre/5">
-              <ChevronLeft size={18} />
-            </button>
-            <p aria-live="polite" className="font-medium capitalize">{titreMois}</p>
-            <button type="button" onClick={() => changerMois(1)} aria-label="Mois suivant"
-              className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg hover:bg-encre/5">
-              <ChevronRight size={18} />
-            </button>
-          </div>
+        <>
+          <div onClick={fermer} className="fixed inset-0 z-40 bg-encre/30 sm:hidden" />
 
-          {/* Noms des jours puis les jours du mois */}
-          <div className="mt-3 grid grid-cols-7 text-center text-xs text-encre/50">
-            {nomsJours.map((nom) => <span key={nom} className="py-1">{nom}</span>)}
-          </div>
-          <div ref={grille} onKeyDown={clavierGrille} className="grid grid-cols-7 gap-1">
-            {cases.map((numero, index) => {
-              if (!numero) {
-                return <span key={`vide-${index}`} />
-              }
-              const texte = texteJour(mois.annee, mois.mois, numero)
-              const choisi = texte === jour
-              const interdit = premierJour && texte < premierJour
-              return (
-                <button
-                  key={texte}
-                  type="button"
-                  data-jour={numero}
-                  onClick={() => choisirJour(texte)}
-                  disabled={interdit}
-                  aria-pressed={choisi}
-                  aria-label={new Date(mois.annee, mois.mois, numero).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
-                  className={`h-9 cursor-pointer rounded-lg text-sm tabular-nums transition-colors disabled:cursor-not-allowed disabled:text-encre/20
-                    ${choisi ? 'bg-encre font-medium text-creme' : 'enabled:hover:bg-menthe-pale'}
-                    ${texte === aujourdhui && !choisi ? 'font-medium text-orange' : ''}`}
-                >
-                  {numero}
+          <div
+            role="dialog"
+            aria-label={`${label} : choisir une date`}
+            onKeyDown={(evenement) => evenement.key === 'Escape' && fermer()}
+            className={`menu-ouvert fixed inset-x-0 bottom-0 z-50 rounded-t-3xl bg-creme p-3 pb-6 shadow-2xl
+              sm:absolute sm:inset-x-auto sm:bottom-auto sm:mt-2 sm:w-max sm:rounded-2xl sm:border sm:border-encre/10 sm:p-4 sm:shadow-md sm:shadow-encre/5
+              ${aDroite ? 'sm:right-0' : 'sm:left-0'}`}
+          >
+            <div className="flex justify-center gap-3">
+              {/* Le calendrier */}
+              <div>
+                <div className="flex items-center justify-between">
+                  <button type="button" onClick={() => changerMois(-1)} aria-label="Mois précédent"
+                    className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg hover:bg-encre/5">
+                    <ChevronLeft size={18} />
+                  </button>
+                  <p aria-live="polite" className="text-sm font-medium capitalize">{titreMois}</p>
+                  <button type="button" onClick={() => changerMois(1)} aria-label="Mois suivant"
+                    className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg hover:bg-encre/5">
+                    <ChevronRight size={18} />
+                  </button>
+                </div>
+
+                <div className="mt-2 grid grid-cols-7 gap-0.5 text-center text-xs text-encre/50">
+                  {nomsJours.map((nom) => <span key={nom} className="py-1">{nom}</span>)}
+                </div>
+                <div ref={grille} onKeyDown={clavierGrille} className="grid grid-cols-7 gap-0.5">
+                  {cases.map((numero, index) => {
+                    if (!numero) {
+                      return <span key={`vide-${index}`} />
+                    }
+                    const texte = texteJour(mois.annee, mois.mois, numero)
+                    const choisi = texte === jour
+                    const interdit = premierJour && texte < premierJour
+                    return (
+                      <button
+                        key={texte}
+                        type="button"
+                        data-jour={numero}
+                        onClick={() => choisirJour(texte)}
+                        disabled={interdit}
+                        aria-pressed={choisi}
+                        aria-label={new Date(mois.annee, mois.mois, numero).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+                        className={`h-9 w-8 cursor-pointer rounded-lg text-sm tabular-nums transition-colors disabled:cursor-not-allowed disabled:text-encre/20 sm:w-9
+                          ${choisi ? 'bg-encre font-medium text-creme' : 'enabled:hover:bg-menthe-pale'}
+                          ${texte === aujourdhui && !choisi ? 'font-medium text-orange' : ''}`}
+                      >
+                        {numero}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* L'heure : deux colonnes (heures, minutes) */}
+              <ChoixHeure heure={heure} onChange={choisirHeure} />
+            </div>
+
+            <div className="mt-3 flex items-center justify-between gap-3 border-t border-encre/10 pt-3">
+              {valeur ? (
+                <button type="button" onClick={() => onChange('')}
+                  className="cursor-pointer text-sm text-encre/60 underline-offset-4 hover:underline">
+                  Effacer
                 </button>
-              )
-            })}
-          </div>
-
-          {/* L'heure (grille + minutes), puis un bouton pour fermer */}
-          <div className="mt-4 border-t border-encre/10 pt-4">
-            <ChoixHeure heure={heure} onChange={choisirHeure} />
-          </div>
-
-          <div className="mt-4 flex items-center justify-between gap-3">
-            {valeur ? (
-              <button type="button" onClick={() => onChange('')}
-                className="cursor-pointer text-sm text-encre/60 underline-offset-4 hover:underline">
-                Effacer
+              ) : <span />}
+              <button type="button" onClick={fermer}
+                className="h-10 cursor-pointer rounded-xl bg-encre px-6 text-sm font-medium text-creme transition hover:bg-encre/90">
+                OK
               </button>
-            ) : <span />}
-            <button type="button" onClick={fermer}
-              className="h-11 cursor-pointer rounded-xl bg-encre px-6 text-sm font-medium text-creme transition hover:bg-encre/90">
-              OK
-            </button>
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   )
