@@ -30,9 +30,10 @@ class Evenement extends Model
     protected function casts(): array
     {
         return [
-            // Format « 2026-12-20T19:00 » : celui des champs date et heure du navigateur
-            'date_debut' => 'datetime:Y-m-d\TH:i',
-            'date_fin' => 'datetime:Y-m-d\TH:i',
+            // Enregistrées au format standard « 2026-12-20 19:00:00 » pour pouvoir les comparer.
+            // EvenementResource les renvoie à React au format « 2026-12-20T19:00 ».
+            'date_debut' => 'datetime',
+            'date_fin' => 'datetime',
             'capacite' => 'integer',
             'max_accompagnants' => 'integer',
             'budget_prevu' => 'decimal:2',
