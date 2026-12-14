@@ -21,12 +21,9 @@ class VerificationEmail extends VerifyEmail implements ShouldQueue
         // verificationUrl() vient de VerifyEmail : lien signé valable 24 h
         $lien = $this->verificationUrl($notifiable);
 
+        // view() : on utilise notre propre mise en page (resources/views/emails)
         return (new MailMessage)
-            ->subject('Bienvenue sur Lamma : vérifiez votre adresse')
-            ->greeting('Bonjour '.$notifiable->prenom.' !')
-            ->line('Merci de votre inscription sur Lamma. Cliquez sur le bouton pour activer votre compte.')
-            ->action('Vérifier mon adresse', $lien)
-            ->line('Ce lien est valable 24 heures.')
-            ->salutation('À bientôt sur Lamma');
+            ->subject('Bienvenue sur Lamma : activez votre compte')
+            ->view('emails.verification', ['prenom' => $notifiable->prenom, 'lien' => $lien]);
     }
 }

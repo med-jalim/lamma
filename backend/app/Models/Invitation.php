@@ -37,6 +37,12 @@ class Invitation extends Model
         return $this->belongsTo(Utilisateur::class);
     }
 
+    // Lien personnel de l'invité : il ouvre sa page de réponse, sans compte (module INV)
+    public function lienPersonnel(): string
+    {
+        return config('app.frontend_url').'/invitation/'.$this->jeton;
+    }
+
     // Nombre de places que prend cette invitation : l'invité plus ses accompagnants
     public function places(): int
     {

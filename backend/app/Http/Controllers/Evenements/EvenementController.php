@@ -7,10 +7,13 @@ use App\Http\Requests\Evenements\AnnulationRequest;
 use App\Http\Requests\Evenements\EvenementRequest;
 use App\Http\Resources\EvenementResource;
 use App\Models\Evenement;
+use App\Notifications\EvenementAnnule;
+use App\Notifications\EvenementModifie;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -99,7 +102,15 @@ class EvenementController extends Controller
         }
 
         $evenement->update($request->validated());
-        // Vague suivante (INV) : prévenir les invités si la date ou le lieu a changé
+
+        // EVT-04 : si la date ou le lieu a changé, on prévient chaque invité par e-mail
+        $changementImportant = $evenement->wasChanged(['date_debut', 'date_fin', 'lieu_nom', 'lieu_adresse']);
+        if ($changementImportant && $evenement->statut !== 'brouillon') {
+            foreach ($evenement->invitationsAPrevenir() as $invitation) {
+                Notification::route('mail', $invitation->email)
+                    ->notify(new EvenementModifie($evenement, $invitation));
+            }
+        }
 
         return new EvenementResource($evenement->load('categorie'));
     }
@@ -151,7 +162,11 @@ class EvenementController extends Controller
         $evenement->statut = 'annule';
         $evenement->motif_annulation = $request->validated('motif');
         $evenement->save();
-        // Vague suivante (INV) : envoyer le motif à tous les invités
+
+        // O7 : chaque invité reçoit le motif de l'annulation par e-mail
+        foreach ($evenement->invitationsAPrevenir() as $invitation) {
+            Notification::route('mail', $invitation->email)->notify(new EvenementAnnule($evenement));
+        }
 
         return new EvenementResource($evenement->load('categorie'));
     }

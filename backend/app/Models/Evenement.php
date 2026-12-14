@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -111,6 +112,22 @@ class Evenement extends Model
     }
 
     // Statuts dans lesquels l'événement peut encore être modifié
+    // Les invités à prévenir d'un changement : tous, sauf ceux qui ont refusé
+    public function invitationsAPrevenir(): Collection
+    {
+        return $this->invitations()->where('statut', '!=', 'declinee')->get();
+    }
+
+    // Date lisible en français pour les e-mails, par exemple « samedi 20 décembre 2026 à 19h30 »
+    public function dateEnClair(): string
+    {
+        if ($this->date_debut === null) {
+            return 'Date à définir';
+        }
+
+        return $this->date_debut->locale('fr')->translatedFormat('l j F Y \à H\hi');
+    }
+
     public function estModifiable(): bool
     {
         return in_array($this->statut, ['brouillon', 'publie', 'en_cours']);
