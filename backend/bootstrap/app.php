@@ -9,6 +9,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
+        // Pas de préfixe « /api » : l'API a son propre domaine (api.uselamma.com)
+        apiPrefix: '',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
@@ -18,7 +20,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
+        // Le backend est uniquement une API : les erreurs sont toujours renvoyées en JSON
+        $exceptions->shouldRenderJsonWhen(fn (Request $request) => true);
     })->create();

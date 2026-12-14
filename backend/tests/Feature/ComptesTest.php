@@ -52,7 +52,7 @@ class ComptesTest extends TestCase
     {
         Notification::fake();
 
-        $reponse = $this->postJson('/api/inscription', [
+        $reponse = $this->postJson('/inscription', [
             'nom' => 'Alaoui',
             'prenom' => 'Sara',
             'email' => 'sara@test.ma',
@@ -69,7 +69,7 @@ class ComptesTest extends TestCase
 
     public function test_inscription_refuse_un_mot_de_passe_sans_majuscule_ni_chiffre(): void
     {
-        $reponse = $this->postJson('/api/inscription', [
+        $reponse = $this->postJson('/inscription', [
             'nom' => 'Alaoui',
             'prenom' => 'Sara',
             'email' => 'sara@test.ma',
@@ -84,7 +84,7 @@ class ComptesTest extends TestCase
     {
         $this->creerUtilisateur();
 
-        $reponse = $this->postJson('/api/inscription', [
+        $reponse = $this->postJson('/inscription', [
             'nom' => 'Autre',
             'prenom' => 'Personne',
             'email' => 'sara@test.ma',
@@ -136,7 +136,7 @@ class ComptesTest extends TestCase
     {
         $this->creerUtilisateur(verifie: false);
 
-        $reponse = $this->postJson('/api/connexion', ['email' => 'sara@test.ma', 'password' => 'MotDePasse1']);
+        $reponse = $this->postJson('/connexion', ['email' => 'sara@test.ma', 'password' => 'MotDePasse1']);
 
         $reponse->assertForbidden()->assertJson(['email_non_verifie' => true]);
     }
@@ -145,7 +145,7 @@ class ComptesTest extends TestCase
     {
         $this->creerUtilisateur();
 
-        $reponse = $this->postJson('/api/connexion', ['email' => 'sara@test.ma', 'password' => 'Faux12345']);
+        $reponse = $this->postJson('/connexion', ['email' => 'sara@test.ma', 'password' => 'Faux12345']);
 
         $reponse->assertStatus(422)->assertJsonValidationErrors('email');
     }
@@ -156,7 +156,7 @@ class ComptesTest extends TestCase
         $utilisateur->statut_compte = 'suspendu';
         $utilisateur->save();
 
-        $reponse = $this->postJson('/api/connexion', ['email' => 'sara@test.ma', 'password' => 'MotDePasse1']);
+        $reponse = $this->postJson('/connexion', ['email' => 'sara@test.ma', 'password' => 'MotDePasse1']);
 
         $reponse->assertForbidden();
     }
@@ -166,23 +166,23 @@ class ComptesTest extends TestCase
         $this->creerUtilisateur();
 
         // 1. Connexion : on reçoit un jeton
-        $jeton = $this->postJson('/api/connexion', ['email' => 'sara@test.ma', 'password' => 'MotDePasse1'])
+        $jeton = $this->postJson('/connexion', ['email' => 'sara@test.ma', 'password' => 'MotDePasse1'])
             ->assertOk()
             ->assertJsonMissingPath('utilisateur.password') // le mot de passe n'est jamais renvoyé
             ->json('token');
 
         // 2. Le jeton donne accès aux routes protégées
-        $this->withToken($jeton)->getJson('/api/moi')->assertOk()->assertJson(['email' => 'sara@test.ma']);
+        $this->withToken($jeton)->getJson('/moi')->assertOk()->assertJson(['email' => 'sara@test.ma']);
 
         // 3. Déconnexion : le jeton est supprimé
-        $this->withToken($jeton)->postJson('/api/deconnexion')->assertOk();
+        $this->withToken($jeton)->postJson('/deconnexion')->assertOk();
         $this->app['auth']->forgetGuards(); // oublie l'utilisateur gardé en mémoire pendant le test
-        $this->withToken($jeton)->getJson('/api/moi')->assertUnauthorized();
+        $this->withToken($jeton)->getJson('/moi')->assertUnauthorized();
     }
 
     public function test_route_protegee_sans_jeton(): void
     {
-        $this->getJson('/api/moi')->assertUnauthorized();
+        $this->getJson('/moi')->assertUnauthorized();
     }
 
     // ----- AUT-04 : mot de passe oublié -----
@@ -192,14 +192,14 @@ class ComptesTest extends TestCase
         Notification::fake();
         $utilisateur = $this->creerUtilisateur();
 
-        $this->postJson('/api/mot-de-passe/oublie', ['email' => 'sara@test.ma'])->assertOk();
+        $this->postJson('/mot-de-passe/oublie', ['email' => 'sara@test.ma'])->assertOk();
 
         Notification::assertSentTo($utilisateur, ReinitialisationMotDePasse::class);
     }
 
     public function test_mot_de_passe_oublie_ne_revele_pas_si_l_adresse_existe(): void
     {
-        $this->postJson('/api/mot-de-passe/oublie', ['email' => 'inconnu@test.ma'])->assertOk();
+        $this->postJson('/mot-de-passe/oublie', ['email' => 'inconnu@test.ma'])->assertOk();
     }
 
     public function test_reinitialisation_change_le_mot_de_passe_et_deconnecte_partout(): void
@@ -208,7 +208,7 @@ class ComptesTest extends TestCase
         $utilisateur->createToken('ancien-appareil');
         $jeton = Password::createToken($utilisateur); // le jeton qui serait dans l'e-mail
 
-        $this->postJson('/api/mot-de-passe/reinitialiser', [
+        $this->postJson('/mot-de-passe/reinitialiser', [
             'token' => $jeton,
             'email' => 'sara@test.ma',
             'password' => 'NouveauMdp2',
@@ -216,14 +216,14 @@ class ComptesTest extends TestCase
         ])->assertOk();
 
         $this->assertEquals(0, $utilisateur->tokens()->count());
-        $this->postJson('/api/connexion', ['email' => 'sara@test.ma', 'password' => 'NouveauMdp2'])->assertOk();
+        $this->postJson('/connexion', ['email' => 'sara@test.ma', 'password' => 'NouveauMdp2'])->assertOk();
     }
 
     public function test_reinitialisation_refusee_avec_un_faux_jeton(): void
     {
         $this->creerUtilisateur();
 
-        $this->postJson('/api/mot-de-passe/reinitialiser', [
+        $this->postJson('/mot-de-passe/reinitialiser', [
             'token' => 'faux-jeton',
             'email' => 'sara@test.ma',
             'password' => 'NouveauMdp2',

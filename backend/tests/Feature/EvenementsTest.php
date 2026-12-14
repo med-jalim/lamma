@@ -52,7 +52,7 @@ class EvenementsTest extends TestCase
     private function creerEvenement(Utilisateur $organisateur, array $changements = []): int
     {
         return $this->actingAs($organisateur)
-            ->postJson('/api/evenements', $this->donneesCompletes($changements))
+            ->postJson('/evenements', $this->donneesCompletes($changements))
             ->json('data.id');
     }
 
@@ -62,7 +62,7 @@ class EvenementsTest extends TestCase
     {
         $sara = $this->creerUtilisateur('sara@test.ma');
 
-        $reponse = $this->actingAs($sara)->postJson('/api/evenements', $this->donneesCompletes());
+        $reponse = $this->actingAs($sara)->postJson('/evenements', $this->donneesCompletes());
 
         $reponse->assertCreated()
             ->assertJsonPath('data.statut', 'brouillon')
@@ -74,7 +74,7 @@ class EvenementsTest extends TestCase
     {
         $sara = $this->creerUtilisateur('sara@test.ma');
 
-        $this->actingAs($sara)->postJson('/api/evenements', [
+        $this->actingAs($sara)->postJson('/evenements', [
             'categorie_id' => $this->categorie->id,
             'titre' => 'Idée de sortie',
             'max_accompagnants' => 0,
@@ -87,13 +87,13 @@ class EvenementsTest extends TestCase
         $sara = $this->creerUtilisateur('sara@test.ma');
 
         $this->actingAs($sara)
-            ->postJson('/api/evenements', $this->donneesCompletes(['date_fin' => '2027-01-10T18:00']))
+            ->postJson('/evenements', $this->donneesCompletes(['date_fin' => '2027-01-10T18:00']))
             ->assertStatus(422)->assertJsonValidationErrors('date_fin');
     }
 
     public function test_il_faut_etre_connecte(): void
     {
-        $this->postJson('/api/evenements', $this->donneesCompletes())->assertUnauthorized();
+        $this->postJson('/evenements', $this->donneesCompletes())->assertUnauthorized();
     }
 
     // ----- EVT-03 / O4 : publication -----
@@ -103,7 +103,7 @@ class EvenementsTest extends TestCase
         $sara = $this->creerUtilisateur('sara@test.ma');
         $id = $this->creerEvenement($sara);
 
-        $reponse = $this->actingAs($sara)->postJson("/api/evenements/$id/publier");
+        $reponse = $this->actingAs($sara)->postJson("/evenements/$id/publier");
 
         $reponse->assertOk()->assertJsonPath('data.statut', 'publie');
         $this->assertEquals(40, strlen($reponse->json('data.jeton_public')));
@@ -114,7 +114,7 @@ class EvenementsTest extends TestCase
         $sara = $this->creerUtilisateur('sara@test.ma');
         $id = $this->creerEvenement($sara, ['lieu_nom' => null, 'date_fin' => null]);
 
-        $this->actingAs($sara)->postJson("/api/evenements/$id/publier")
+        $this->actingAs($sara)->postJson("/evenements/$id/publier")
             ->assertStatus(422)
             ->assertJsonPath('message', 'Pour publier, ajoutez : la date de fin, le lieu.');
     }
@@ -127,8 +127,8 @@ class EvenementsTest extends TestCase
         $inconnu = $this->creerUtilisateur('inconnu@test.ma');
         $id = $this->creerEvenement($sara);
 
-        $this->actingAs($inconnu)->getJson("/api/evenements/$id")->assertForbidden();
-        $this->actingAs($inconnu)->putJson("/api/evenements/$id", $this->donneesCompletes())->assertForbidden();
+        $this->actingAs($inconnu)->getJson("/evenements/$id")->assertForbidden();
+        $this->actingAs($inconnu)->putJson("/evenements/$id", $this->donneesCompletes())->assertForbidden();
     }
 
     // ----- EVT-04 : modification -----
@@ -139,7 +139,7 @@ class EvenementsTest extends TestCase
         $id = $this->creerEvenement($sara);
 
         $this->actingAs($sara)
-            ->putJson("/api/evenements/$id", $this->donneesCompletes(['titre' => 'Nouveau titre']))
+            ->putJson("/evenements/$id", $this->donneesCompletes(['titre' => 'Nouveau titre']))
             ->assertOk()->assertJsonPath('data.titre', 'Nouveau titre');
     }
 
@@ -151,11 +151,11 @@ class EvenementsTest extends TestCase
         $id = $this->creerEvenement($sara);
 
         // Un brouillon ne s'annule pas (il se supprime)
-        $this->actingAs($sara)->postJson("/api/evenements/$id/annuler", ['motif' => 'Il va pleuvoir'])->assertStatus(422);
+        $this->actingAs($sara)->postJson("/evenements/$id/annuler", ['motif' => 'Il va pleuvoir'])->assertStatus(422);
 
-        $this->actingAs($sara)->postJson("/api/evenements/$id/publier");
-        $this->actingAs($sara)->postJson("/api/evenements/$id/annuler", [])->assertJsonValidationErrors('motif');
-        $this->actingAs($sara)->postJson("/api/evenements/$id/annuler", ['motif' => 'Il va pleuvoir'])
+        $this->actingAs($sara)->postJson("/evenements/$id/publier");
+        $this->actingAs($sara)->postJson("/evenements/$id/annuler", [])->assertJsonValidationErrors('motif');
+        $this->actingAs($sara)->postJson("/evenements/$id/annuler", ['motif' => 'Il va pleuvoir'])
             ->assertOk()->assertJsonPath('data.statut', 'annule');
     }
 
@@ -166,7 +166,7 @@ class EvenementsTest extends TestCase
         $sara = $this->creerUtilisateur('sara@test.ma');
         $id = $this->creerEvenement($sara);
 
-        $this->actingAs($sara)->deleteJson("/api/evenements/$id")->assertOk();
+        $this->actingAs($sara)->deleteJson("/evenements/$id")->assertOk();
 
         $this->assertSoftDeleted('evenements', ['id' => $id]);
     }
@@ -175,9 +175,9 @@ class EvenementsTest extends TestCase
     {
         $sara = $this->creerUtilisateur('sara@test.ma');
         $id = $this->creerEvenement($sara);
-        $this->actingAs($sara)->postJson("/api/evenements/$id/publier");
+        $this->actingAs($sara)->postJson("/evenements/$id/publier");
 
-        $this->actingAs($sara)->deleteJson("/api/evenements/$id")->assertStatus(422);
+        $this->actingAs($sara)->deleteJson("/evenements/$id")->assertStatus(422);
     }
 
     // ----- EVT-07 : co-organisateurs -----
@@ -188,11 +188,11 @@ class EvenementsTest extends TestCase
         $youssef = $this->creerUtilisateur('youssef@test.ma');
         $id = $this->creerEvenement($sara);
 
-        $this->actingAs($sara)->postJson("/api/evenements/$id/co-organisateurs", ['email' => 'youssef@test.ma'])->assertCreated();
+        $this->actingAs($sara)->postJson("/evenements/$id/co-organisateurs", ['email' => 'youssef@test.ma'])->assertCreated();
 
-        $this->actingAs($youssef)->getJson("/api/evenements/$id")->assertOk()->assertJsonPath('data.role', 'co_organisateur');
-        $this->actingAs($youssef)->putJson("/api/evenements/$id", $this->donneesCompletes())->assertOk();
-        $this->actingAs($youssef)->deleteJson("/api/evenements/$id")->assertForbidden();
+        $this->actingAs($youssef)->getJson("/evenements/$id")->assertOk()->assertJsonPath('data.role', 'co_organisateur');
+        $this->actingAs($youssef)->putJson("/evenements/$id", $this->donneesCompletes())->assertOk();
+        $this->actingAs($youssef)->deleteJson("/evenements/$id")->assertForbidden();
     }
 
     public function test_un_co_organisateur_doit_avoir_un_compte(): void
@@ -200,7 +200,7 @@ class EvenementsTest extends TestCase
         $sara = $this->creerUtilisateur('sara@test.ma');
         $id = $this->creerEvenement($sara);
 
-        $this->actingAs($sara)->postJson("/api/evenements/$id/co-organisateurs", ['email' => 'personne@test.ma'])
+        $this->actingAs($sara)->postJson("/evenements/$id/co-organisateurs", ['email' => 'personne@test.ma'])
             ->assertJsonValidationErrors('email');
     }
 
@@ -211,15 +211,15 @@ class EvenementsTest extends TestCase
         $sara = $this->creerUtilisateur('sara@test.ma');
         $idLien = $this->creerEvenement($sara);
         $idPrive = $this->creerEvenement($sara, ['visibilite' => 'prive']);
-        $jetonLien = $this->actingAs($sara)->postJson("/api/evenements/$idLien/publier")->json('data.jeton_public');
-        $jetonPrive = $this->actingAs($sara)->postJson("/api/evenements/$idPrive/publier")->json('data.jeton_public');
+        $jetonLien = $this->actingAs($sara)->postJson("/evenements/$idLien/publier")->json('data.jeton_public');
+        $jetonPrive = $this->actingAs($sara)->postJson("/evenements/$idPrive/publier")->json('data.jeton_public');
 
         $this->app['auth']->forgetGuards(); // on continue comme un visiteur sans compte
-        $this->getJson("/api/public/evenements/$jetonLien")->assertOk()
+        $this->getJson("/public/evenements/$jetonLien")->assertOk()
             ->assertJsonPath('titre', 'Anniversaire de Sara')
             ->assertJsonMissingPath('jeton_public');
-        $this->getJson("/api/public/evenements/$jetonPrive")->assertNotFound();
-        $this->getJson('/api/public/evenements/faux-jeton')->assertNotFound();
+        $this->getJson("/public/evenements/$jetonPrive")->assertNotFound();
+        $this->getJson('/public/evenements/faux-jeton')->assertNotFound();
     }
 
     // ----- EVT-09 : liste, filtres et tri -----
@@ -230,12 +230,12 @@ class EvenementsTest extends TestCase
         $autre = $this->creerUtilisateur('autre@test.ma');
         $this->creerEvenement($sara, ['titre' => 'Repas du vendredi']);
         $idPublie = $this->creerEvenement($sara, ['titre' => 'Voyage à Chefchaouen']);
-        $this->actingAs($sara)->postJson("/api/evenements/$idPublie/publier");
+        $this->actingAs($sara)->postJson("/evenements/$idPublie/publier");
         $this->creerEvenement($autre, ['titre' => 'Pas à moi']);
 
-        $this->actingAs($sara)->getJson('/api/evenements')->assertJsonCount(2, 'data');
-        $this->actingAs($sara)->getJson('/api/evenements?statut=publie')->assertJsonCount(1, 'data');
-        $this->actingAs($sara)->getJson('/api/evenements?recherche=repas')
+        $this->actingAs($sara)->getJson('/evenements')->assertJsonCount(2, 'data');
+        $this->actingAs($sara)->getJson('/evenements?statut=publie')->assertJsonCount(1, 'data');
+        $this->actingAs($sara)->getJson('/evenements?recherche=repas')
             ->assertJsonCount(1, 'data')->assertJsonPath('data.0.titre', 'Repas du vendredi');
     }
 
@@ -245,7 +245,7 @@ class EvenementsTest extends TestCase
     {
         $sara = $this->creerUtilisateur('sara@test.ma');
         $id = $this->creerEvenement($sara, ['date_debut' => now()->subHour()->format('Y-m-d\TH:i'), 'date_fin' => now()->addHour()->format('Y-m-d\TH:i')]);
-        $this->actingAs($sara)->postJson("/api/evenements/$id/publier");
+        $this->actingAs($sara)->postJson("/evenements/$id/publier");
 
         $this->artisan('evenements:statuts')->assertSuccessful();
         $this->assertEquals('en_cours', Evenement::find($id)->statut);
