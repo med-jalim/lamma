@@ -17,12 +17,12 @@ import { image } from '../utils/images'
 // Le texte change selon la page
 const textes = {
   gauche: {
-    photo: 'table-servie.webp', // une table servie, prête pour le repas
-    phrase: 'Votre table vous attend.',
+    photo: 'proches-ensemble.webp', // des proches, bras dessus bras dessous
+    phrase: 'Vos proches vous attendent.',
     detail: 'Vos événements, les réponses de vos invités et les tâches à faire, au même endroit.',
   },
   droite: {
-    photo: 'place-libre.webp', // une assiette vide : la place qui vous attend
+    photo: 'groupe-en-fete.webp', // un groupe qui fête un moment ensemble
     phrase: 'Il reste une place pour vous.',
     detail: 'Créez un événement, partagez le lien : vos proches répondent sans créer de compte.',
   },

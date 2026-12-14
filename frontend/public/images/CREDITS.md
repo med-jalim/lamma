@@ -2,7 +2,7 @@
 
 | Fichier | Photo | Auteur |
 |---|---|---|
-| table-servie.webp | https://unsplash.com/photos/a-table-full-of-food-3JNYT7arNck | mostafa rzq |
-| place-libre.webp | https://unsplash.com/photos/white-ceramic-plate-on-brown-wooden-table-1Ib8243cU8Q | Christopher Jolly |
+| proches-ensemble.webp | https://unsplash.com/photos/four-person-hands-wrap-around-shoulders-while-looking-at-sunset-PGnqT0rXWLs | Helena Lopes |
+| groupe-en-fete.webp | https://unsplash.com/photos/silhouette-photo-of-six-persons-on-top-of-mountain-Sj0iMtq_Z4w | Chang Duong |
 
 Photos provisoires, à remplacer par nos propres photos.
