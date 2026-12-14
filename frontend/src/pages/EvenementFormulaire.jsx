@@ -1,13 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Globe, Lock } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { animate } from 'animejs'
 import api from '../api/client'
 import { erreursDesChamps, messageGeneral } from '../api/erreurs'
 import MiseEnPageApp from '../components/MiseEnPageApp'
-import IconeCategorie from '../components/IconeCategorie'
-import Champ from '../components/Champ'
 import Bouton from '../components/Bouton'
 import Alerte from '../components/Alerte'
+import Progression from '../components/evenement/Progression'
+import EtapeEssentiel from '../components/evenement/EtapeEssentiel'
+import EtapeQuand from '../components/evenement/EtapeQuand'
+import EtapeOu from '../components/evenement/EtapeOu'
+import EtapeInvites from '../components/evenement/EtapeInvites'
+import EtapeRecapitulatif from '../components/evenement/EtapeRecapitulatif'
+import { mouvementReduit } from '../utils/mouvement'
 
 // Valeurs de départ d'un nouvel événement (les noms correspondent aux champs de l'API)
 const formulaireVide = {
@@ -17,38 +23,53 @@ const formulaireVide = {
   capacite: '', max_accompagnants: 0, visibilite: 'prive', relances_actives: true,
 }
 
-// Les deux choix de visibilité (EVT-02)
-const visibilites = [
-  { valeur: 'prive', Icone: Lock, titre: 'Privé', texte: 'Seuls les invités voient l\'événement.' },
-  { valeur: 'lien', Icone: Globe, titre: 'Sur lien', texte: 'Toute personne qui a le lien peut le voir.' },
+// Les étapes de l'assistant : leur titre, leur écran, et les champs qu'elles contiennent
+const etapes = [
+  { titre: "L'essentiel", Ecran: EtapeEssentiel, champs: ['titre', 'categorie_id', 'description'] },
+  { titre: 'Quand', Ecran: EtapeQuand, champs: ['date_debut', 'date_fin'] },
+  { titre: 'Où', Ecran: EtapeOu, champs: ['lieu_nom', 'lieu_adresse', 'lien_carte'] },
+  { titre: 'Invités', Ecran: EtapeInvites, champs: ['capacite', 'max_accompagnants', 'visibilite', 'relances_actives'] },
+  { titre: 'Récapitulatif', Ecran: EtapeRecapitulatif, champs: [] },
 ]
 
-// Petit titre de section numéroté : « 01 — L'essentiel »
-function Section({ numero, titre, children }) {
-  return (
-    <fieldset className="rounded-3xl bg-creme p-6 sm:p-8">
-      <legend className="sr-only">{titre}</legend>
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-menthe">{numero} — {titre}</p>
-      <div className="mt-5 space-y-5">{children}</div>
-    </fieldset>
-  )
+// Vérifications faites avant de passer à l'étape suivante (l'API vérifie aussi tout à la fin)
+function verifierEtape(numero, formulaire) {
+  const erreurs = {}
+  if (numero === 0) {
+    if (!formulaire.titre.trim()) erreurs.titre = 'Donnez un titre à votre événement.'
+    if (!formulaire.categorie_id) erreurs.categorie_id = 'Choisissez une catégorie.'
+  }
+  if (numero === 1) {
+    if (formulaire.date_fin && !formulaire.date_debut) erreurs.date_debut = 'Indiquez aussi le début.'
+    if (formulaire.date_debut && formulaire.date_fin && formulaire.date_fin <= formulaire.date_debut) {
+      erreurs.date_fin = 'La fin doit être après le début.'
+    }
+  }
+  if (numero === 2 && formulaire.lien_carte && !formulaire.lien_carte.startsWith('http')) {
+    erreurs.lien_carte = 'Le lien doit commencer par https://'
+  }
+  return erreurs
 }
 
-// EVT-01 et EVT-04 : la même page sert à créer (/evenements/nouveau) et à modifier (/evenements/:id/modifier)
+// EVT-01 et EVT-04 : le même assistant sert à créer et à modifier un événement
 function EvenementFormulaire() {
   const { id } = useParams() // vide en création
   const navigate = useNavigate()
 
   const [formulaire, setFormulaire] = useState(formulaireVide)
   const [categories, setCategories] = useState([])
+  const [etape, setEtape] = useState(0)
+  const [plusLoin, setPlusLoin] = useState(0) // l'étape la plus avancée déjà atteinte
+  const [sens, setSens] = useState(1) // 1 = on avance, -1 = on recule (pour l'animation)
   const [enCours, setEnCours] = useState(false)
   const [erreurs, setErreurs] = useState({})
   const [message, setMessage] = useState('')
+  const ecran = useRef(null)
 
   useEffect(() => {
     api.get('/categories').then((reponse) => setCategories(reponse.data))
 
-    // En modification : on remplit le formulaire avec l'événement existant
+    // En modification : on remplit le formulaire, et toutes les étapes sont accessibles
     if (id) {
       api.get(`/evenements/${id}`).then((reponse) => {
         const evenement = reponse.data.data
@@ -58,18 +79,50 @@ function EvenementFormulaire() {
         }
         rempli.categorie_id = evenement.categorie.id
         setFormulaire(rempli)
+        setPlusLoin(etapes.length - 1)
       })
     }
   }, [id])
 
-  // Une seule fonction pour tous les champs ; les cases à cocher utilisent « checked »
+  // À chaque changement d'étape : l'écran glisse depuis la droite (ou la gauche si on recule),
+  // puis le focus va au titre de l'étape pour les personnes qui naviguent au clavier
+  useLayoutEffect(() => {
+    ecran.current.querySelector('.titre-etape')?.focus({ preventScroll: true })
+    if (mouvementReduit()) {
+      return
+    }
+    const animation = animate(ecran.current, { x: [sens * 40, 0], opacity: [0, 1], duration: 500, ease: 'outExpo' })
+    return () => animation.pause()
+  }, [etape, sens])
+
+  // Pour les champs classiques (input, textarea, radio) : on lit le nom et la valeur dans l'événement
   function modifier(evenement) {
-    const { name, value, type, checked } = evenement.target
-    setFormulaire({ ...formulaire, [name]: type === 'checkbox' ? checked : value })
+    changer(evenement.target.name, evenement.target.value)
   }
 
-  async function envoyer(evenement) {
-    evenement.preventDefault()
+  // Pour nos composants (interrupteur, − / +, raccourcis) : on donne directement le nom et la valeur
+  function changer(nom, valeur) {
+    setFormulaire({ ...formulaire, [nom]: valeur })
+    setErreurs({ ...erreurs, [nom]: undefined }) // l'erreur disparaît dès qu'on corrige
+  }
+
+  function allerA(numero) {
+    setSens(numero > etape ? 1 : -1)
+    setEtape(numero)
+    setMessage('')
+  }
+
+  function suivant() {
+    const erreursEtape = verifierEtape(etape, formulaire)
+    if (Object.keys(erreursEtape).length > 0) {
+      setErreurs(erreursEtape)
+      return
+    }
+    setPlusLoin(Math.max(plusLoin, etape + 1))
+    allerA(etape + 1)
+  }
+
+  async function enregistrer() {
     setEnCours(true)
     setErreurs({})
     setMessage('')
@@ -81,108 +134,75 @@ function EvenementFormulaire() {
         : await api.post('/evenements', formulaire)
       navigate(`/evenements/${reponse.data.data.id}`)
     } catch (erreur) {
-      setErreurs(erreursDesChamps(erreur))
+      const erreursApi = erreursDesChamps(erreur)
+      setErreurs(erreursApi)
       setMessage(messageGeneral(erreur) || 'Certains champs sont à corriger.')
+
+      // On ramène la personne à la première étape qui contient une erreur
+      const etapeAvecErreur = etapes.findIndex((e) => e.champs.some((champ) => erreursApi[champ]))
+      if (etapeAvecErreur !== -1) {
+        allerA(etapeAvecErreur)
+      }
     } finally {
       setEnCours(false)
     }
   }
 
+  // Entrée dans un champ = « Suivant » (ou « Enregistrer » à la dernière étape)
+  function envoyer(evenement) {
+    evenement.preventDefault()
+    if (etape === etapes.length - 1) {
+      enregistrer()
+    } else {
+      suivant()
+    }
+  }
+
+  const { Ecran } = etapes[etape]
+  const derniere = etape === etapes.length - 1
+
   return (
     <MiseEnPageApp>
-      <div className="mx-auto max-w-3xl">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-menthe">{id ? 'Modifier' : 'Nouvel événement'}</p>
-        <h1 className="mt-2 font-titre text-5xl">{id ? 'On ajuste les détails.' : 'Qu\'est-ce qu\'on fête ?'}</h1>
-        <p className="mt-3 text-encre/70">
-          L'événement est enregistré en brouillon. Vous le publierez quand la date et le lieu seront prêts.
-        </p>
+      <div className="mx-auto max-w-2xl">
+        <Progression
+          etapes={etapes.map((e) => e.titre)}
+          actuelle={etape}
+          accessible={(numero) => numero <= plusLoin}
+          allerA={allerA}
+        />
 
-        <form onSubmit={envoyer} noValidate className="mt-8 space-y-4">
+        <form onSubmit={envoyer} noValidate className="mt-8">
           {message && <Alerte type="erreur">{message}</Alerte>}
 
-          <Section numero="01" titre="L'essentiel">
-            <Champ label="Titre" name="titre" placeholder="Anniversaire de Sara"
-              value={formulaire.titre} onChange={modifier} erreur={erreurs.titre} required />
-
-            {/* Catégorie : des boutons radio dessinés comme des étiquettes avec icône */}
-            <div>
-              <p className="mb-2 text-sm font-medium">Catégorie</p>
-              <div className="flex flex-wrap gap-2">
-                {categories.map((categorie) => {
-                  const choisie = String(formulaire.categorie_id) === String(categorie.id)
-                  return (
-                    <label key={categorie.id}
-                      className={`flex cursor-pointer items-center gap-2 rounded-full border-2 px-4 py-2 text-sm transition
-                        has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-orange
-                        ${choisie ? 'border-encre bg-encre text-creme' : 'border-encre/10 hover:border-encre/30'}`}>
-                      <input type="radio" name="categorie_id" value={categorie.id} checked={choisie} onChange={modifier} className="sr-only" />
-                      <IconeCategorie nom={categorie.icone} /> {categorie.libelle}
-                    </label>
-                  )
-                })}
-              </div>
-              {erreurs.categorie_id && <p className="mt-1.5 text-sm text-grenade">{erreurs.categorie_id}</p>}
+          {/* overflow-hidden : l'écran qui glisse ne dépasse pas de la carte */}
+          <div className="overflow-hidden rounded-3xl bg-creme">
+            <div ref={ecran} className="p-6 sm:p-10">
+              <Ecran formulaire={formulaire} modifier={modifier} changer={changer}
+                erreurs={erreurs} categories={categories} allerA={allerA} />
             </div>
+          </div>
 
-            <div>
-              <label htmlFor="description" className="mb-1.5 block text-sm font-medium">Description</label>
-              <textarea id="description" name="description" rows={4} placeholder="Le programme, ce qu'il faut apporter…"
-                value={formulaire.description} onChange={modifier}
-                className="w-full rounded-xl border-2 border-encre/10 bg-menthe-pale/40 px-4 py-3 outline-none focus:border-orange" />
+          {/* Boutons : collés en bas de l'écran sur téléphone */}
+          <div className="sticky bottom-0 -mx-4 mt-6 flex items-center justify-between gap-3 bg-menthe-pale/95 px-4 py-4 backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:backdrop-blur-none">
+            {etape > 0 ? (
+              <Bouton type="button" variante="secondaire" pleineLargeur={false} onClick={() => allerA(etape - 1)}>
+                <ArrowLeft size={18} /> Retour
+              </Bouton>
+            ) : (
+              <Bouton type="button" variante="secondaire" pleineLargeur={false} onClick={() => navigate(-1)}>Annuler</Bouton>
+            )}
+
+            <div className="flex gap-3">
+              {/* En modification, on peut enregistrer sans passer par toutes les étapes */}
+              {id && !derniere && (
+                <Bouton type="button" variante="secondaire" pleineLargeur={false} onClick={enregistrer} enCours={enCours}>
+                  Enregistrer
+                </Bouton>
+              )}
+              <Bouton enCours={derniere && enCours} pleineLargeur={false}>
+                {derniere ? (id ? 'Enregistrer' : 'Créer le brouillon') : <>Suivant <ArrowRight size={18} /></>}
+              </Bouton>
             </div>
-          </Section>
-
-          <Section numero="02" titre="Quand">
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Champ label="Début" name="date_debut" type="datetime-local"
-                value={formulaire.date_debut} onChange={modifier} erreur={erreurs.date_debut} />
-              <Champ label="Fin" name="date_fin" type="datetime-local"
-                value={formulaire.date_fin} onChange={modifier} erreur={erreurs.date_fin} />
-            </div>
-          </Section>
-
-          <Section numero="03" titre="Où">
-            <Champ label="Nom du lieu" name="lieu_nom" placeholder="Chez Sara, Café Clock…"
-              value={formulaire.lieu_nom} onChange={modifier} erreur={erreurs.lieu_nom} />
-            <Champ label="Adresse" name="lieu_adresse" placeholder="12 rue des Orangers, Rabat"
-              value={formulaire.lieu_adresse} onChange={modifier} erreur={erreurs.lieu_adresse} />
-            <Champ label="Lien de la carte" name="lien_carte" type="url" placeholder="https://maps.google.com/…"
-              value={formulaire.lien_carte} onChange={modifier} erreur={erreurs.lien_carte} />
-          </Section>
-
-          <Section numero="04" titre="Invités">
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Champ label="Capacité" name="capacite" type="number" min="1" placeholder="Sans limite"
-                aide="Laissez vide s'il n'y a pas de limite."
-                value={formulaire.capacite} onChange={modifier} erreur={erreurs.capacite} />
-              <Champ label="Accompagnants par invité" name="max_accompagnants" type="number" min="0" max="10"
-                value={formulaire.max_accompagnants} onChange={modifier} erreur={erreurs.max_accompagnants} />
-            </div>
-
-            {/* Visibilité : deux grandes cartes à choisir */}
-            <div className="grid gap-3 sm:grid-cols-2">
-              {visibilites.map(({ valeur, Icone, titre, texte }) => (
-                <label key={valeur}
-                  className={`cursor-pointer rounded-2xl border-2 p-4 transition has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-orange
-                    ${formulaire.visibilite === valeur ? 'border-orange bg-orange/10' : 'border-encre/10 hover:border-encre/30'}`}>
-                  <input type="radio" name="visibilite" value={valeur} checked={formulaire.visibilite === valeur} onChange={modifier} className="sr-only" />
-                  <Icone size={20} />
-                  <p className="mt-2 font-medium">{titre}</p>
-                  <p className="text-sm text-encre/60">{texte}</p>
-                </label>
-              ))}
-            </div>
-
-            <label className="flex cursor-pointer items-center gap-3 text-sm">
-              <input type="checkbox" name="relances_actives" checked={formulaire.relances_actives} onChange={modifier}
-                className="h-5 w-5 cursor-pointer accent-menthe" />
-              Relancer automatiquement les invités qui n'ont pas répondu (7 et 2 jours avant)
-            </label>
-          </Section>
-
-          <div className="flex flex-wrap justify-end gap-3 pt-2">
-            <Bouton type="button" variante="secondaire" pleineLargeur={false} onClick={() => navigate(-1)}>Annuler</Bouton>
-            <Bouton enCours={enCours} pleineLargeur={false}>{id ? 'Enregistrer' : 'Créer le brouillon'}</Bouton>
           </div>
         </form>
       </div>

@@ -4,6 +4,7 @@ import { Plus, Search } from 'lucide-react'
 import api from '../api/client'
 import MiseEnPageApp from '../components/MiseEnPageApp'
 import CarteEvenement from '../components/CarteEvenement'
+import ListeDeroulante from '../components/ListeDeroulante'
 import { statuts } from '../utils/evenements'
 
 // Onglets de rôle (EVT-09)
@@ -13,7 +14,12 @@ const roles = [
   { valeur: 'invite', libelle: 'Je suis invité' },
 ]
 
-const classesSelect = 'h-11 cursor-pointer rounded-xl border-2 border-encre/10 bg-creme px-3 text-sm hover:border-encre/25'
+// Choix de tri (les valeurs sont celles de l'API)
+const tris = [
+  { valeur: 'date_proche', libelle: 'Date la plus proche' },
+  { valeur: 'date_lointaine', libelle: 'Date la plus lointaine' },
+  { valeur: 'recent', libelle: 'Créés récemment' },
+]
 
 // EVT-09 : liste de mes événements, avec recherche, filtres et tri
 function EvenementsListe() {
@@ -71,7 +77,7 @@ function EvenementsListe() {
           ))}
         </div>
 
-        <label className="relative min-w-52 flex-1">
+        <label className="relative min-w-40 flex-1">
           <span className="sr-only">Rechercher un événement</span>
           <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-encre/40" />
           <input
@@ -81,21 +87,33 @@ function EvenementsListe() {
           />
         </label>
 
-        <select aria-label="Statut" value={filtres.statut} onChange={(e) => changerFiltre('statut', e.target.value)} className={classesSelect}>
-          <option value="">Tous les statuts</option>
-          {Object.entries(statuts).map(([valeur, { libelle }]) => <option key={valeur} value={valeur}>{libelle}</option>)}
-        </select>
+        <div className="w-44">
+          <ListeDeroulante
+            label="Statut"
+            valeur={filtres.statut}
+            onChange={(valeur) => changerFiltre('statut', valeur)}
+            options={[
+              { valeur: '', libelle: 'Tous les statuts' },
+              ...Object.entries(statuts).map(([valeur, { libelle }]) => ({ valeur, libelle })),
+            ]}
+          />
+        </div>
 
-        <select aria-label="Catégorie" value={filtres.categorie} onChange={(e) => changerFiltre('categorie', e.target.value)} className={classesSelect}>
-          <option value="">Toutes les catégories</option>
-          {categories.map((c) => <option key={c.id} value={c.id}>{c.libelle}</option>)}
-        </select>
+        <div className="w-52">
+          <ListeDeroulante
+            label="Catégorie"
+            valeur={filtres.categorie}
+            onChange={(valeur) => changerFiltre('categorie', valeur)}
+            options={[
+              { valeur: '', libelle: 'Toutes les catégories' },
+              ...categories.map((categorie) => ({ valeur: categorie.id, libelle: categorie.libelle })),
+            ]}
+          />
+        </div>
 
-        <select aria-label="Trier" value={filtres.tri} onChange={(e) => changerFiltre('tri', e.target.value)} className={classesSelect}>
-          <option value="date_proche">Date la plus proche</option>
-          <option value="date_lointaine">Date la plus lointaine</option>
-          <option value="recent">Créés récemment</option>
-        </select>
+        <div className="w-52">
+          <ListeDeroulante label="Trier" valeur={filtres.tri} onChange={(valeur) => changerFiltre('tri', valeur)} options={tris} />
+        </div>
       </div>
 
       {/* Liste, ou message si elle est vide */}

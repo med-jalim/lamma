@@ -62,6 +62,15 @@ body {
   from { opacity: 0; transform: translateY(12px); }
 }
 
+/* Ouverture d'une liste déroulante : elle descend un peu en apparaissant */
+.menu-ouvert {
+  animation: menu-ouvert 0.16s ease-out;
+  transform-origin: top;
+}
+@keyframes menu-ouvert {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+
 /* Respecter les personnes qui désactivent les animations */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

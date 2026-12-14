@@ -21,3 +21,11 @@ export function jourEtMois(texte) {
     mois: date.toLocaleDateString('fr-FR', { month: 'short' }),
   }
 }
+
+// Ajoute des heures à une date « 2027-01-10T19:00 » et renvoie le même format : « 2027-01-10T23:00 »
+export function ajouterHeures(texte, heures) {
+  const date = new Date(texte)
+  date.setHours(date.getHours() + heures)
+  const deux = (nombre) => String(nombre).padStart(2, '0')
+  return `${date.getFullYear()}-${deux(date.getMonth() + 1)}-${deux(date.getDate())}T${deux(date.getHours())}:${deux(date.getMinutes())}`
+}
