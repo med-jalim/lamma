@@ -33,6 +33,8 @@ function Connexion() {
   const [nonVerifie, setNonVerifie] = useState(false)
 
   const verification = messagesVerification[parametres.get('verification')]
+  const premiereConnexion = parametres.get('verification') === 'reussie'
+  const aUneErreur = message || nonVerifie || Object.keys(erreurs).length > 0
   const motDePasseChange = parametres.get('reinitialise') === '1'
 
   async function envoyer(evenement) {
@@ -59,10 +61,13 @@ function Connexion() {
 
   return (
     <MiseEnPageCompte
-      titre="Content de vous revoir."
-      sousTitre="Vos événements, vos invités et vos tâches vous attendent."
+      titre={premiereConnexion ? 'Bienvenue sur Lamma.' : 'Content de vous revoir.'}
+      sousTitre={premiereConnexion
+        ? 'Connectez-vous pour créer votre premier événement.'
+        : 'Vos événements, vos invités et vos tâches vous attendent.'}
     >
-      {verification && <Alerte type={verification.type}>{verification.texte}</Alerte>}
+      {/* Le message de l'e-mail s'efface dès qu'une autre alerte apparaît (pas de vert et de rouge en même temps) */}
+      {verification && !aUneErreur && <Alerte type={verification.type}>{verification.texte}</Alerte>}
       {motDePasseChange && <Alerte type="succes">Mot de passe modifié. Connectez-vous avec le nouveau.</Alerte>}
       {message && <Alerte type="erreur">{message}</Alerte>}
       {nonVerifie && (

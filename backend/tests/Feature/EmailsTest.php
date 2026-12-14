@@ -32,6 +32,9 @@ class EmailsTest extends TestCase
         parent::setUp();
         Notification::fake();
 
+        // On fixe « aujourd'hui » au 1er décembre 2026 : les dates de janvier 2027 restent dans le futur
+        $this->travelTo('2026-12-01 10:00');
+
         $this->organisateur = Utilisateur::create(['nom' => 'Elazzaoui', 'prenom' => 'Nihad', 'email' => 'nihad@lamma.test', 'password' => 'MotDePasse1']);
         $this->organisateur->markEmailAsVerified();
 

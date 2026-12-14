@@ -143,6 +143,11 @@ class EvenementController extends Controller
             abort(422, 'Pour publier, ajoutez : '.implode(', ', $manquantes).'.');
         }
 
+        // On n'invite pas des proches à un événement déjà commencé
+        if ($evenement->date_debut->isPast()) {
+            abort(422, 'La date de début est déjà passée : modifiez-la avant de publier.');
+        }
+
         $evenement->statut = 'publie';
         $evenement->jeton_public = Str::random(40); // lien secret, impossible à deviner (EVT-08)
         $evenement->save();

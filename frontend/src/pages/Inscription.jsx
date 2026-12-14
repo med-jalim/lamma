@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MailCheck } from 'lucide-react'
 import api from '../api/client'
@@ -21,14 +21,38 @@ function Inscription() {
   const [erreurs, setErreurs] = useState({})
   const [message, setMessage] = useState('')
   const [compteCree, setCompteCree] = useState(false)
+  const [refus, setRefus] = useState(0) // nombre d'envois refusés
 
-  // Une seule fonction pour tous les champs : elle utilise l'attribut name du champ modifié
+  // Après chaque envoi refusé (donc une fois les messages d'erreur affichés),
+  // le curseur va dans le premier champ à corriger
+  useEffect(() => {
+    if (refus > 0) {
+      document.querySelector('[aria-invalid="true"]')?.focus()
+    }
+  }, [refus])
+
+  // Une seule fonction pour tous les champs : elle utilise l'attribut name du champ modifié.
+  // L'erreur du champ disparaît dès que la personne le corrige.
   function modifier(evenement) {
-    setFormulaire({ ...formulaire, [evenement.target.name]: evenement.target.value })
+    const { name, value } = evenement.target
+    setFormulaire({ ...formulaire, [name]: value })
+    setErreurs({ ...erreurs, [name]: undefined })
+  }
+
+  function allerALaPremiereErreur() {
+    setRefus((nombre) => nombre + 1)
   }
 
   async function envoyer(evenement) {
     evenement.preventDefault()
+
+    // Vérifié tout de suite, sans attendre le serveur
+    if (formulaire.password_confirmation !== formulaire.password) {
+      setErreurs({ password_confirmation: 'Les deux mots de passe ne sont pas identiques.' })
+      allerALaPremiereErreur()
+      return
+    }
+
     setEnCours(true)
     setErreurs({})
     setMessage('')
@@ -39,6 +63,7 @@ function Inscription() {
     } catch (erreur) {
       setErreurs(erreursDesChamps(erreur))
       setMessage(messageGeneral(erreur))
+      allerALaPremiereErreur()
     } finally {
       setEnCours(false)
     }
@@ -90,7 +115,7 @@ function Inscription() {
         </div>
 
         <ChampMotDePasse label="Confirmer le mot de passe" name="password_confirmation" autoComplete="new-password"
-          value={formulaire.password_confirmation} onChange={modifier} required />
+          value={formulaire.password_confirmation} onChange={modifier} erreur={erreurs.password_confirmation} required />
 
         <Bouton enCours={enCours}>Créer mon compte</Bouton>
       </form>

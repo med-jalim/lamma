@@ -21,6 +21,10 @@ class EvenementsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // On fixe « aujourd'hui » au 1er décembre 2026 : les dates de janvier 2027 restent dans le futur
+        $this->travelTo('2026-12-01 10:00');
+
         $this->categorie = Categorie::create(['libelle' => 'Anniversaire', 'icone' => 'cake']);
     }
 
@@ -117,6 +121,16 @@ class EvenementsTest extends TestCase
         $this->actingAs($sara)->postJson("/evenements/$id/publier")
             ->assertStatus(422)
             ->assertJsonPath('message', 'Pour publier, ajoutez : la date de fin, le lieu.');
+    }
+
+    public function test_publier_un_evenement_deja_commence_est_refuse(): void
+    {
+        $sara = $this->creerUtilisateur('sara@test.ma');
+        $id = $this->creerEvenement($sara, ['date_debut' => now()->subDay()->format('Y-m-d\TH:i'), 'date_fin' => now()->addHour()->format('Y-m-d\TH:i')]);
+
+        $this->actingAs($sara)->postJson("/evenements/$id/publier")
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'La date de début est déjà passée : modifiez-la avant de publier.');
     }
 
     // ----- Droits (policy) -----
@@ -244,13 +258,15 @@ class EvenementsTest extends TestCase
     public function test_la_commande_met_a_jour_les_statuts_selon_les_dates(): void
     {
         $sara = $this->creerUtilisateur('sara@test.ma');
-        $id = $this->creerEvenement($sara, ['date_debut' => now()->subHour()->format('Y-m-d\TH:i'), 'date_fin' => now()->addHour()->format('Y-m-d\TH:i')]);
-        $this->actingAs($sara)->postJson("/evenements/$id/publier");
+        // Publié avant le début (de +1 h à +3 h), puis on avance le temps
+        $id = $this->creerEvenement($sara, ['date_debut' => now()->addHour()->format('Y-m-d\TH:i'), 'date_fin' => now()->addHours(3)->format('Y-m-d\TH:i')]);
+        $this->actingAs($sara)->postJson("/evenements/$id/publier")->assertOk();
 
+        $this->travel(2)->hours(); // l'événement a commencé
         $this->artisan('evenements:statuts')->assertSuccessful();
         $this->assertEquals('en_cours', Evenement::find($id)->statut);
 
-        $this->travel(2)->hours(); // on avance le temps de 2 heures
+        $this->travel(2)->hours(); // l'événement est fini
         $this->artisan('evenements:statuts');
         $this->assertEquals('termine', Evenement::find($id)->statut);
 

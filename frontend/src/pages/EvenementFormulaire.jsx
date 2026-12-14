@@ -14,6 +14,7 @@ import EtapeOu from '../components/evenement/EtapeOu'
 import EtapeInvites from '../components/evenement/EtapeInvites'
 import EtapeRecapitulatif from '../components/evenement/EtapeRecapitulatif'
 import { mouvementReduit } from '../utils/mouvement'
+import { ajouterHeures } from '../utils/dates'
 
 // Valeurs de départ d'un nouvel événement (les noms correspondent aux champs de l'API)
 const formulaireVide = {
@@ -33,13 +34,19 @@ const etapes = [
 ]
 
 // Vérifications faites avant de passer à l'étape suivante (l'API vérifie aussi tout à la fin)
-function verifierEtape(numero, formulaire) {
+// creation : vrai pour un nouvel événement (en modification, un événement en cours a déjà commencé)
+function verifierEtape(numero, formulaire, creation) {
   const erreurs = {}
   if (numero === 0) {
     if (!formulaire.titre.trim()) erreurs.titre = 'Donnez un titre à votre événement.'
     if (!formulaire.categorie_id) erreurs.categorie_id = 'Choisissez une catégorie.'
   }
   if (numero === 1) {
+    const maintenant = ajouterHeures(new Date(), 0) // même format que les champs : « 2026-12-14T18:30 »
+    if (creation && formulaire.date_debut && formulaire.date_debut < maintenant) {
+      erreurs.date_debut = 'Cette date est déjà passée.'
+    }
+    if (formulaire.date_debut && !formulaire.date_fin) erreurs.date_fin = 'Indiquez la fin, ou choisissez une durée ci-dessous.'
     if (formulaire.date_fin && !formulaire.date_debut) erreurs.date_debut = 'Indiquez aussi le début.'
     if (formulaire.date_debut && formulaire.date_fin && formulaire.date_fin <= formulaire.date_debut) {
       erreurs.date_fin = 'La fin doit être après le début.'
@@ -113,7 +120,7 @@ function EvenementFormulaire() {
   }
 
   function suivant() {
-    const erreursEtape = verifierEtape(etape, formulaire)
+    const erreursEtape = verifierEtape(etape, formulaire, !id)
     if (Object.keys(erreursEtape).length > 0) {
       setErreurs(erreursEtape)
       // On place le curseur dans le premier champ à corriger (après l'affichage des erreurs)

@@ -34,6 +34,15 @@ function EvenementsListe() {
     setFiltres({ ...filtres, [nom]: valeur })
   }
 
+  function effacerFiltres() {
+    setFiltres({ ...filtres, recherche: '', role: '', statut: '', categorie: '' })
+  }
+
+  // Un filtre est-il utilisé ? (le tri n'est pas un filtre)
+  const filtreActif = filtres.recherche || filtres.role || filtres.statut || filtres.categorie
+  // Première visite : aucun événement du tout, alors les filtres ne servent à rien
+  const premiereVisite = !chargement && evenements.length === 0 && !filtreActif
+
   // Les catégories, une seule fois au chargement
   useEffect(() => {
     api.get('/categories').then((reponse) => setCategories(reponse.data))
@@ -53,16 +62,19 @@ function EvenementsListe() {
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-menthe">Événements</p>
           <h1 className="mt-2 font-titre text-5xl">Vos moments.</h1>
         </div>
-        <Link
-          to="/evenements/nouveau"
-          className="flex h-12 items-center gap-2 rounded-xl bg-orange px-5 font-medium transition hover:bg-orange-fonce"
-        >
-          <Plus size={20} /> Créer un événement
-        </Link>
+        {/* À la première visite, le bouton est dans le cadre vide plus bas (un seul bouton principal) */}
+        {!premiereVisite && (
+          <Link
+            to="/evenements/nouveau"
+            className="flex h-12 items-center gap-2 rounded-xl bg-orange px-5 font-medium transition hover:bg-orange-fonce"
+          >
+            <Plus size={20} /> Créer un événement
+          </Link>
+        )}
       </div>
 
-      {/* Barre de filtres */}
-      <div className="mt-8 flex flex-wrap items-center gap-3">
+      {/* Barre de filtres (cachée tant qu'il n'y a aucun événement) */}
+      <div className={`mt-8 flex flex-wrap items-center gap-3 ${premiereVisite ? 'hidden' : ''}`}>
         <div className="flex rounded-xl bg-encre/5 p-1" role="group" aria-label="Filtrer par rôle">
           {roles.map((role) => (
             <button
@@ -117,11 +129,26 @@ function EvenementsListe() {
         </div>
       </div>
 
-      {/* Liste, ou message si elle est vide */}
-      {!chargement && evenements.length === 0 && (
+      {/* Première visite : on invite à créer le premier événement */}
+      {premiereVisite && (
         <div className="mt-10 rounded-3xl border-2 border-dashed border-encre/15 p-12 text-center">
           <p className="font-titre text-3xl">Rien pour l'instant.</p>
           <p className="mt-2 text-encre/60">Créez votre premier événement, puis invitez vos proches.</p>
+          <Link to="/evenements/nouveau"
+            className="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-orange px-5 font-medium transition hover:bg-orange-fonce">
+            <Plus size={20} /> Créer mon premier événement
+          </Link>
+        </div>
+      )}
+
+      {/* Filtres sans résultat : on propose de les effacer */}
+      {!chargement && evenements.length === 0 && filtreActif && (
+        <div className="mt-10 rounded-3xl border-2 border-dashed border-encre/15 p-12 text-center">
+          <p className="font-titre text-3xl">Aucun événement ne correspond.</p>
+          <button type="button" onClick={effacerFiltres}
+            className="mt-4 cursor-pointer font-medium text-menthe underline-offset-4 hover:underline">
+            Effacer les filtres
+          </button>
         </div>
       )}
 
