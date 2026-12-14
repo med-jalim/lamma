@@ -1,0 +1,23 @@
+/*
+  Affichage des dates en français.
+  L'API renvoie les dates au format « 2027-01-10T19:00 » (heure du Maroc).
+*/
+
+// « samedi 10 janvier 2027 à 19:00 »
+export function dateLongue(texte) {
+  if (!texte) return 'Date à définir'
+  const date = new Date(texte)
+  const jour = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const heure = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+  return `${jour} à ${heure}`
+}
+
+// Pour le bloc date des cartes : { jour: "10", mois: "janv." }
+export function jourEtMois(texte) {
+  if (!texte) return null
+  const date = new Date(texte)
+  return {
+    jour: date.toLocaleDateString('fr-FR', { day: '2-digit' }),
+    mois: date.toLocaleDateString('fr-FR', { month: 'short' }),
+  }
+}

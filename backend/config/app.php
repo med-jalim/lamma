@@ -68,7 +68,8 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // Heure du Maroc : les dates des événements sont saisies et comparées dans ce fuseau
+    'timezone' => 'Africa/Casablanca',
 
     /*
     |--------------------------------------------------------------------------

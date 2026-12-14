@@ -1,0 +1,116 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Plus, Search } from 'lucide-react'
+import api from '../api/client'
+import MiseEnPageApp from '../components/MiseEnPageApp'
+import CarteEvenement from '../components/CarteEvenement'
+import { statuts } from '../utils/evenements'
+
+// Onglets de rôle (EVT-09)
+const roles = [
+  { valeur: '', libelle: 'Tous' },
+  { valeur: 'organisateur', libelle: "J'organise" },
+  { valeur: 'invite', libelle: 'Je suis invité' },
+]
+
+const classesSelect = 'h-11 cursor-pointer rounded-xl border-2 border-encre/10 bg-creme px-3 text-sm hover:border-encre/25'
+
+// EVT-09 : liste de mes événements, avec recherche, filtres et tri
+function EvenementsListe() {
+  const [evenements, setEvenements] = useState([])
+  const [categories, setCategories] = useState([])
+  const [chargement, setChargement] = useState(true)
+
+  // Un seul objet pour tous les filtres ; ses noms correspondent aux paramètres de l'API
+  const [filtres, setFiltres] = useState({ recherche: '', role: '', statut: '', categorie: '', tri: 'date_proche' })
+
+  function changerFiltre(nom, valeur) {
+    setFiltres({ ...filtres, [nom]: valeur })
+  }
+
+  // Les catégories, une seule fois au chargement
+  useEffect(() => {
+    api.get('/categories').then((reponse) => setCategories(reponse.data))
+  }, [])
+
+  // La liste, à chaque changement de filtre (axios transforme params en « ?statut=...&tri=... »)
+  useEffect(() => {
+    api.get('/evenements', { params: filtres })
+      .then((reponse) => setEvenements(reponse.data.data))
+      .finally(() => setChargement(false))
+  }, [filtres])
+
+  return (
+    <MiseEnPageApp>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-menthe">Événements</p>
+          <h1 className="mt-2 font-titre text-5xl">Vos moments.</h1>
+        </div>
+        <Link
+          to="/evenements/nouveau"
+          className="flex h-12 items-center gap-2 rounded-xl bg-orange px-5 font-medium transition hover:bg-orange-fonce"
+        >
+          <Plus size={20} /> Créer un événement
+        </Link>
+      </div>
+
+      {/* Barre de filtres */}
+      <div className="mt-8 flex flex-wrap items-center gap-3">
+        <div className="flex rounded-xl bg-encre/5 p-1" role="group" aria-label="Filtrer par rôle">
+          {roles.map((role) => (
+            <button
+              key={role.valeur}
+              onClick={() => changerFiltre('role', role.valeur)}
+              aria-pressed={filtres.role === role.valeur}
+              className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-medium transition
+                ${filtres.role === role.valeur ? 'bg-creme shadow-sm' : 'text-encre/60 hover:text-encre'}`}
+            >
+              {role.libelle}
+            </button>
+          ))}
+        </div>
+
+        <label className="relative min-w-52 flex-1">
+          <span className="sr-only">Rechercher un événement</span>
+          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-encre/40" />
+          <input
+            type="search" placeholder="Rechercher…" value={filtres.recherche}
+            onChange={(e) => changerFiltre('recherche', e.target.value)}
+            className="h-11 w-full rounded-xl border-2 border-encre/10 bg-creme pl-10 pr-3 text-sm outline-none focus:border-orange"
+          />
+        </label>
+
+        <select aria-label="Statut" value={filtres.statut} onChange={(e) => changerFiltre('statut', e.target.value)} className={classesSelect}>
+          <option value="">Tous les statuts</option>
+          {Object.entries(statuts).map(([valeur, { libelle }]) => <option key={valeur} value={valeur}>{libelle}</option>)}
+        </select>
+
+        <select aria-label="Catégorie" value={filtres.categorie} onChange={(e) => changerFiltre('categorie', e.target.value)} className={classesSelect}>
+          <option value="">Toutes les catégories</option>
+          {categories.map((c) => <option key={c.id} value={c.id}>{c.libelle}</option>)}
+        </select>
+
+        <select aria-label="Trier" value={filtres.tri} onChange={(e) => changerFiltre('tri', e.target.value)} className={classesSelect}>
+          <option value="date_proche">Date la plus proche</option>
+          <option value="date_lointaine">Date la plus lointaine</option>
+          <option value="recent">Créés récemment</option>
+        </select>
+      </div>
+
+      {/* Liste, ou message si elle est vide */}
+      {!chargement && evenements.length === 0 && (
+        <div className="mt-10 rounded-3xl border-2 border-dashed border-encre/15 p-12 text-center">
+          <p className="font-titre text-3xl">Rien pour l'instant.</p>
+          <p className="mt-2 text-encre/60">Créez votre premier événement, puis invitez vos proches.</p>
+        </div>
+      )}
+
+      <div className="mt-8 grid gap-4 md:grid-cols-2">
+        {evenements.map((evenement) => <CarteEvenement key={evenement.id} evenement={evenement} />)}
+      </div>
+    </MiseEnPageApp>
+  )
+}
+
+export default EvenementsListe

@@ -30,8 +30,9 @@ class Evenement extends Model
     protected function casts(): array
     {
         return [
-            'date_debut' => 'datetime',
-            'date_fin' => 'datetime',
+            // Format « 2026-12-20T19:00 » : celui des champs date et heure du navigateur
+            'date_debut' => 'datetime:Y-m-d\TH:i',
+            'date_fin' => 'datetime:Y-m-d\TH:i',
             'capacite' => 'integer',
             'max_accompagnants' => 'integer',
             'budget_prevu' => 'decimal:2',
@@ -72,6 +73,46 @@ class Evenement extends Model
         }
 
         return $this->coOrganisateurs()->where('utilisateur_id', $utilisateur->id)->exists();
+    }
+
+    // Vrai si l'utilisateur est l'organisateur principal (celui qui a créé l'événement)
+    public function estCreePar(Utilisateur $utilisateur): bool
+    {
+        return $this->organisateur_id === $utilisateur->id;
+    }
+
+    // Vrai si l'utilisateur a reçu une invitation à cet événement
+    public function aInvite(Utilisateur $utilisateur): bool
+    {
+        return $this->invitations()
+            ->where(fn ($requete) => $requete->where('utilisateur_id', $utilisateur->id)->orWhere('email', $utilisateur->email))
+            ->exists();
+    }
+
+    /*
+      Opération O4 : un événement ne peut être publié que s'il a un titre, des dates et un lieu.
+      Renvoie la liste des informations manquantes (vide = l'événement est complet).
+    */
+    public function informationsManquantes(): array
+    {
+        $manquantes = [];
+        if (! $this->date_debut) {
+            $manquantes[] = 'la date de début';
+        }
+        if (! $this->date_fin) {
+            $manquantes[] = 'la date de fin';
+        }
+        if (! $this->lieu_nom) {
+            $manquantes[] = 'le lieu';
+        }
+
+        return $manquantes;
+    }
+
+    // Statuts dans lesquels l'événement peut encore être modifié
+    public function estModifiable(): bool
+    {
+        return in_array($this->statut, ['brouillon', 'publie', 'en_cours']);
     }
 
     /*

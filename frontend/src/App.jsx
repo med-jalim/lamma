@@ -2,11 +2,14 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import RouteProtegee from './components/RouteProtegee'
 import RoutePublique from './components/RoutePublique'
-import Accueil from './pages/Accueil'
 import Connexion from './pages/Connexion'
 import Inscription from './pages/Inscription'
 import MotDePasseOublie from './pages/MotDePasseOublie'
 import ReinitialiserMotDePasse from './pages/ReinitialiserMotDePasse'
+import EvenementsListe from './pages/EvenementsListe'
+import EvenementFormulaire from './pages/EvenementFormulaire'
+import EvenementDetail from './pages/EvenementDetail'
+import PagePublique from './pages/PagePublique'
 
 // Liste des pages de l'application et de leurs adresses
 function App() {
@@ -15,7 +18,14 @@ function App() {
       <BrowserRouter>
         <Routes>
           {/* Pages réservées aux utilisateurs connectés */}
-          <Route path="/" element={<RouteProtegee><Accueil /></RouteProtegee>} />
+          <Route path="/" element={<Navigate to="/evenements" replace />} />
+          <Route path="/evenements" element={<RouteProtegee><EvenementsListe /></RouteProtegee>} />
+          <Route path="/evenements/nouveau" element={<RouteProtegee><EvenementFormulaire /></RouteProtegee>} />
+          <Route path="/evenements/:id" element={<RouteProtegee><EvenementDetail /></RouteProtegee>} />
+          <Route path="/evenements/:id/modifier" element={<RouteProtegee><EvenementFormulaire /></RouteProtegee>} />
+
+          {/* Page publique d'un événement (EVT-08), sans compte */}
+          <Route path="/e/:jeton" element={<PagePublique />} />
 
           {/* Pages de compte (pour les visiteurs non connectés) */}
           <Route path="/connexion" element={<RoutePublique><Connexion /></RoutePublique>} />

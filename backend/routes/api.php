@@ -3,6 +3,10 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\MotDePasseController;
 use App\Http\Controllers\Auth\VerificationEmailController;
+use App\Http\Controllers\Evenements\CoOrganisateurController;
+use App\Http\Controllers\Evenements\EvenementController;
+use App\Http\Controllers\Evenements\PagePubliqueController;
+use App\Models\Categorie;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,8 +25,24 @@ Route::post('/email/renvoyer', [VerificationEmailController::class, 'renvoyer'])
 Route::post('/mot-de-passe/oublie', [MotDePasseController::class, 'oublie'])->middleware('throttle:3,1');
 Route::post('/mot-de-passe/reinitialiser', [MotDePasseController::class, 'reinitialiser'])->middleware('throttle:5,1');
 
+// ----- Page publique d'un événement (EVT-08), sans compte -----
+Route::get('/public/evenements/{jeton}', [PagePubliqueController::class, 'show'])->middleware('throttle:30,1');
+
 // ----- Routes réservées aux utilisateurs connectés (jeton obligatoire) -----
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/moi', [AuthController::class, 'moi']);
     Route::post('/deconnexion', [AuthController::class, 'deconnexion']);
+
+    // Catégories, pour la liste déroulante du formulaire d'événement
+    Route::get('/categories', fn () => Categorie::orderBy('libelle')->get());
+
+    // Événements (EVT) : apiResource crée index, store, show, update et destroy
+    Route::apiResource('evenements', EvenementController::class)
+        ->parameters(['evenements' => 'evenement']);
+    Route::post('/evenements/{evenement}/publier', [EvenementController::class, 'publier']);
+    Route::post('/evenements/{evenement}/annuler', [EvenementController::class, 'annuler']);
+
+    // Co-organisateurs (EVT-07)
+    Route::post('/evenements/{evenement}/co-organisateurs', [CoOrganisateurController::class, 'store']);
+    Route::delete('/evenements/{evenement}/co-organisateurs/{utilisateur}', [CoOrganisateurController::class, 'destroy']);
 });

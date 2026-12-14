@@ -1,8 +1,11 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+  Tâches planifiées. Sur le serveur, une seule commande tourne en continu :
+  php artisan schedule:work (elle lance chaque tâche à son heure).
+*/
+
+// Statuts des événements (O5, O6, O8) toutes les 5 minutes
+Schedule::command('evenements:statuts')->everyFiveMinutes();

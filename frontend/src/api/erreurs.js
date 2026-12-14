@@ -22,8 +22,8 @@ export function messageGeneral(erreur) {
   if (erreur.response.status === 429) {
     return 'Trop de tentatives. Attendez une minute puis réessayez.'
   }
-  if (erreur.response.status === 422) {
-    return '' // les erreurs sont affichées sous chaque champ
+  if (erreur.response.data?.errors) {
+    return '' // erreurs de champs : elles sont affichées sous chaque champ
   }
   return erreur.response.data?.message ?? 'Une erreur est survenue. Réessayez.'
 }
