@@ -13,7 +13,7 @@ jobs:
         working-directory: backend
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -29,4 +29,15 @@ jobs:
           php artisan key:generate
 
       - name: Lancer les tests
-        run: php artisan test
+        shell: bash
+        run: |
+          php artisan test 2>&1 | tee resultat-tests.txt
+          exit ${PIPESTATUS[0]}
+
+      # En cas d'échec : la fin du rapport s'affiche en haut de la page du run (annotation)
+      - name: Résumé des erreurs
+        if: failure()
+        shell: bash
+        run: |
+          resume=$(tail -c 3500 resultat-tests.txt | sed ':a;N;$!ba;s/\n/%0A/g')
+          echo "::error title=Tests en échec::$resume"
