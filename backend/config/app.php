@@ -55,7 +55,8 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     // Adresse de l'application React : les liens des e-mails mènent vers elle
-    'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
+    // Par défaut : le site en ligne. En local, le fichier .env met http://localhost:5173
+    'frontend_url' => env('FRONTEND_URL', 'https://uselamma.com'),
 
     /*
     |--------------------------------------------------------------------------
