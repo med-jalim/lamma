@@ -18,7 +18,9 @@ return [
     |
     */
 
-    'driver' => env('SESSION_DRIVER', 'database'),
+    // LAMMA est une API qui utilise des jetons (Sanctum) : pas besoin de sessions.
+    // « array » = rien n'est enregistré (pas de table « sessions » à créer).
+    'driver' => env('SESSION_DRIVER', 'array'),
 
     /*
     |--------------------------------------------------------------------------
