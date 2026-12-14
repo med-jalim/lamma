@@ -18,7 +18,7 @@ function EtapeQuand({ formulaire, changer, erreurs, creation }) {
             sansPasse={creation} heureParDefaut="19:00"
             onChange={(valeur) => changer('date_debut', valeur)} erreur={erreurs.date_debut} />
           <ChoixDateHeure label="Fin" name="date_fin" valeur={formulaire.date_fin}
-            min={formulaire.date_debut.slice(0, 10)} heureParDefaut="23:00"
+            min={formulaire.date_debut.slice(0, 10)} heureParDefaut="23:00" aDroite
             onChange={(valeur) => changer('date_fin', valeur)} erreur={erreurs.date_fin} />
         </div>
 

@@ -29,3 +29,11 @@ export function ajouterHeures(texte, heures) {
   const deux = (nombre) => String(nombre).padStart(2, '0')
   return `${date.getFullYear()}-${deux(date.getMonth() + 1)}-${deux(date.getDate())}T${deux(date.getHours())}:${deux(date.getMinutes())}`
 }
+
+// Version courte pour les champs : « dim. 27 déc. 2026 à 19:00 »
+export function dateCourte(texte) {
+  const date = new Date(texte)
+  const jour = date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+  const heure = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+  return `${jour} à ${heure}`
+}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
-import ListeDeroulante from './ListeDeroulante'
-import { dateLongue } from '../utils/dates'
+import ChoixHeure from './ChoixHeure'
+import { dateCourte } from '../utils/dates'
 
 /*
   Choix d'une date et d'une heure (remplace le <input type="datetime-local"> du navigateur).
@@ -10,27 +10,19 @@ import { dateLongue } from '../utils/dates'
   - min : « 2026-12-14 » ; les jours avant sont grisés
   - sansPasse : si vrai, les jours déjà passés sont grisés aussi
   - heureParDefaut : l'heure proposée tant qu'on n'en a pas choisi
+  - aDroite : la fenêtre s'aligne sur le bord droit du champ (pour un champ placé à droite)
 
   Clavier : flèches pour changer de jour, Entrée pour choisir, Échap pour fermer.
 */
 
 const nomsJours = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.']
 
-// Les heures proposées : 00:00, 00:30, 01:00 ... 23:30
-const heures = []
-for (let h = 0; h < 24; h++) {
-  for (const minutes of ['00', '30']) {
-    const texte = `${String(h).padStart(2, '0')}:${minutes}`
-    heures.push({ valeur: texte, libelle: texte })
-  }
-}
-
 // « 2027-01-15 » à partir d'une année, d'un mois (0 = janvier) et d'un jour
 function texteJour(annee, mois, jour) {
   return `${annee}-${String(mois + 1).padStart(2, '0')}-${String(jour).padStart(2, '0')}`
 }
 
-function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansPasse = false, heureParDefaut = '19:00' }) {
+function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansPasse = false, heureParDefaut = '19:00', aDroite = false }) {
   // La date du jour, calculée une seule fois à l'affichage du composant
   const [aujourdhui] = useState(() => {
     const maintenant = new Date()
@@ -106,11 +98,6 @@ function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansP
   const cases = [...Array(decalage).fill(null), ...Array.from({ length: nombreDeJours }, (_, i) => i + 1)]
   const titreMois = new Date(mois.annee, mois.mois, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 
-  // Si l'heure enregistrée n'est pas dans la liste (ex. 20:15), on l'ajoute pour pouvoir l'afficher
-  const optionsHeures = heures.some((h) => h.valeur === heure)
-    ? heures
-    : [...heures, { valeur: heure, libelle: heure }].sort((a, b) => a.valeur.localeCompare(b.valeur))
-
   return (
     <div ref={conteneur} className="relative">
       <p id={`${name}-label`} className="mb-1.5 text-sm font-medium">{label}</p>
@@ -130,7 +117,7 @@ function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansP
       >
         <CalendarDays size={18} className="shrink-0 text-encre/50" />
         <span id={`${name}-valeur`} className={`truncate ${valeur ? '' : 'text-encre/35'}`}>
-          {valeur ? dateLongue(valeur) : 'Choisir une date'}
+          {valeur ? dateCourte(valeur) : 'Choisir une date'}
         </span>
       </button>
 
@@ -144,7 +131,7 @@ function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansP
           role="dialog"
           aria-label={`${label} : choisir une date`}
           onKeyDown={(evenement) => evenement.key === 'Escape' && fermer()}
-          className="menu-ouvert left-0 z-30 mt-2 w-full sm:absolute sm:min-w-72 rounded-2xl border border-encre/10 bg-creme p-4 shadow-md shadow-encre/5"
+          className={`menu-ouvert z-30 mt-2 w-full sm:absolute sm:w-[22rem] ${aDroite ? 'sm:right-0' : 'sm:left-0'} rounded-2xl border border-encre/10 bg-creme p-4 shadow-md shadow-encre/5`}
         >
           {/* Mois affiché et flèches pour changer de mois */}
           <div className="flex items-center justify-between">
@@ -190,23 +177,23 @@ function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansP
             })}
           </div>
 
-          {/* L'heure, puis un bouton pour fermer */}
-          <div className="mt-4 flex items-end gap-3 border-t border-encre/10 pt-4">
-            <div className="flex-1">
-              <ListeDeroulante label="Heure" afficherLabel valeur={heure} options={optionsHeures} onChange={choisirHeure} />
-            </div>
+          {/* L'heure (grille + minutes), puis un bouton pour fermer */}
+          <div className="mt-4 border-t border-encre/10 pt-4">
+            <ChoixHeure heure={heure} onChange={choisirHeure} />
+          </div>
+
+          <div className="mt-4 flex items-center justify-between gap-3">
+            {valeur ? (
+              <button type="button" onClick={() => onChange('')}
+                className="cursor-pointer text-sm text-encre/60 underline-offset-4 hover:underline">
+                Effacer
+              </button>
+            ) : <span />}
             <button type="button" onClick={fermer}
-              className="h-11 cursor-pointer rounded-xl bg-encre px-4 text-sm font-medium text-creme transition hover:bg-encre/90">
+              className="h-11 cursor-pointer rounded-xl bg-encre px-6 text-sm font-medium text-creme transition hover:bg-encre/90">
               OK
             </button>
           </div>
-
-          {valeur && (
-            <button type="button" onClick={() => onChange('')}
-              className="mt-3 cursor-pointer text-sm text-encre/60 underline-offset-4 hover:underline">
-              Effacer la date
-            </button>
-          )}
         </div>
       )}
     </div>
