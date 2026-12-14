@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { createDrawable, createTimeline, stagger } from 'animejs'
 import { mouvementReduit } from '../utils/mouvement'
+import { image } from '../utils/images'
 
 /*
   Panneau « affiche » des pages de compte (grand écran seulement).
@@ -16,10 +17,12 @@ import { mouvementReduit } from '../utils/mouvement'
 // Le texte change selon la page
 const textes = {
   gauche: {
+    photo: 'table-servie.webp', // une table servie, prête pour le repas
     phrase: 'Votre table vous attend.',
     detail: 'Vos événements, les réponses de vos invités et les tâches à faire, au même endroit.',
   },
   droite: {
+    photo: 'place-libre.webp', // une assiette vide : la place qui vous attend
     phrase: 'Il reste une place pour vous.',
     detail: 'Créez un événement, partagez le lien : vos proches répondent sans créer de compte.',
   },
@@ -39,6 +42,7 @@ function PanneauLamma({ cote }) {
     const depart = cote === 'droite' ? '-12%' : '12%'
 
     const scene = createTimeline({ defaults: { ease: 'outExpo' } })
+      .add(racine.querySelector(`.photo-${cote}`), { scale: [1.15, 1], duration: 1800 }, 0)
       .add(racine.querySelector('.grand-mot'), { x: [depart, '0%'], duration: 1200, ease: 'inOutQuart' }, 0)
       .add(racine.querySelectorAll('.mot'), { y: ['110%', '0%'], opacity: [0, 1], duration: 800, delay: stagger(60) }, 350)
       .add(racine.querySelector('.detail'), { opacity: [0, 1], y: [12, 0], duration: 700 }, 700)
@@ -51,6 +55,23 @@ function PanneauLamma({ cote }) {
 
   return (
     <div ref={panneau} className="relative h-full overflow-hidden rounded-[2rem] bg-encre text-creme">
+      {/* Les deux photos, l'une sur l'autre : seule celle de la page actuelle est visible.
+          mix-blend-luminosity les teinte avec le vert du fond (même couleur que le site). */}
+      {Object.entries(textes).map(([nomCote, t]) => (
+        <img
+          key={nomCote}
+          src={image(t.photo)}
+          alt=""
+          loading="lazy"
+          className={`photo-${nomCote} absolute inset-0 h-full w-full object-cover mix-blend-luminosity transition-opacity duration-1000 ${
+            nomCote === cote ? 'opacity-45' : 'opacity-0'
+          }`}
+        />
+      ))}
+
+      {/* Dégradé : fond plus sombre en haut (phrase) et en bas (grand mot) pour la lisibilité */}
+      <div className="absolute inset-0 bg-gradient-to-b from-encre via-encre/20 to-encre/90" />
+
       {/* La phrase, en haut */}
       <div className="absolute inset-x-12 top-12 max-w-md">
         <h2 key={cote} className="font-titre text-5xl leading-[1.05] 2xl:text-6xl">
