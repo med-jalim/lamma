@@ -66,6 +66,7 @@ function EvenementsListe() {
         <div className="flex rounded-xl bg-encre/5 p-1" role="group" aria-label="Filtrer par rôle">
           {roles.map((role) => (
             <button
+              type="button"
               key={role.valeur}
               onClick={() => changerFiltre('role', role.valeur)}
               aria-pressed={filtres.role === role.valeur}

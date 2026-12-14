@@ -10,12 +10,13 @@ import { Check } from 'lucide-react'
 function Progression({ etapes, actuelle, accessible, allerA }) {
   return (
     <nav aria-label="Étapes">
-      {/* Petit écran : seulement « Étape 2 sur 5 » et une barre */}
-      <p className="text-sm text-encre/60 sm:hidden">
+      {/* Petit écran : « Étape 2 sur 5 » et une barre.
+          Sur grand écran la phrase est cachée à l'œil (sr-only) mais lue par les lecteurs d'écran (aria-live). */}
+      <p aria-live="polite" className="text-sm text-encre/60 sm:sr-only">
         Étape {actuelle + 1} sur {etapes.length} · <span className="font-medium text-encre">{etapes[actuelle]}</span>
       </p>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-encre/10 sm:hidden">
-        <div className="h-full rounded-full bg-orange transition-all duration-500" style={{ width: `${((actuelle + 1) / etapes.length) * 100}%` }} />
+        <div className="h-full rounded-full bg-orange transition-[width] duration-500" style={{ width: `${((actuelle + 1) / etapes.length) * 100}%` }} />
       </div>
 
       {/* Grand écran : toutes les étapes */}

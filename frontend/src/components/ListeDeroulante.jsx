@@ -9,7 +9,8 @@ import { Check, ChevronDown } from 'lucide-react'
   - onChange(valeur) : appelé quand on choisit une option
 
   Clavier (comme un vrai <select>) :
-  flèches pour se déplacer, Entrée pour choisir, Échap pour fermer.
+  flèches pour se déplacer, Début / Fin pour aller au premier / dernier,
+  Entrée pour choisir, Échap pour fermer.
 */
 function ListeDeroulante({ label, valeur, options, onChange, afficherLabel = false }) {
   const [ouverte, setOuverte] = useState(false)
@@ -51,6 +52,12 @@ function ListeDeroulante({ label, valeur, options, onChange, afficherLabel = fal
     } else if (evenement.key === 'ArrowUp') {
       evenement.preventDefault()
       setActive(Math.max(active - 1, 0))
+    } else if (evenement.key === 'Home') {
+      evenement.preventDefault()
+      setActive(0)
+    } else if (evenement.key === 'End') {
+      evenement.preventDefault()
+      setActive(options.length - 1)
     } else if (evenement.key === 'Enter' || evenement.key === ' ') {
       evenement.preventDefault()
       choisir(options[active])
@@ -91,7 +98,7 @@ function ListeDeroulante({ label, valeur, options, onChange, afficherLabel = fal
           aria-label={label}
           aria-activedescendant={`${id}-${active}`}
           onKeyDown={clavier}
-          className="menu-ouvert absolute left-0 z-20 mt-2 max-h-72 min-w-full overflow-auto rounded-2xl border border-encre/10 bg-creme p-1.5 shadow-xl shadow-encre/10 outline-none"
+          className="menu-ouvert absolute left-0 z-20 mt-2 max-h-72 min-w-full overflow-auto rounded-2xl border border-encre/10 bg-creme p-1.5 shadow-md shadow-encre/5 outline-none"
         >
           {options.map((option, index) => {
             const estChoisie = option === choisie

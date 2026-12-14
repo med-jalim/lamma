@@ -116,6 +116,9 @@ function EvenementFormulaire() {
     const erreursEtape = verifierEtape(etape, formulaire)
     if (Object.keys(erreursEtape).length > 0) {
       setErreurs(erreursEtape)
+      // On place le curseur dans le premier champ à corriger (après l'affichage des erreurs)
+      const premierChamp = Object.keys(erreursEtape)[0]
+      setTimeout(() => ecran.current.querySelector(`[name="${premierChamp}"]`)?.focus())
       return
     }
     setPlusLoin(Math.max(plusLoin, etape + 1))
