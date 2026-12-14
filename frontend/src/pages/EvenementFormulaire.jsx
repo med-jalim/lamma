@@ -184,11 +184,12 @@ function EvenementFormulaire() {
         <form onSubmit={envoyer} noValidate className="mt-8">
           {message && <Alerte type="erreur">{message}</Alerte>}
 
-          {/* overflow-hidden : l'écran qui glisse ne dépasse pas de la carte */}
-          <div className="overflow-hidden rounded-3xl bg-creme">
+          {/* overflow-x-clip : l'écran qui glisse ne dépasse pas sur les côtés,
+              mais le calendrier peut dépasser en bas de la carte */}
+          <div className="overflow-x-clip rounded-3xl bg-creme">
             <div ref={ecran} className="p-6 sm:p-10">
               <Ecran formulaire={formulaire} modifier={modifier} changer={changer}
-                erreurs={erreurs} categories={categories} allerA={allerA} />
+                erreurs={erreurs} categories={categories} allerA={allerA} creation={!id} />
             </div>
           </div>
 

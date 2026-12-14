@@ -1,0 +1,216 @@
+import { useEffect, useRef, useState } from 'react'
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import ListeDeroulante from './ListeDeroulante'
+import { dateLongue } from '../utils/dates'
+
+/*
+  Choix d'une date et d'une heure (remplace le <input type="datetime-local"> du navigateur).
+  - valeur : « 2027-01-15T20:00 » ou '' (même format que l'API)
+  - onChange(nouvelleValeur)
+  - min : « 2026-12-14 » ; les jours avant sont grisés
+  - sansPasse : si vrai, les jours déjà passés sont grisés aussi
+  - heureParDefaut : l'heure proposée tant qu'on n'en a pas choisi
+
+  Clavier : flèches pour changer de jour, Entrée pour choisir, Échap pour fermer.
+*/
+
+const nomsJours = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.']
+
+// Les heures proposées : 00:00, 00:30, 01:00 ... 23:30
+const heures = []
+for (let h = 0; h < 24; h++) {
+  for (const minutes of ['00', '30']) {
+    const texte = `${String(h).padStart(2, '0')}:${minutes}`
+    heures.push({ valeur: texte, libelle: texte })
+  }
+}
+
+// « 2027-01-15 » à partir d'une année, d'un mois (0 = janvier) et d'un jour
+function texteJour(annee, mois, jour) {
+  return `${annee}-${String(mois + 1).padStart(2, '0')}-${String(jour).padStart(2, '0')}`
+}
+
+function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansPasse = false, heureParDefaut = '19:00' }) {
+  // La date du jour, calculée une seule fois à l'affichage du composant
+  const [aujourdhui] = useState(() => {
+    const maintenant = new Date()
+    return texteJour(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate())
+  })
+  // Le premier jour qu'on peut choisir (les textes « AAAA-MM-JJ » se comparent comme des dates)
+  const premierJour = sansPasse && aujourdhui > min ? aujourdhui : min
+
+  // La valeur est coupée en deux : le jour et l'heure
+  const [jour, heureValeur] = valeur ? valeur.split('T') : ['', '']
+
+  const [ouvert, setOuvert] = useState(false)
+  const [heure, setHeure] = useState(heureValeur || heureParDefaut)
+  const [mois, setMois] = useState({ annee: 0, mois: 0 }) // le mois affiché dans le calendrier
+  const conteneur = useRef(null)
+  const grille = useRef(null)
+
+  // Fermer quand on clique ailleurs sur la page
+  useEffect(() => {
+    function clicAilleurs(evenement) {
+      if (!conteneur.current.contains(evenement.target)) {
+        setOuvert(false)
+      }
+    }
+    document.addEventListener('mousedown', clicAilleurs)
+    return () => document.removeEventListener('mousedown', clicAilleurs)
+  }, [])
+
+  // À l'ouverture : on affiche le mois du jour choisi (sinon le mois du minimum, sinon le mois actuel)
+  function ouvrir() {
+    const [annee, numeroMois] = (jour || premierJour || aujourdhui).split('-').map(Number)
+    setMois({ annee, mois: numeroMois - 1 })
+    setHeure(heureValeur || heureParDefaut)
+    setOuvert(true)
+  }
+
+  function fermer() {
+    setOuvert(false)
+    conteneur.current.querySelector('button').focus() // le focus revient sur le champ
+  }
+
+  function changerMois(decalage) {
+    const date = new Date(mois.annee, mois.mois + decalage, 1)
+    setMois({ annee: date.getFullYear(), mois: date.getMonth() })
+  }
+
+  function choisirJour(nouveauJour) {
+    onChange(`${nouveauJour}T${heure}`)
+  }
+
+  function choisirHeure(nouvelleHeure) {
+    setHeure(nouvelleHeure)
+    if (jour) {
+      onChange(`${jour}T${nouvelleHeure}`)
+    }
+  }
+
+  // Flèches dans le calendrier : ±1 jour à gauche / droite, ±7 jours en haut / bas
+  function clavierGrille(evenement) {
+    const deplacements = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
+    const deplacement = deplacements[evenement.key]
+    const actuel = Number(document.activeElement.dataset.jour)
+    if (!deplacement || !actuel) {
+      return
+    }
+    evenement.preventDefault()
+    grille.current.querySelector(`[data-jour="${actuel + deplacement}"]`)?.focus()
+  }
+
+  // Les cases du mois : des cases vides avant le 1er (la semaine commence le lundi), puis les jours
+  const decalage = (new Date(mois.annee, mois.mois, 1).getDay() + 6) % 7
+  const nombreDeJours = new Date(mois.annee, mois.mois + 1, 0).getDate()
+  const cases = [...Array(decalage).fill(null), ...Array.from({ length: nombreDeJours }, (_, i) => i + 1)]
+  const titreMois = new Date(mois.annee, mois.mois, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+
+  // Si l'heure enregistrée n'est pas dans la liste (ex. 20:15), on l'ajoute pour pouvoir l'afficher
+  const optionsHeures = heures.some((h) => h.valeur === heure)
+    ? heures
+    : [...heures, { valeur: heure, libelle: heure }].sort((a, b) => a.valeur.localeCompare(b.valeur))
+
+  return (
+    <div ref={conteneur} className="relative">
+      <p id={`${name}-label`} className="mb-1.5 text-sm font-medium">{label}</p>
+
+      {/* Le champ : affiche la date en toutes lettres */}
+      <button
+        type="button"
+        name={name}
+        onClick={() => (ouvert ? setOuvert(false) : ouvrir())}
+        aria-haspopup="dialog"
+        aria-expanded={ouvert}
+        aria-labelledby={`${name}-label ${name}-valeur`}
+        aria-invalid={erreur ? 'true' : 'false'}
+        aria-describedby={erreur ? `${name}-erreur` : undefined}
+        className={`flex h-12 w-full cursor-pointer items-center gap-3 rounded-xl border-2 bg-creme px-4 text-left transition-colors
+          ${erreur ? 'border-grenade' : ouvert ? 'border-orange' : 'border-encre/10 hover:border-encre/25'}`}
+      >
+        <CalendarDays size={18} className="shrink-0 text-encre/50" />
+        <span id={`${name}-valeur`} className={`truncate ${valeur ? '' : 'text-encre/35'}`}>
+          {valeur ? dateLongue(valeur) : 'Choisir une date'}
+        </span>
+      </button>
+
+      {erreur && <p id={`${name}-erreur`} className="apparaitre mt-1.5 text-sm text-grenade">{erreur}</p>}
+
+      {/* La fenêtre du calendrier.
+          Sur téléphone elle s'ouvre dans la page (elle pousse la suite vers le bas),
+          pour ne pas passer sous la barre de boutons collée en bas de l'écran. */}
+      {ouvert && (
+        <div
+          role="dialog"
+          aria-label={`${label} : choisir une date`}
+          onKeyDown={(evenement) => evenement.key === 'Escape' && fermer()}
+          className="menu-ouvert left-0 z-30 mt-2 w-full sm:absolute sm:min-w-72 rounded-2xl border border-encre/10 bg-creme p-4 shadow-md shadow-encre/5"
+        >
+          {/* Mois affiché et flèches pour changer de mois */}
+          <div className="flex items-center justify-between">
+            <button type="button" onClick={() => changerMois(-1)} aria-label="Mois précédent"
+              className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg hover:bg-encre/5">
+              <ChevronLeft size={18} />
+            </button>
+            <p aria-live="polite" className="font-medium capitalize">{titreMois}</p>
+            <button type="button" onClick={() => changerMois(1)} aria-label="Mois suivant"
+              className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg hover:bg-encre/5">
+              <ChevronRight size={18} />
+            </button>
+          </div>
+
+          {/* Noms des jours puis les jours du mois */}
+          <div className="mt-3 grid grid-cols-7 text-center text-xs text-encre/50">
+            {nomsJours.map((nom) => <span key={nom} className="py-1">{nom}</span>)}
+          </div>
+          <div ref={grille} onKeyDown={clavierGrille} className="grid grid-cols-7 gap-1">
+            {cases.map((numero, index) => {
+              if (!numero) {
+                return <span key={`vide-${index}`} />
+              }
+              const texte = texteJour(mois.annee, mois.mois, numero)
+              const choisi = texte === jour
+              const interdit = premierJour && texte < premierJour
+              return (
+                <button
+                  key={texte}
+                  type="button"
+                  data-jour={numero}
+                  onClick={() => choisirJour(texte)}
+                  disabled={interdit}
+                  aria-pressed={choisi}
+                  aria-label={new Date(mois.annee, mois.mois, numero).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+                  className={`h-9 cursor-pointer rounded-lg text-sm tabular-nums transition-colors disabled:cursor-not-allowed disabled:text-encre/20
+                    ${choisi ? 'bg-encre font-medium text-creme' : 'enabled:hover:bg-menthe-pale'}
+                    ${texte === aujourdhui && !choisi ? 'font-medium text-orange' : ''}`}
+                >
+                  {numero}
+                </button>
+              )
+            })}
+          </div>
+
+          {/* L'heure, puis un bouton pour fermer */}
+          <div className="mt-4 flex items-end gap-3 border-t border-encre/10 pt-4">
+            <div className="flex-1">
+              <ListeDeroulante label="Heure" afficherLabel valeur={heure} options={optionsHeures} onChange={choisirHeure} />
+            </div>
+            <button type="button" onClick={fermer}
+              className="h-11 cursor-pointer rounded-xl bg-encre px-4 text-sm font-medium text-creme transition hover:bg-encre/90">
+              OK
+            </button>
+          </div>
+
+          {valeur && (
+            <button type="button" onClick={() => onChange('')}
+              className="mt-3 cursor-pointer text-sm text-encre/60 underline-offset-4 hover:underline">
+              Effacer la date
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default ChoixDateHeure

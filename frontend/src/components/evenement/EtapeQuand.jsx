@@ -1,4 +1,4 @@
-import Champ from '../Champ'
+import ChoixDateHeure from '../ChoixDateHeure'
 import EnTeteEtape from './EnTeteEtape'
 import { ajouterHeures, dateLongue } from '../../utils/dates'
 
@@ -6,17 +6,20 @@ import { ajouterHeures, dateLongue } from '../../utils/dates'
 const durees = [1, 2, 3, 5]
 
 // Étape 2 : la date de début et la date de fin
-function EtapeQuand({ formulaire, modifier, changer, erreurs }) {
+function EtapeQuand({ formulaire, changer, erreurs, creation }) {
   return (
     <>
       <EnTeteEtape question="C'est quand ?" aide="Pas encore sûr ? Laissez vide : vous pourrez compléter avant de publier." />
 
       <div className="space-y-6">
         <div className="grid gap-5 sm:grid-cols-2">
-          <Champ label="Début" name="date_debut" type="datetime-local"
-            value={formulaire.date_debut} onChange={modifier} erreur={erreurs.date_debut} />
-          <Champ label="Fin" name="date_fin" type="datetime-local" min={formulaire.date_debut || undefined}
-            value={formulaire.date_fin} onChange={modifier} erreur={erreurs.date_fin} />
+          {/* En création, les jours passés sont grisés. La fin ne peut pas être avant le jour du début. */}
+          <ChoixDateHeure label="Début" name="date_debut" valeur={formulaire.date_debut}
+            sansPasse={creation} heureParDefaut="19:00"
+            onChange={(valeur) => changer('date_debut', valeur)} erreur={erreurs.date_debut} />
+          <ChoixDateHeure label="Fin" name="date_fin" valeur={formulaire.date_fin}
+            min={formulaire.date_debut.slice(0, 10)} heureParDefaut="23:00"
+            onChange={(valeur) => changer('date_fin', valeur)} erreur={erreurs.date_fin} />
         </div>
 
         {/* Les raccourcis n'apparaissent qu'une fois le début choisi */}

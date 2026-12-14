@@ -32,6 +32,13 @@ function ListeDeroulante({ label, valeur, options, onChange, afficherLabel = fal
     return () => document.removeEventListener('mousedown', clicAilleurs)
   }, [])
 
+  // L'option mise en avant reste visible quand la liste est longue (ex. les heures)
+  useEffect(() => {
+    if (ouverte) {
+      liste.current?.children[active]?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [ouverte, active])
+
   // À l'ouverture : on met en avant l'option choisie et on donne le focus à la liste
   function ouvrir() {
     setActive(Math.max(0, options.indexOf(choisie)))
@@ -61,7 +68,11 @@ function ListeDeroulante({ label, valeur, options, onChange, afficherLabel = fal
     } else if (evenement.key === 'Enter' || evenement.key === ' ') {
       evenement.preventDefault()
       choisir(options[active])
-    } else if (evenement.key === 'Escape' || evenement.key === 'Tab') {
+    } else if (evenement.key === 'Escape') {
+      evenement.stopPropagation() // Échap ferme seulement cette liste, pas la fenêtre qui la contient
+      setOuverte(false)
+      conteneur.current.querySelector('button').focus()
+    } else if (evenement.key === 'Tab') {
       setOuverte(false)
     }
   }
