@@ -170,7 +170,9 @@ class TachesTest extends TestCase
             ->postJson("/evenements/{$this->evenement->id}/taches/modele", ['categorie_id' => Categorie::first()->id])
             ->assertCreated();
 
-        $this->assertSame(2, $this->evenement->taches()->count()); // seulement « Acheter les bougies » ajoutée
+        // Chaque tâche du modèle est là, et « Commander le gâteau » n'a pas été ajoutée une 2e fois
+        $this->assertSame(Categorie::first()->modelesTaches()->count(), $this->evenement->taches()->count());
+        $this->assertSame(1, $this->evenement->taches()->where('titre', 'Commander le gâteau')->count());
     }
 
     public function test_la_liste_des_modeles(): void
@@ -178,6 +180,6 @@ class TachesTest extends TestCase
         $this->actingAs($this->omar)->getJson('/modeles-taches')
             ->assertOk()
             ->assertJsonPath('0.libelle', 'Anniversaire')
-            ->assertJsonCount(2, '0.taches');
+            ->assertJsonCount(Categorie::first()->modelesTaches()->count(), '0.taches');
     }
 }
