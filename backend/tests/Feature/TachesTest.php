@@ -42,10 +42,10 @@ class TachesTest extends TestCase
         $id = $this->actingAs($this->sara)->postJson('/evenements', [
             'categorie_id' => $categorie->id, 'titre' => 'Anniversaire de Sara',
             'date_debut' => '2027-01-10T19:00', 'date_fin' => '2027-01-10T23:00',
-            'lieu_nom' => 'Chez Sara', 'visibilite' => 'prive',
-        ])->json('data.id');
-        $this->actingAs($this->sara)->postJson("/evenements/{$id}/publier");
-        $this->actingAs($this->sara)->postJson("/evenements/{$id}/invitations", ['emails' => ['omar@test.ma']]);
+            'lieu_nom' => 'Chez Sara', 'capacite' => 20, 'max_accompagnants' => 2, 'visibilite' => 'prive',
+        ])->assertCreated()->json('data.id');
+        $this->actingAs($this->sara)->postJson("/evenements/{$id}/publier")->assertOk();
+        $this->actingAs($this->sara)->postJson("/evenements/{$id}/invitations", ['emails' => ['omar@test.ma']])->assertCreated();
         $this->evenement = Evenement::find($id);
     }
 
