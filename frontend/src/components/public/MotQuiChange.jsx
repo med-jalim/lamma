@@ -16,7 +16,7 @@ const mots = [
   Le mot du grand titre qui change toutes les 2,4 secondes (« On se retrouve pour un couscous ? »),
   souligné d'un trait dessiné à la main qui se redessine à chaque mot.
   Pour les lecteurs d'écran et Google, le titre reste fixe : ce mot est masqué (aria-hidden)
-  et remplacé par un texte invisible, « une lamma ».
+  et remplacé par un texte invisible, « une lamma ? ».
   Avec le mouvement réduit, le premier mot reste affiché.
 */
 function MotQuiChange() {
@@ -46,13 +46,26 @@ function MotQuiChange() {
 
   return (
     <>
-      <span className="sr-only">une lamma</span>
-      <span aria-hidden="true" className={`relative inline-block whitespace-nowrap ${couleur}`}>
-        <span ref={mot} className="inline-block">{texte}</span>
-        {/* Le trait dessiné à la main sous le mot */}
-        <svg viewBox="0 0 300 20" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-4 w-full">
-          <path ref={trait} d="M3 14 C 60 4, 120 18, 180 9 S 270 6, 297 12" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
-        </svg>
+      <span className="sr-only">une lamma ?</span>
+      {/*
+        inline-grid : tous les mots sont posés dans la même case de la grille.
+        Les mots invisibles réservent la largeur du plus large : la ligne garde toujours la même taille,
+        et le « ? » (collé au mot, sans retour à la ligne possible) ne saute plus d'une ligne à l'autre.
+      */}
+      <span aria-hidden="true" className="inline-grid whitespace-nowrap">
+        {mots.map((m) => (
+          <span key={m.texte} className="invisible col-start-1 row-start-1">{m.texte}&nbsp;?</span>
+        ))}
+        <span className="col-start-1 row-start-1">
+          <span className={`relative inline-block ${couleur}`}>
+            <span ref={mot} className="inline-block">{texte}</span>
+            {/* Le trait dessiné à la main sous le mot */}
+            <svg viewBox="0 0 300 20" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-4 w-full">
+              <path ref={trait} d="M3 14 C 60 4, 120 18, 180 9 S 270 6, 297 12" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+            </svg>
+          </span>
+          &nbsp;?
+        </span>
       </span>
     </>
   )
