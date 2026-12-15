@@ -11,6 +11,7 @@ import Alerte from '../components/Alerte'
 import Champ from '../components/Champ'
 import CoOrganisateurs from '../components/CoOrganisateurs'
 import Invites from '../components/evenement/Invites'
+import Taches from '../components/evenement/Taches'
 import FenetreConfirmation from '../components/FenetreConfirmation'
 import { reponses } from '../utils/invitations'
 import { dateLongue } from '../utils/dates'
@@ -98,8 +99,8 @@ function EvenementDetail() {
       </Link>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem]">
-        {/* Colonne principale : les informations */}
-        <div>
+        {/* Colonne principale : les informations (min-w-0 : les colonnes de tâches défilent sans élargir la page) */}
+        <div className="min-w-0">
           {message && <Alerte type={message.type}>{message.texte}</Alerte>}
           {statut === 'annule' && <Alerte type="erreur">Événement annulé : {evenement.motif_annulation}</Alerte>}
 
@@ -158,6 +159,11 @@ function EvenementDetail() {
               </Link>
             </div>
           )}
+
+          {/* Tâches (module TAC) : pour les organisateurs et les invités */}
+          <Taches evenementId={id} categorieId={evenement.categorie.id}
+            peutPrendre={estOrganisateur || Boolean(evenement.mon_invitation)}
+            modifiable={['brouillon', 'publie', 'en_cours'].includes(statut)} />
         </div>
 
         {/* Colonne de droite : actions de l'organisateur */}
