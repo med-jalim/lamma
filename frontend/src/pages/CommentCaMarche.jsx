@@ -83,13 +83,11 @@ function CommentCaMarche() {
 
       <section className="mx-auto mt-24 grid max-w-7xl gap-20 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
         <div aria-labelledby="titre-organisateur">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-orange-fonce">Vous organisez</p>
-          <h2 id="titre-organisateur" className="mt-3 font-titre text-4xl sm:text-5xl">L'organisateur</h2>
+          <h2 id="titre-organisateur" className="font-titre text-4xl sm:text-5xl">L'organisateur</h2>
           <Parcours etapes={etapesOrganisateur} couleur="bg-orange" />
         </div>
         <div aria-labelledby="titre-invite" className="lg:pt-40">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-menthe">Vous êtes invité</p>
-          <h2 id="titre-invite" className="mt-3 font-titre text-4xl sm:text-5xl">L'invité</h2>
+          <h2 id="titre-invite" className="font-titre text-4xl sm:text-5xl">L'invité</h2>
           <Parcours etapes={etapesInvite} couleur="bg-menthe" />
           <div className="mt-14 aspect-[4/3] overflow-hidden rounded-[2rem]">
             <Photo photo={photos.theTapis} ratio={[4, 3]} tailles="(min-width: 1024px) 45vw, 100vw" developpe />

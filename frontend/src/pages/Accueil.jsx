@@ -66,8 +66,7 @@ function Accueil() {
       {/* 1. Le haut de page : la promesse, et un événement Lamma qui s'anime devant une vraie tablée */}
       <section ref={hautDePage} className="mx-auto grid max-w-7xl items-center gap-12 px-4 pt-8 sm:px-6 lg:grid-cols-[1fr_1fr] lg:pt-14">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-menthe">Repas de famille · anniversaires · sorties</p>
-          <h1 className="mt-5 font-titre text-5xl leading-[1.05] sm:text-7xl lg:text-6xl xl:text-7xl">
+          <h1 className="font-titre text-5xl leading-[1.05] sm:text-7xl lg:text-6xl xl:text-7xl">
             On se retrouve pour <MotQuiChange />
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-encre/70">
