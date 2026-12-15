@@ -71,6 +71,42 @@ body {
   from { opacity: 0; transform: translateY(-4px) scale(0.98); }
 }
 
+/* ---------- Barres de défilement aux couleurs de Lamma (tout le site) ---------- */
+
+/* Chrome, Edge, Safari : une barre fine et arrondie, vert menthe, orange au survol */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-menthe);
+  border: 3px solid transparent; /* la bordure transparente rend la barre plus fine */
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-orange);
+}
+
+/* Firefox ne connaît pas ::-webkit-scrollbar : on lui donne les mêmes couleurs autrement */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--color-menthe) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+/* Une zone qui défile de côté sans montrer de barre (le ruban a ses propres flèches et sa jauge) */
+.sans-barre {
+  scrollbar-width: none;
+}
+.sans-barre::-webkit-scrollbar {
+  display: none;
+}
+
 /* ---------- Pages publiques ---------- */
 
 /* Le texte sélectionné prend les couleurs de Lamma */
@@ -103,6 +139,45 @@ body {
   .ruban {
     --marge: max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem));
   }
+}
+
+/* Pendant qu'on fait glisser le ruban à la souris, on coupe l'aimantation (sinon il résiste) */
+.ruban.en-glisse {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+/* Un confetti (voir utils/confettis.js) : petit, au-dessus de tout, il ne bloque pas les clics */
+.confetti {
+  position: fixed;
+  z-index: 50;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+}
+
+/* Le bandeau des occasions qui défile tout seul (le texte est écrit deux fois : à -50 %, on est revenu au début) */
+.defile {
+  animation: defile 35s linear infinite;
+}
+.defile:hover {
+  animation-play-state: paused;
+}
+@keyframes defile {
+  to { transform: translateX(-50%); }
+}
+
+/* Les bulles autour de la photo d'accueil flottent doucement */
+.flotte {
+  animation: flotte 4s ease-in-out infinite;
+}
+@keyframes flotte {
+  50% { transform: translateY(-10px); }
+}
+
+/* Zone sortie de l'écran (usePauseHorsEcran) : ses animations en boucle s'arrêtent */
+.hors-ecran *, .hors-ecran {
+  animation-play-state: paused !important;
 }
 
 /* Une photo dans un cadre arrondi grossit doucement au survol */

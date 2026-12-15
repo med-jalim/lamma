@@ -14,8 +14,9 @@ const fichiers = {
   Exemple : <Logo forme="horizontal" className="h-10" />
   La hauteur se règle avec une classe Tailwind (h-8, h-10...), la largeur suit.
 */
-function Logo({ forme = 'horizontal', className = 'h-10' }) {
-  return <img src={fichiers[forme]} alt="Lamma" className={className} />
+// alt="" pour un logo purement décoratif (les lecteurs d'écran l'ignorent alors)
+function Logo({ forme = 'horizontal', className = 'h-10', alt = 'Lamma' }) {
+  return <img src={fichiers[forme]} alt={alt} className={className} />
 }
 
 export default Logo

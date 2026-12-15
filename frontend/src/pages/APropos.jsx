@@ -16,8 +16,7 @@ const principes = [
 ]
 
 /*
-  Page « À propos » : d'où vient Lamma, qui l'a fait, comment nous écrire,
-  et les crédits des photos du site (section #photos).
+  Page « À propos » : d'où vient Lamma, qui l'a fait, et comment nous écrire.
 */
 function APropos() {
   const donneesStructurees = {
@@ -100,24 +99,6 @@ function APropos() {
             </div>
           </div>
         </div>
-      </section>
-
-      {/* Les crédits des photos : chacune renvoie vers sa page Unsplash */}
-      <section id="photos" className="mx-auto mt-24 max-w-7xl scroll-mt-28 px-4 sm:px-6" aria-labelledby="titre-photos">
-        <h2 id="titre-photos" className="font-titre text-3xl">Crédits photos</h2>
-        <p className="mt-2 max-w-2xl text-encre/70">
-          Les photos du site viennent d'Unsplash (licence Unsplash, libre d'utilisation). Merci à leurs auteurs :
-        </p>
-        <ul className="mt-6 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
-          {Object.values(photos).map((photo) => (
-            <li key={photo.id}>
-              <a href={`https://unsplash.com/photos/${photo.page}`} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                {photo.auteur}
-              </a>
-              <span className="text-encre/50"> · {photo.alt}</span>
-            </li>
-          ))}
-        </ul>
       </section>
 
       <AppelFinal />

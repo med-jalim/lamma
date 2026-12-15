@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import Seo from '../components/Seo'
@@ -5,11 +6,15 @@ import Logo from '../components/Logo'
 import Photo from '../components/public/Photo'
 import ScenePresentation from '../components/public/ScenePresentation'
 import PhraseQuiSAllume from '../components/public/PhraseQuiSAllume'
+import MotQuiChange from '../components/public/MotQuiChange'
+import Bandeau from '../components/public/Bandeau'
+import Ruban from '../components/public/Ruban'
 import QuestionsFrequentes from '../components/public/QuestionsFrequentes'
 import AppelFinal from '../components/public/AppelFinal'
 import { EcranInvitations, EcranReponseInvite, EcranTaches, Telephone } from '../components/public/Ecrans'
 import { occasions } from '../data/occasions'
 import { photos } from '../utils/photos'
+import { usePauseHorsEcran } from '../utils/defilement'
 
 // Les trois étapes, chacune avec l'écran de Lamma qui lui correspond
 const etapes = [
@@ -18,12 +23,39 @@ const etapes = [
   { titre: 'Chacun prend sa part', texte: 'Le thé, le pain, le dessert : chacun dit « Je m\'en occupe », et vous voyez ce qu\'il reste à faire.', Ecran: EcranTaches },
 ]
 
+// Les trois photos « Polaroid » de la section لمة : la photo, sa légende et sa place (position + inclinaison)
+// La photo du bas est la première de la liste : elle passe dessous, et aucune légende n'est cachée
+const polaroids = [
+  { photo: photos.plage, legende: 'Dimanche à la plage', place: 'bottom-4 left-[22%] -rotate-2 sm:bottom-6' },
+  { photo: photos.grandeTablee, legende: 'Vendredi chez Mima', place: 'left-[4%] top-8 -rotate-6' },
+  { photo: photos.mainsHenne, legende: 'La soirée henné', place: 'right-[4%] top-28 rotate-6 sm:top-16' },
+]
+
+/*
+  Une bulle de réponse qui flotte près de la photo d'accueil (comme une notification de Lamma).
+  L'inclinaison est sur le cadre extérieur, le flottement sur l'intérieur : deux éléments,
+  pour que les deux mouvements (transform) ne s'écrasent pas.
+*/
+function Bulle({ lettre, couleur, className, retard = '', children }) {
+  return (
+    <div className={`absolute z-10 ${className}`} aria-hidden="true">
+      <div className={`flotte flex items-center gap-2.5 rounded-2xl bg-creme py-2 pl-2 pr-4 text-sm shadow-lg ${retard}`}>
+        <span className={`grid size-8 place-items-center rounded-full font-medium ${couleur}`}>{lettre}</span>
+        <span className="whitespace-nowrap">{children}</span>
+      </div>
+    </div>
+  )
+}
+
 /*
   Page d'accueil publique (uselamma.com) : ce que Google et les visiteurs découvrent en premier.
   Une personne déjà connectée est envoyée directement vers ses événements (voir App.jsx).
   Le « moment signature » : la phrase sur fond sombre dont les mots s'allument au défilement.
 */
 function Accueil() {
+  const hautDePage = useRef(null)
+  usePauseHorsEcran(hautDePage) // les bulles arrêtent de flotter quand on a défilé plus bas
+
   return (
     <>
       <Seo
@@ -32,10 +64,12 @@ function Accueil() {
       />
 
       {/* 1. Le haut de page : la promesse, et un événement Lamma qui s'anime devant une vraie tablée */}
-      <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pt-8 sm:px-6 lg:grid-cols-[1fr_1fr] lg:pt-14">
+      <section ref={hautDePage} className="mx-auto grid max-w-7xl items-center gap-12 px-4 pt-8 sm:px-6 lg:grid-cols-[1fr_1fr] lg:pt-14">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-menthe">Repas de famille · anniversaires · sorties</p>
-          <h1 className="mt-5 font-titre text-6xl leading-[0.95] sm:text-7xl xl:text-8xl">On se retrouve quand&nbsp;?</h1>
+          <h1 className="mt-5 font-titre text-5xl leading-[1.05] sm:text-7xl xl:text-8xl">
+            On se retrouve pour <MotQuiChange />&nbsp;?
+          </h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-encre/70">
             Lamma réunit l'invitation, les réponses de vos proches et la liste des choses à faire.
             Plus besoin de tout suivre dans le groupe WhatsApp.
@@ -57,18 +91,35 @@ function Accueil() {
           <div className="relative px-4 pt-36 sm:px-10 sm:pt-48 lg:py-12 lg:pl-0 lg:pr-10">
             <ScenePresentation />
           </div>
+
+          {/* Des bulles de réponses qui flottent autour de la photo */}
+          <Bulle lettre="K" couleur="bg-menthe text-creme" className="right-3 top-3 rotate-3 lg:-right-4 lg:top-6">
+            <strong>Karim</strong> : Je viens !
+          </Bulle>
+          <Bulle lettre="S" couleur="bg-orange" className="-left-4 bottom-10 hidden -rotate-3 lg:block" retard="[animation-delay:1.3s]">
+            <strong>Salma</strong> s'occupe du gâteau
+          </Bulle>
+          <Bulle lettre="N" couleur="bg-grenade text-creme" className="-right-6 top-[46%] hidden rotate-2 xl:block" retard="[animation-delay:2.4s]">
+            <strong>Nadia</strong> : On arrive à 4 !
+          </Bulle>
         </div>
       </section>
 
-      {/* 2. Les occasions : un ruban de photos, chacune mène à sa page d'idées */}
-      <section className="mt-28" aria-labelledby="titre-occasions">
+      {/* Le bandeau orange des occasions qui défile */}
+      <div className="mt-24">
+        <Bandeau />
+      </div>
+
+      {/* 2. Les occasions : un ruban de photos penchées, chacune mène à sa page d'idées */}
+      <section className="mt-24" aria-labelledby="titre-occasions">
         <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4 sm:px-6">
           <h2 id="titre-occasions" className="max-w-xl font-titre text-4xl leading-tight sm:text-5xl">Une lamma pour chaque occasion</h2>
           <Link to="/occasions" className="flex items-center gap-1 font-medium text-menthe hover:underline">Toutes les idées <ArrowUpRight size={18} /></Link>
         </div>
-        <ul className="ruban mt-8 flex snap-x gap-4 overflow-x-auto pb-4">
-          {occasions.map((occasion) => (
-            <li key={occasion.slug} className="w-64 shrink-0 snap-start sm:w-72">
+        <Ruban libelle="Les idées d'occasions">
+          {occasions.map((occasion, index) => (
+            // Une carte sur deux penche à gauche, l'autre à droite ; elles se redressent au survol
+            <li key={occasion.slug} className={`w-64 shrink-0 snap-start transition-transform duration-300 hover:rotate-0 sm:w-72 ${index % 2 === 0 ? '-rotate-2' : 'rotate-2'}`}>
               <Link to={`/occasions/${occasion.slug}`} className="cadre-photo group block">
                 <div className="aspect-[3/4] overflow-hidden rounded-3xl">
                   <Photo photo={occasion.photo} ratio={[3, 4]} tailles="18rem" />
@@ -78,7 +129,7 @@ function Accueil() {
               </Link>
             </li>
           ))}
-        </ul>
+        </Ruban>
       </section>
 
       {/* 3. Le moment signature : la phrase qui s'allume en défilant */}
@@ -121,8 +172,17 @@ function Accueil() {
               <Link to="/a-propos" className="flex items-center gap-1 font-medium underline-offset-4 hover:underline">Notre histoire <ArrowUpRight size={18} /></Link>
             </div>
           </div>
-          <div className="min-h-72">
-            <Photo photo={photos.grandeTablee} ratio={[1, 1]} tailles="(min-width: 1024px) 40vw, 100vw" developpe />
+          {/* Trois photos façon Polaroid, posées en désordre ; au survol, une photo se redresse et passe devant */}
+          <div className="relative min-h-[26rem] p-8 sm:min-h-[30rem]">
+            {polaroids.map((polaroid) => (
+              <figure key={polaroid.legende}
+                className={`absolute w-[46%] max-w-72 bg-creme p-2 pb-1 sm:w-[58%] sm:p-3 sm:pb-2 shadow-xl transition-transform duration-300 hover:z-10 hover:rotate-0 hover:scale-105 ${polaroid.place}`}>
+                <div className="aspect-square overflow-hidden">
+                  <Photo photo={polaroid.photo} ratio={[1, 1]} tailles="18rem" />
+                </div>
+                <figcaption className="py-2 text-center font-titre text-sm text-encre sm:text-lg">{polaroid.legende}</figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </section>

@@ -9,6 +9,5 @@ Photos provisoires, à remplacer par nos propres photos.
 
 ## Photos des pages publiques
 
-Les photos des pages publiques (accueil, fonctionnalités, occasions…) sont servies directement par Unsplash
-(licence Unsplash). La liste complète, avec le nom de chaque auteur, est dans `src/utils/photos.js`
-et s'affiche sur la page « À propos » (uselamma.com/a-propos#photos).
+Les photos des pages publiques sont servies directement par Unsplash (licence Unsplash).
+La liste, avec l'auteur et la page de chaque photo, est dans `src/utils/photos.js`.

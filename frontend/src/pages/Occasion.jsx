@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Copy } from 'lucide-react'
 import Seo from '../components/Seo'
 import Photo from '../components/public/Photo'
 import PageIntrouvable from './PageIntrouvable'
 import { occasions, trouverOccasion } from '../data/occasions'
+import { lancerConfettis } from '../utils/confettis'
 
 /*
   La page d'une occasion (/occasions/:slug) : une grande photo, des conseils,
@@ -15,14 +16,21 @@ function Occasion() {
   const occasion = trouverOccasion(slug)
   const [cochees, setCochees] = useState([]) // les tâches cochées par le visiteur
   const [copie, setCopie] = useState(false)
+  const carteTaches = useRef(null)
+  const boutonCopier = useRef(null)
 
   // Adresse inconnue : la page « introuvable » habituelle
   if (!occasion) {
     return <PageIntrouvable />
   }
 
+  // Coche ou décoche une tâche ; quand la dernière est cochée, on fête ça avec des confettis
   function basculer(tache) {
-    setCochees(cochees.includes(tache) ? cochees.filter((t) => t !== tache) : [...cochees, tache])
+    const nouvelles = cochees.includes(tache) ? cochees.filter((t) => t !== tache) : [...cochees, tache]
+    setCochees(nouvelles)
+    if (nouvelles.length === occasion.taches.length) {
+      lancerConfettis(carteTaches.current, 60)
+    }
   }
 
   // Copie le message dans le presse-papiers, puis affiche « Message copié » pendant 2 secondes
@@ -30,6 +38,7 @@ function Occasion() {
     try {
       await navigator.clipboard.writeText(occasion.message)
       setCopie(true)
+      lancerConfettis(boutonCopier.current, 25)
       setTimeout(() => setCopie(false), 2000)
     } catch {
       // Navigateur qui refuse la copie : le message reste affiché, on peut le sélectionner à la main
@@ -85,7 +94,7 @@ function Occasion() {
           <figure className="mt-6 rounded-3xl rounded-bl-md bg-[#D9FDD3] p-6">
             <blockquote className="text-lg leading-relaxed">{occasion.message}</blockquote>
           </figure>
-          <button type="button" onClick={copierMessage}
+          <button ref={boutonCopier} type="button" onClick={copierMessage}
             className="mt-4 flex h-12 cursor-pointer items-center gap-2 rounded-xl bg-encre px-5 font-medium text-creme hover:bg-encre/90 active:scale-[0.98]">
             {copie ? <Check size={18} /> : <Copy size={18} />}
             {copie ? 'Message copié' : 'Copier le message'}
@@ -95,7 +104,7 @@ function Occasion() {
 
         {/* La liste de tâches, à cocher pour essayer */}
         <aside className="lg:sticky lg:top-28 lg:self-start">
-          <div className="rounded-[2rem] bg-creme p-6 sm:p-8">
+          <div ref={carteTaches} className="rounded-[2rem] bg-creme p-6 sm:p-8">
             <h2 className="font-titre text-2xl">Idées de tâches</h2>
             <p className="mt-1 text-sm text-encre/60">
               Cochez pour essayer. {occasion.modele && <>Dans Lamma, le modèle « {occasion.modele} » en ajoute plusieurs d'un coup.</>}
@@ -117,6 +126,9 @@ function Occasion() {
               })}
             </ul>
             <p className="mt-4 font-mono text-xs text-encre/60">{cochees.length} sur {occasion.taches.length} prêtes</p>
+            {cochees.length === occasion.taches.length && (
+              <p className="apparaitre mt-2 font-titre text-xl text-menthe" role="status">Tout est prêt, bonne lamma !</p>
+            )}
             <Link to="/inscription" className="mt-6 flex h-12 items-center justify-center gap-2 rounded-xl bg-orange font-medium text-encre transition-colors hover:bg-orange-fonce">
               Organiser avec Lamma <ArrowRight size={18} />
             </Link>

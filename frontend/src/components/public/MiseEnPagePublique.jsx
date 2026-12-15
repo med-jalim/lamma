@@ -24,7 +24,7 @@ function MiseEnPagePublique() {
   const panneau = useRef(null)
   const contenu = useRef(null)
 
-  // Nouvelle page : on remonte en haut (ou on va à l'ancre, ex. #photos), le contenu arrive
+  // Nouvelle page : on remonte en haut (ou on va à l'ancre demandée), le contenu arrive
   useEffect(() => {
     if (hash) {
       document.querySelector(hash)?.scrollIntoView()
@@ -104,12 +104,12 @@ function MiseEnPagePublique() {
   )
 }
 
-// Le bas de page : les liens, le contact et les crédits des photos
+// Le bas de page : les liens et le contact
 function PiedDePage() {
   const colonnes = [
     { titre: 'Lamma', liens: [['/fonctionnalites', 'Fonctionnalités'], ['/comment-ca-marche', 'Comment ça marche'], ['/questions', 'Questions fréquentes']] },
     { titre: 'Inspiration', liens: [['/occasions', 'Toutes les occasions'], ['/occasions/ftour-ramadan', 'Un ftour de Ramadan'], ['/occasions/anniversaire', 'Un anniversaire']] },
-    { titre: 'À propos', liens: [['/a-propos', 'Notre histoire'], ['/confidentialite', 'Confidentialité'], ['/a-propos#photos', 'Crédits photos']] },
+    { titre: 'À propos', liens: [['/a-propos', 'Notre histoire'], ['/confidentialite', 'Confidentialité']] },
   ]
 
   return (
@@ -132,7 +132,7 @@ function PiedDePage() {
         </div>
       </div>
       <div className="border-t border-creme/10">
-        <p className="mx-auto max-w-7xl px-4 py-6 text-sm text-creme/50 sm:px-6">© 2026 Lamma · Projet étudiant EMSI · Photos : Unsplash</p>
+        <p className="mx-auto max-w-7xl px-4 py-6 text-sm text-creme/50 sm:px-6">© 2026 Lamma · Projet étudiant EMSI</p>
       </div>
     </footer>
   )

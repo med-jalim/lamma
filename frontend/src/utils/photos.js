@@ -1,7 +1,7 @@
 /*
   Les photos des pages publiques. Elles viennent d'Unsplash (licence gratuite : https://unsplash.com/license)
   et sont servies directement par Unsplash, en WebP et à la bonne taille pour chaque écran.
-  Chaque photo garde le nom de son auteur : les crédits sont affichés sur la page « À propos ».
+  On garde ici le nom de l'auteur et la page Unsplash de chaque photo, pour savoir d'où elle vient.
   Ce sont des photos d'illustration, à remplacer un jour par les nôtres.
 */
 export const photos = {

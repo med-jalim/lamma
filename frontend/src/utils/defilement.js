@@ -65,3 +65,18 @@ export function useProgressionDefilement(ref, quandChange) {
     }
   }, [ref, quandChange])
 }
+
+/*
+  Met en pause les animations qui tournent en boucle (bandeau, bulles) quand leur zone sort de l'écran :
+  on ajoute la classe « hors-ecran », et le CSS (index.css) arrête alors les animations à l'intérieur.
+*/
+export function usePauseHorsEcran(ref) {
+  useEffect(() => {
+    const element = ref.current
+    const observateur = new IntersectionObserver(([entree]) => {
+      element.classList.toggle('hors-ecran', !entree.isIntersecting)
+    })
+    observateur.observe(element)
+    return () => observateur.disconnect()
+  }, [ref])
+}
