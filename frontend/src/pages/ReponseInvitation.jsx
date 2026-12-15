@@ -10,6 +10,7 @@ import Bouton from '../components/Bouton'
 import Champ from '../components/Champ'
 import ChoixNombre from '../components/ChoixNombre'
 import { dateLongue } from '../utils/dates'
+import { reponses } from '../utils/invitations'
 
 // Les trois réponses possibles (INV-02)
 const choix = [
@@ -32,7 +33,10 @@ const confirmations = {
 */
 function ReponseInvitation() {
   const { jeton } = useParams()
-  const [parametres] = useSearchParams()
+  const [parametres, setParametres] = useSearchParams()
+  // Le choix du bouton de l'e-mail (?reponse=...) est lu UNE seule fois, à l'ouverture.
+  // Ensuite on l'efface de l'adresse : sinon, après un rafraîchissement, il cacherait la réponse enregistrée.
+  const [reponseDuLien] = useState(() => parametres.get('reponse'))
   const { utilisateur } = useAuth()
 
   const [donnees, setDonnees] = useState(null) // { evenement, invitation, peut_repondre, a_un_compte }
@@ -47,17 +51,18 @@ function ReponseInvitation() {
     api.get(`/invitations/${jeton}`)
       .then(({ data }) => {
         setDonnees(data)
-        // Réponse cochée : celle du bouton de l'e-mail, sinon la réponse déjà donnée
-        const depuisEmail = parametres.get('reponse')
+        // Réponse cochée : celle du bouton de l'e-mail, sinon la réponse déjà enregistrée
+        const depuisEmail = reponseDuLien
         const dejaDonnee = data.invitation.statut === 'liste_attente' ? 'confirmee' : data.invitation.statut
         setFormulaire({
           reponse: choix.some((c) => c.valeur === depuisEmail) ? depuisEmail : (dejaDonnee === 'sans_reponse' ? '' : dejaDonnee),
           nb_accompagnants: data.invitation.nb_accompagnants,
           regime: data.invitation.regime ?? '',
         })
+        setParametres({}, { replace: true }) // l'adresse redevient /invitation/:jeton
       })
       .catch(() => setIntrouvable(true))
-  }, [jeton, parametres])
+  }, [jeton, reponseDuLien, setParametres])
 
   async function envoyer(e) {
     e.preventDefault()
@@ -133,7 +138,12 @@ function ReponseInvitation() {
               <form onSubmit={envoyer} noValidate>
                 <fieldset>
                   <legend className="font-titre text-3xl">Vous venez ?</legend>
-                  <p className="mt-1 text-sm text-encre/60">Réponse pour {donnees.invitation.email}</p>
+                  <p className="mt-1 text-sm text-encre/60">
+                    Réponse pour {donnees.invitation.email}
+                    {donnees.invitation.statut !== 'sans_reponse' && (
+                      <> · réponse enregistrée : <strong className="text-encre">{reponses[donnees.invitation.statut].libelle}</strong></>
+                    )}
+                  </p>
 
                   <div className="mt-5 grid gap-2 sm:grid-cols-3" aria-describedby={erreurs.reponse ? 'reponse-erreur' : undefined}>
                     {choix.map(({ valeur, libelle, Icone }) => (
