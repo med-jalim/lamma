@@ -11,6 +11,7 @@ import Alerte from '../components/Alerte'
 import Champ from '../components/Champ'
 import CoOrganisateurs from '../components/CoOrganisateurs'
 import Invites from '../components/evenement/Invites'
+import FenetreConfirmation from '../components/FenetreConfirmation'
 import { reponses } from '../utils/invitations'
 import { dateLongue } from '../utils/dates'
 
@@ -25,6 +26,7 @@ function EvenementDetail() {
   const [annulation, setAnnulation] = useState(false) // formulaire d'annulation ouvert ?
   const [motif, setMotif] = useState('')
   const [erreurMotif, setErreurMotif] = useState('')
+  const [suppression, setSuppression] = useState(false) // fenêtre « Supprimer ce brouillon ? » ouverte ?
 
   useEffect(() => {
     api.get(`/evenements/${id}`)
@@ -63,11 +65,18 @@ function EvenementDetail() {
     }
   }
 
-  // Supprimer un brouillon (EVT-06), après confirmation
+  // Supprimer un brouillon (EVT-06), appelée par la fenêtre de confirmation
   async function supprimer() {
-    if (!window.confirm('Supprimer ce brouillon ?')) return
-    await api.delete(`/evenements/${id}`)
-    navigate('/evenements')
+    setEnCours('supprimer')
+    try {
+      await api.delete(`/evenements/${id}`)
+      navigate('/evenements')
+    } catch (erreur) {
+      setMessage({ type: 'erreur', texte: messageGeneral(erreur) })
+      setSuppression(false)
+    } finally {
+      setEnCours('')
+    }
   }
 
   // Copier le lien public (EVT-08) dans le presse-papiers
@@ -170,7 +179,7 @@ function EvenementDetail() {
                 <Bouton type="button" variante="secondaire" onClick={copierLien}><Copy size={18} /> Copier le lien public</Bouton>
               )}
               {statut === 'brouillon' && evenement.role === 'organisateur' && (
-                <Bouton type="button" variante="danger" onClick={supprimer}><Trash2 size={18} /> Supprimer le brouillon</Bouton>
+                <Bouton type="button" variante="danger" onClick={() => setSuppression(true)}><Trash2 size={18} /> Supprimer le brouillon</Bouton>
               )}
 
               {/* Annulation : un petit formulaire s'ouvre pour écrire le motif */}
@@ -193,6 +202,16 @@ function EvenementDetail() {
           </aside>
         )}
       </div>
+
+      <FenetreConfirmation
+        ouverte={suppression}
+        titre="Supprimer ce brouillon ?"
+        texte={`« ${evenement.titre} » disparaîtra de vos événements.`}
+        libelle="Supprimer"
+        enCours={enCours === 'supprimer'}
+        onConfirmer={supprimer}
+        onAnnuler={() => setSuppression(false)}
+      />
     </MiseEnPageApp>
   )
 }

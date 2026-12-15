@@ -4,6 +4,7 @@ import api from '../../api/client'
 import { erreursDesChamps, messageGeneral } from '../../api/erreurs'
 import Bouton from '../Bouton'
 import Alerte from '../Alerte'
+import FenetreConfirmation from '../FenetreConfirmation'
 import { extraireEmails, reponses } from '../../utils/invitations'
 
 /*
@@ -19,6 +20,8 @@ function Invites({ evenementId, peutInviter, onChangement }) {
   const [erreur, setErreur] = useState('')
   const [message, setMessage] = useState('')
   const [enCours, setEnCours] = useState(false)
+  const [aRetirer, setARetirer] = useState(null) // l'invité dont on demande confirmation
+  const [retraitEnCours, setRetraitEnCours] = useState(false)
   const fichier = useRef(null)
 
   useEffect(() => {
@@ -66,10 +69,17 @@ function Invites({ evenementId, peutInviter, onChangement }) {
     }
   }
 
-  async function retirer(invitation) {
-    if (!window.confirm(`Retirer ${invitation.email} de la liste des invités ?`)) return
-    const reponse = await api.delete(`/evenements/${evenementId}/invitations/${invitation.id}`)
-    mettreAJour(reponse.data)
+  // Appelée par la fenêtre de confirmation, une fois que l'organisateur a confirmé
+  async function retirer() {
+    setRetraitEnCours(true)
+    try {
+      const reponse = await api.delete(`/evenements/${evenementId}/invitations/${aRetirer.id}`)
+      mettreAJour(reponse.data)
+      setMessage(`${aRetirer.email} ne fait plus partie des invités.`)
+    } finally {
+      setRetraitEnCours(false)
+      setARetirer(null)
+    }
   }
 
   if (!donnees) {
@@ -142,7 +152,7 @@ function Invites({ evenementId, peutInviter, onChangement }) {
               <span className={`rounded-full px-3 py-1 text-xs font-medium ${reponses[invitation.statut].couleur}`}>
                 {reponses[invitation.statut].libelle}
               </span>
-              <button onClick={() => retirer(invitation)} aria-label={`Retirer ${invitation.email}`}
+              <button onClick={() => setARetirer(invitation)} aria-label={`Retirer ${invitation.email}`}
                 className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-encre/50 hover:bg-grenade/10 hover:text-grenade">
                 <X size={16} />
               </button>
@@ -150,6 +160,16 @@ function Invites({ evenementId, peutInviter, onChangement }) {
           ))}
         </ul>
       )}
+
+      <FenetreConfirmation
+        ouverte={aRetirer !== null}
+        titre="Retirer cet invité ?"
+        texte={aRetirer && `${aRetirer.email} ne pourra plus répondre. S'il venait, sa place revient à la liste d'attente.`}
+        libelle="Retirer"
+        enCours={retraitEnCours}
+        onConfirmer={retirer}
+        onAnnuler={() => setARetirer(null)}
+      />
     </section>
   )
 }
