@@ -8,6 +8,7 @@ use App\Http\Controllers\Evenements\EvenementController;
 use App\Http\Controllers\Evenements\PagePubliqueController;
 use App\Http\Controllers\Invitations\InvitationController;
 use App\Http\Controllers\Invitations\ReponseInvitationController;
+use App\Http\Controllers\Taches\TacheController;
 use App\Models\Categorie;
 use Illuminate\Support\Facades\Route;
 
@@ -56,4 +57,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/evenements/{evenement}/invitations', [InvitationController::class, 'index']);
     Route::post('/evenements/{evenement}/invitations', [InvitationController::class, 'store']);
     Route::delete('/evenements/{evenement}/invitations/{invitation}', [InvitationController::class, 'destroy']);
+
+    // Tâches (TAC-01 à TAC-05)
+    Route::get('/modeles-taches', [TacheController::class, 'modeles']);
+    Route::get('/evenements/{evenement}/taches', [TacheController::class, 'index']);
+    Route::post('/evenements/{evenement}/taches', [TacheController::class, 'store']);
+    Route::post('/evenements/{evenement}/taches/modele', [TacheController::class, 'depuisModele']);
+    Route::put('/taches/{tache}', [TacheController::class, 'update']);
+    Route::delete('/taches/{tache}', [TacheController::class, 'destroy']);
+    Route::patch('/taches/{tache}/statut', [TacheController::class, 'changerStatut']);
+    Route::post('/taches/{tache}/prendre', [TacheController::class, 'prendre']);
+    Route::post('/taches/{tache}/liberer', [TacheController::class, 'liberer']);
 });

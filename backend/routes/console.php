@@ -12,3 +12,6 @@ Schedule::command('evenements:statuts')->everyFiveMinutes();
 
 // Relances des invités sans réponse (INV-06), chaque matin à 10 h
 Schedule::command('invitations:relances')->dailyAt('10:00');
+
+// Rappels des tâches dont l'échéance approche (TAC-04), toutes les heures
+Schedule::command('taches:rappels')->hourly();

@@ -14,7 +14,7 @@ class Tache extends Model
 
     protected function casts(): array
     {
-        return ['echeance' => 'datetime'];
+        return ['echeance' => 'datetime', 'date_rappel' => 'datetime'];
     }
 
     public function evenement(): BelongsTo
@@ -26,5 +26,17 @@ class Tache extends Model
     public function responsable(): BelongsTo
     {
         return $this->belongsTo(Utilisateur::class, 'responsable_id');
+    }
+
+    // Vrai si personne ne s'occupe encore de la tâche (TAC-02)
+    public function estLibre(): bool
+    {
+        return $this->responsable_id === null;
+    }
+
+    // Vrai si cet utilisateur est le responsable de la tâche
+    public function estConfieeA(Utilisateur $utilisateur): bool
+    {
+        return $this->responsable_id === $utilisateur->id;
     }
 }

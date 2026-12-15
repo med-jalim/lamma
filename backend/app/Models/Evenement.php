@@ -188,6 +188,21 @@ class Evenement extends Model
         }
     }
 
+    /*
+      Les personnes à qui on peut confier une tâche (TAC-01) : les organisateurs
+      et les invités qui ont un compte Lamma et n'ont pas refusé.
+    */
+    public function participants(): Collection
+    {
+        $emailsInvites = $this->invitations()->where('statut', '!=', 'declinee')->pluck('email');
+        $idsOrganisateurs = $this->coOrganisateurs()->pluck('utilisateurs.id')->push($this->organisateur_id);
+
+        return Utilisateur::whereIn('id', $idsOrganisateurs)
+            ->orWhereIn('email', $emailsInvites)
+            ->orderBy('prenom')
+            ->get(['id', 'prenom', 'nom']);
+    }
+
     // INV-08 : nombre d'invitations par réponse
     public function compteurs(): array
     {
