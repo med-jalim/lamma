@@ -92,7 +92,8 @@ class InvitationsTest extends TestCase
         ]);
 
         $reponse->assertCreated()
-            ->assertJsonPath('message', '2 invitations envoyées (1 adresse était déjà invitée).')
+            // le doublon de la même liste est simplement retiré : il n'était pas « déjà invité »
+            ->assertJsonPath('message', '2 invitations envoyées.')
             ->assertJsonPath('compteurs.sans_reponse', 2)
             ->assertJsonMissingPath('invitations.0.jeton'); // le lien secret n'est jamais renvoyé
         $this->assertDatabaseHas('invitations', ['email' => 'amina@test.ma']);
@@ -104,7 +105,8 @@ class InvitationsTest extends TestCase
         $evenement = $this->creerEvenement();
         $this->inviter($evenement, ['omar@test.ma']);
 
-        $this->inviter($evenement, ['omar@test.ma']);
+        $this->actingAs($this->sara)->postJson("/evenements/{$evenement->id}/invitations", ['emails' => ['omar@test.ma']])
+            ->assertJsonPath('message', '0 invitations envoyées (1 adresse était déjà invitée).');
 
         $this->assertSame(1, $evenement->invitations()->count());
         Notification::assertSentTimes(InvitationRecue::class, 1);
