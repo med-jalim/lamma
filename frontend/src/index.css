@@ -71,10 +71,60 @@ body {
   from { opacity: 0; transform: translateY(-4px) scale(0.98); }
 }
 
+/* ---------- Pages publiques ---------- */
+
+/* Le texte sélectionné prend les couleurs de Lamma */
+::selection {
+  background: var(--color-orange);
+  color: var(--color-encre);
+}
+
+/* Une photo « se développe » : floue et un peu grande, puis nette quand elle arrive à l'écran
+   (la classe « visible » est ajoutée par useApparition) */
+.photo-developpe {
+  filter: blur(14px) saturate(0.6);
+  transform: scale(1.08);
+  transition: filter 1.2s ease-out, transform 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.photo-developpe.visible {
+  filter: none;
+  transform: none;
+}
+
+/* Un ruban de cartes qui défile de côté (accueil) : il touche les bords de l'écran,
+   mais sa première carte s'aligne sur le contenu de la page (même marge que max-w-7xl).
+   scroll-padding : le défilement « aimanté » (snap) respecte aussi cette marge. */
+.ruban {
+  --marge: 1rem;
+  padding-inline: var(--marge);
+  scroll-padding-inline: var(--marge);
+}
+@media (min-width: 640px) {
+  .ruban {
+    --marge: max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem));
+  }
+}
+
+/* Une photo dans un cadre arrondi grossit doucement au survol */
+.cadre-photo img {
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cadre-photo:hover img {
+  transform: scale(1.05);
+}
+
 /* Respecter les personnes qui désactivent les animations */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Mouvement réduit : les photos sont nettes tout de suite */
+@media (prefers-reduced-motion: reduce) {
+  .photo-developpe {
+    filter: none;
+    transform: none;
   }
 }

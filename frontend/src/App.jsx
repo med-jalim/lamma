@@ -12,7 +12,14 @@ import EvenementFormulaire from './pages/EvenementFormulaire'
 import EvenementDetail from './pages/EvenementDetail'
 import PagePublique from './pages/PagePublique'
 import ReponseInvitation from './pages/ReponseInvitation'
+import MiseEnPagePublique from './components/public/MiseEnPagePublique'
 import Accueil from './pages/Accueil'
+import Fonctionnalites from './pages/Fonctionnalites'
+import CommentCaMarche from './pages/CommentCaMarche'
+import Occasions from './pages/Occasions'
+import Occasion from './pages/Occasion'
+import APropos from './pages/APropos'
+import Questions from './pages/Questions'
 import Confidentialite from './pages/Confidentialite'
 import PageIntrouvable from './pages/PageIntrouvable'
 
@@ -28,9 +35,21 @@ function App() {
           <Route path="/evenements/:id" element={<RouteProtegee><EvenementDetail /></RouteProtegee>} />
           <Route path="/evenements/:id/modifier" element={<RouteProtegee><EvenementFormulaire /></RouteProtegee>} />
 
-          {/* Pages publiques : l'accueil (une personne connectée va vers ses événements) et la confidentialité */}
-          <Route path="/" element={<RoutePublique><Accueil /></RoutePublique>} />
-          <Route path="/confidentialite" element={<Confidentialite />} />
+          {/* Le site public : toutes ces pages partagent le menu et le bas de page de MiseEnPagePublique.
+              Sur l'accueil, une personne connectée va directement vers ses événements. */}
+          <Route element={<MiseEnPagePublique />}>
+            <Route path="/" element={<RoutePublique><Accueil /></RoutePublique>} />
+            <Route path="/fonctionnalites" element={<Fonctionnalites />} />
+            <Route path="/comment-ca-marche" element={<CommentCaMarche />} />
+            <Route path="/occasions" element={<Occasions />} />
+            <Route path="/occasions/:slug" element={<Occasion />} />
+            <Route path="/a-propos" element={<APropos />} />
+            <Route path="/questions" element={<Questions />} />
+            <Route path="/confidentialite" element={<Confidentialite />} />
+
+            {/* Adresse inconnue */}
+            <Route path="*" element={<PageIntrouvable />} />
+          </Route>
 
           {/* Page publique d'un événement (EVT-08), sans compte */}
           <Route path="/e/:jeton" element={<PagePublique />} />
@@ -46,9 +65,6 @@ function App() {
             <Route path="/mot-de-passe-oublie" element={<RoutePublique><MotDePasseOublie /></RoutePublique>} />
             <Route path="/reinitialiser-mot-de-passe" element={<ReinitialiserMotDePasse />} />
           </Route>
-
-          {/* Adresse inconnue : retour à l'accueil */}
-          <Route path="*" element={<PageIntrouvable />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

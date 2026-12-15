@@ -1,0 +1,167 @@
+import { photos } from '../utils/photos'
+
+/*
+  Les idées d'occasions (pages /occasions et /occasions/:slug).
+  Pour chaque occasion : une photo, des conseils, une liste de tâches et un message d'invitation à copier.
+  « modele » : le nom du modèle de tâches qui existe déjà dans Lamma pour cette catégorie (ou null).
+*/
+export const occasions = [
+  {
+    slug: 'ftour-ramadan',
+    titre: 'Un ftour de Ramadan',
+    titreLong: 'Organiser un ftour de Ramadan entre proches',
+    accroche: 'La table est prête au moment où l\'adhan retentit.',
+    description: 'Idées, liste de tâches et message d\'invitation pour organiser un ftour de Ramadan en famille ou entre amis avec Lamma.',
+    photo: photos.dattesThe,
+    modele: 'Repas de famille',
+    intro: 'Un ftour à plusieurs, c\'est la harira qui fume, les dattes qui passent de main en main et toute la famille autour de la même table. Avec Lamma, chacun sait qui vient et qui apporte quoi.',
+    conseils: [
+      { titre: 'Donnez l\'heure exacte', texte: 'L\'heure du ftour change chaque jour. Indiquez-la dans l\'événement, avec une arrivée quelques minutes avant.' },
+      { titre: 'Partagez les plats', texte: 'Créez une tâche par plat : la harira, la chebakia, le msemen. Chacun choisit avec « Je m\'en occupe ».' },
+      { titre: 'Comptez les places', texte: 'Fixez le nombre de places : au-delà, Lamma tient la liste d\'attente et prévient si une place se libère.' },
+    ],
+    taches: ['Préparer la harira', 'Apporter les dattes et le lait', 'Acheter la chebakia', 'Préparer le msemen', 'Préparer le thé à la menthe'],
+    message: 'Salam ! On fait un ftour tous ensemble à la maison. Dites-nous en un clic si vous venez, et ce que vous aimeriez apporter.',
+  },
+  {
+    slug: 'couscous-du-vendredi',
+    titre: 'Le couscous du vendredi',
+    titreLong: 'Organiser le couscous du vendredi en famille',
+    accroche: 'Le rendez-vous de la semaine, sans les appels de la veille.',
+    description: 'Organisez le couscous du vendredi en famille : invitations, réponses, et qui apporte le thé ou le dessert, avec Lamma.',
+    photo: photos.couscous,
+    modele: 'Repas de famille',
+    intro: 'Chaque vendredi, la même question : qui vient chez Mima cette semaine ? Créez l\'événement une fois, partagez le lien dans le groupe, et les réponses arrivent toutes seules.',
+    conseils: [
+      { titre: 'Un lien pour tout le groupe', texte: 'Choisissez la visibilité « par lien » et collez-le dans le groupe WhatsApp de la famille.' },
+      { titre: 'Les accompagnants', texte: 'Autorisez un ou deux accompagnants par invité : vous savez exactement combien de couverts prévoir.' },
+      { titre: 'Le dessert, pas trois fois', texte: 'Une tâche « Apporter le dessert » prise par quelqu\'un, c\'est trois tartes en moins.' },
+    ],
+    taches: ['Préparer le couscous', 'Apporter le dessert', 'Apporter le thé', 'Préparer la table', 'Acheter le pain'],
+    message: 'Couscous chez Mima vendredi à 13 h ! Répondez sur le lien pour qu\'on sache combien de couverts prévoir.',
+  },
+  {
+    slug: 'anniversaire',
+    titre: 'Un anniversaire',
+    titreLong: 'Organiser un anniversaire avec la famille et les amis',
+    accroche: 'La surprise reste une surprise, la liste reste à jour.',
+    description: 'Idées et liste de tâches pour organiser un anniversaire : gâteau, bougies, décoration, musique et invitations avec Lamma.',
+    photo: photos.gateauBougies,
+    modele: 'Anniversaire',
+    intro: 'Un anniversaire réussi, c\'est un gâteau commandé à temps, des bougies qu\'on n\'a pas oubliées et tous les invités au bon endroit. Lamma garde la liste pour vous.',
+    conseils: [
+      { titre: 'Organisez à plusieurs', texte: 'Ajoutez un co-organisateur : à deux, la surprise se prépare plus facilement.' },
+      { titre: 'Partez du modèle', texte: 'Le modèle « Anniversaire » ajoute d\'un coup le gâteau, les bougies, la décoration et la musique.' },
+      { titre: 'Les rappels font le travail', texte: 'Les invités qui n\'ont pas répondu reçoivent un rappel 7 jours puis 2 jours avant.' },
+    ],
+    taches: ['Commander le gâteau', 'Acheter les bougies', 'Préparer la décoration', 'Choisir la musique', 'Prévoir un cadeau commun'],
+    message: 'On fête l\'anniversaire de Salma samedi ! Chut, c\'est une surprise. Dites-nous vite si vous venez.',
+  },
+  {
+    slug: 'mariage-fiancailles',
+    titre: 'Un mariage ou des fiançailles',
+    titreLong: 'Organiser un mariage ou des fiançailles : invités et tâches',
+    accroche: 'Des centaines d\'invités, une seule liste claire.',
+    description: 'Gérez les invités d\'un mariage ou de fiançailles : réponses, accompagnants, liste d\'attente et tâches partagées avec Lamma.',
+    photo: photos.allee,
+    modele: 'Mariage',
+    intro: 'Pour un mariage, la liste des invités change tous les jours. Lamma compte les réponses, les accompagnants et les régimes alimentaires, pendant que la famille se partage le reste.',
+    conseils: [
+      { titre: 'Importez la liste', texte: 'Collez toutes les adresses d\'un coup, ou importez un fichier CSV : Lamma envoie une invitation à chacun.' },
+      { titre: 'Les régimes alimentaires', texte: 'Chaque invité peut préciser son régime en répondant : le traiteur a la liste exacte.' },
+      { titre: 'La famille à la manœuvre', texte: 'Chaque proche prend ses tâches : la salle, le traiteur, le photographe, les faire-part.' },
+    ],
+    taches: ['Réserver la salle', 'Choisir le traiteur', 'Envoyer les faire-part', 'Réserver le photographe', 'Organiser la négafa'],
+    message: 'Nous avons la joie de vous inviter à notre mariage. Merci de nous répondre sur ce lien pour que nous puissions tout préparer.',
+  },
+  {
+    slug: 'soiree-henne',
+    titre: 'Une soirée henné',
+    titreLong: 'Organiser une soirée henné entre femmes de la famille',
+    accroche: 'La nekkacha, les youyous et toutes les cousines.',
+    description: 'Préparez une soirée henné : invitations aux proches, nekkacha, tenues et gâteaux, avec une liste de tâches partagée dans Lamma.',
+    photo: photos.mainsHenne,
+    modele: 'Soirée',
+    intro: 'La soirée henné se prépare entre proches : la nekkacha à réserver, les gâteaux à commander, les cousines à prévenir. Lamma rassemble tout au même endroit.',
+    conseils: [
+      { titre: 'Un événement privé', texte: 'Gardez la visibilité « privée » : seules les personnes invitées voient l\'événement.' },
+      { titre: 'Une tâche par personne', texte: 'La nekkacha, les gâteaux, la musique : chacun voit ce qui lui est confié.' },
+      { titre: 'Le lieu sur la carte', texte: 'Ajoutez le lien de la carte : personne ne se perd en arrivant.' },
+    ],
+    taches: ['Réserver la nekkacha', 'Commander les gâteaux', 'Préparer le thé', 'Choisir la musique', 'Préparer la décoration'],
+    message: 'Soirée henné de Nour jeudi soir ! Toutes les femmes de la famille sont invitées : répondez sur le lien.',
+  },
+  {
+    slug: 'aid',
+    titre: 'L\'Aïd en famille',
+    titreLong: 'Organiser l\'Aïd en famille : visites et repas',
+    accroche: 'Les gâteaux, les visites, et personne n\'est oublié.',
+    description: 'Organisez l\'Aïd en famille avec Lamma : repas, gâteaux marocains, visites aux proches et tâches partagées.',
+    photo: photos.gateauxMarocains,
+    modele: 'Repas de famille',
+    intro: 'Le jour de l\'Aïd, toute la famille se retrouve. Qui prépare les cornes de gazelle, qui reçoit le déjeuner, qui passe chercher la grand-mère ? Mettez-le dans Lamma.',
+    conseils: [
+      { titre: 'Les gâteaux se partagent', texte: 'Une tâche par sorte de gâteau : cornes de gazelle, ghriba, fekkas.' },
+      { titre: 'Pensez au transport', texte: 'Créez une tâche « Passer chercher » pour les proches qui ne conduisent pas.' },
+      { titre: 'Changer d\'avis, c\'est permis', texte: 'Chaque invité peut modifier sa réponse jusqu\'au dernier moment : les compteurs suivent.' },
+    ],
+    taches: ['Préparer les cornes de gazelle', 'Préparer la ghriba', 'Recevoir le déjeuner', 'Passer chercher la grand-mère', 'Préparer le thé'],
+    message: 'Aïd mabrouk ! On se retrouve tous chez nous pour le déjeuner. Dites-nous si vous venez et ce que vous apportez.',
+  },
+  {
+    slug: 'sortie-plage',
+    titre: 'Une sortie à la plage',
+    titreLong: 'Organiser une sortie à la plage entre amis',
+    accroche: 'Les voitures, les parasols, et le coucher de soleil.',
+    description: 'Organisez une sortie à la plage entre amis : covoiturage, repas, parasols et réponses de chacun, avec Lamma.',
+    photo: photos.plage,
+    modele: 'Sortie',
+    intro: 'Une journée à la plage, c\'est surtout savoir qui vient, dans quelle voiture, et qui apporte le parasol. Lamma répond à ces questions avant le départ.',
+    conseils: [
+      { titre: 'Le point de départ', texte: 'Mettez le point de rendez-vous comme lieu, avec le lien de la carte.' },
+      { titre: 'Les places en voiture', texte: 'Fixez le nombre de places selon les voitures : la liste d\'attente fait le reste.' },
+      { titre: 'Peut-être ? C\'est utile', texte: 'Les « Peut-être » apparaissent à part : vous savez combien de personnes hésitent encore.' },
+    ],
+    taches: ['Organiser le transport', 'Apporter les parasols', 'Préparer les sandwichs', 'Apporter la glacière', 'Choisir la plage'],
+    message: 'Plage dimanche ! Départ à 10 h. Réponds sur le lien pour qu\'on organise les voitures.',
+  },
+  {
+    slug: 'pique-nique',
+    titre: 'Un pique-nique',
+    titreLong: 'Organiser un pique-nique en famille ou entre amis',
+    accroche: 'Chacun apporte un plat, personne n\'apporte le même.',
+    description: 'Un pique-nique sans doublons : répartissez les plats, les boissons et les jeux entre les invités avec les tâches de Lamma.',
+    photo: photos.piqueNique,
+    modele: 'Sortie',
+    intro: 'Le pique-nique idéal : une nappe, un coin d\'ombre et des plats variés. Avec les tâches de Lamma, chacun apporte quelque chose de différent.',
+    conseils: [
+      { titre: 'Une tâche par plat', texte: 'Salades, boissons, fruits, jeux : quand une tâche est prise, les autres le voient.' },
+      { titre: 'Les enfants comptent', texte: 'Les accompagnants vous donnent le nombre exact de personnes, enfants compris.' },
+      { titre: 'Un plan B', texte: 'S\'il pleut, modifiez l\'événement : les invités sont prévenus du changement.' },
+    ],
+    taches: ['Apporter la nappe', 'Préparer les salades', 'Apporter les boissons', 'Apporter les fruits', 'Prévoir des jeux'],
+    message: 'Pique-nique au parc samedi midi ! Dites-nous si vous venez et choisissez ce que vous apportez.',
+  },
+  {
+    slug: 'retrouvailles',
+    titre: 'Des retrouvailles',
+    titreLong: 'Organiser des retrouvailles entre cousins ou anciens de promo',
+    accroche: 'Dix ans après, tout le monde à la même table.',
+    description: 'Organisez des retrouvailles entre cousins ou anciens camarades : invitations par e-mail, réponses en direct et rappels avec Lamma.',
+    photo: photos.grandeTablee,
+    modele: 'Soirée',
+    intro: 'Retrouver les cousins éparpillés ou les anciens de la promo, c\'est d\'abord retrouver leurs adresses. Collez-les dans Lamma : chacun reçoit son invitation et répond en un clic.',
+    conseils: [
+      { titre: 'Invitez par e-mail', texte: 'Chaque invité reçoit un lien personnel et répond sans créer de compte.' },
+      { titre: 'Relancez sans gêne', texte: 'Lamma envoie les rappels à ceux qui n\'ont pas répondu, pas à vous de le faire.' },
+      { titre: 'Une page à partager', texte: 'La page de l\'événement rassemble la date, le lieu et la carte.' },
+    ],
+    taches: ['Retrouver les adresses', 'Réserver le restaurant', 'Préparer les photos d\'époque', 'Prévoir un mot d\'accueil'],
+    message: 'Dix ans déjà ! On se retrouve tous le mois prochain. Réponds sur le lien, ça nous aidera à réserver.',
+  },
+]
+
+// Trouve une occasion par son adresse (ex. « anniversaire »)
+export function trouverOccasion(slug) {
+  return occasions.find((occasion) => occasion.slug === slug)
+}

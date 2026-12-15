@@ -1,6 +1,4 @@
 import Seo from '../components/Seo'
-import EnTetePublic from '../components/public/EnTetePublic'
-import PiedDePage from '../components/public/PiedDePage'
 
 // Chaque partie : un titre et ses paragraphes. Le texte décrit ce que l'application fait vraiment.
 const parties = [
@@ -33,7 +31,7 @@ const parties = [
     titre: 'Vos droits',
     textes: [
       'Vous pouvez demander à consulter, corriger ou supprimer vos données (loi marocaine n° 09-08 relative à la protection des personnes physiques à l\'égard du traitement des données à caractère personnel).',
-      'Lamma est un projet étudiant de l\'EMSI, réalisé par Mohamed Jalim, Nihad Elazzaoui et Youness Bilali. Pour toute demande, contactez l\'équipe du projet.',
+      'Lamma est un projet étudiant de l\'EMSI, réalisé par Mohamed Jalim, Nihad Elazzaoui et Youness Bilali. Pour toute demande, écrivez-nous à info@uselamma.com.',
     ],
   },
 ]
@@ -41,10 +39,9 @@ const parties = [
 // Page « Confidentialité » : ce que Lamma fait de vos données
 function Confidentialite() {
   return (
-    <div>
+    <>
       <Seo titre="Confidentialité" description="Les données que Lamma garde, à quoi elles servent, où elles sont hébergées et quels sont vos droits." chemin="/confidentialite" />
-      <EnTetePublic />
-      <main className="mx-auto max-w-3xl px-4 pt-10 sm:px-6">
+      <section className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 lg:pt-16">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-menthe">Mis à jour le 15 décembre 2026</p>
         <h1 className="mt-4 font-titre text-5xl leading-tight sm:text-6xl">Confidentialité</h1>
         <p className="mt-5 text-lg leading-relaxed text-encre/70">En bref : nous gardons le minimum pour organiser vos événements, et rien d'autre.</p>
@@ -57,9 +54,10 @@ function Confidentialite() {
             </section>
           ))}
         </div>
-      </main>
-      <PiedDePage />
-    </div>
+
+        <a href="mailto:info@uselamma.com" className="mt-12 inline-block font-titre text-2xl text-menthe hover:underline">info@uselamma.com</a>
+      </section>
+    </>
   )
 }
 
