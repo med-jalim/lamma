@@ -7,6 +7,7 @@ import ChampMotDePasse from '../components/ChampMotDePasse'
 import ExigencesMotDePasse from '../components/ExigencesMotDePasse'
 import Bouton from '../components/Bouton'
 import Alerte from '../components/Alerte'
+import Seo from '../components/Seo'
 
 // AUT-04, étape 2 : la page ouverte par le lien de l'e-mail (?token=...&email=...)
 function ReinitialiserMotDePasse() {
@@ -48,6 +49,7 @@ function ReinitialiserMotDePasse() {
       titre="On repart à neuf."
       sousTitre={`Choisissez un nouveau mot de passe pour ${parametres.get('email') ?? 'votre compte'}.`}
     >
+      <Seo titre="Nouveau mot de passe" chemin="/reinitialiser-mot-de-passe" prive />
       {message && <Alerte type="erreur">{message}</Alerte>}
 
       <form onSubmit={envoyer} noValidate className="space-y-5">

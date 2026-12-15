@@ -3,8 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lamma</title>
-    <meta name="description" content="Organisez vos moments entre proches et amis : invitations, tâches, budget et souvenirs au même endroit." />
+    <!-- Référencement : valeurs de la page d'accueil, changées page par page par le composant Seo -->
+    <title>Lamma · Organisez vos rencontres entre proches</title>
+    <meta name="description" content="Lamma organise vos repas de famille, anniversaires et sorties : invitations par e-mail, réponses en direct, rappels et tâches partagées. Gratuit." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://uselamma.com/" />
 
     <!-- Icônes : onglet du navigateur, écran d'accueil iPhone et Android -->
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -13,10 +16,36 @@
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#F07A1E" />
 
-    <!-- Aperçu quand le lien est partagé (WhatsApp, Facebook...) -->
-    <meta property="og:title" content="Lamma" />
-    <meta property="og:description" content="On se retrouve quand ?" />
-    <meta property="og:image" content="/og-image.png" />
+    <!-- Aperçu quand le lien est partagé (WhatsApp, Facebook, X...) : adresses complètes obligatoires -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lamma" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:url" content="https://uselamma.com/" />
+    <meta property="og:title" content="Lamma · Organisez vos rencontres entre proches" />
+    <meta property="og:description" content="On se retrouve quand ? Invitez vos proches, suivez leurs réponses et partagez les tâches." />
+    <meta property="og:image" content="https://uselamma.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Lamma, l'application pour se retrouver entre proches" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Lamma · Organisez vos rencontres entre proches" />
+    <meta name="twitter:description" content="On se retrouve quand ? Invitez vos proches, suivez leurs réponses et partagez les tâches." />
+    <meta name="twitter:image" content="https://uselamma.com/og-image.png" />
+
+    <!-- Données structurées : expliquent à Google et aux IA ce qu'est Lamma -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Lamma",
+        "url": "https://uselamma.com/",
+        "description": "Application web pour organiser des rencontres entre proches : invitations, réponses en direct, liste d'attente, rappels et tâches partagées.",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "fr",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "MAD" }
+      }
+    </script>
 
     <!-- Polices de LAMMA : Marhey (titres) et Readex Pro (texte) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

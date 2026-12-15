@@ -1,0 +1,9 @@
+# Lamma : les pages publiques peuvent être lues par tous les moteurs (Google, Bing, et les IA).
+# L'espace connecté et les liens personnels ne sont pas à indexer.
+User-agent: *
+Allow: /
+Disallow: /evenements
+Disallow: /invitation/
+Disallow: /reinitialiser-mot-de-passe
+
+Sitemap: https://uselamma.com/sitemap.xml

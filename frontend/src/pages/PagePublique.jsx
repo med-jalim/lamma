@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { CalendarDays, ExternalLink, MapPin } from 'lucide-react'
 import api from '../api/client'
 import Logo from '../components/Logo'
 import Alerte from '../components/Alerte'
+import Seo from '../components/Seo'
 import { dateLongue } from '../utils/dates'
 
 // EVT-08 : page publique d'un événement, ouverte sans compte avec le lien secret (/e/:jeton)
@@ -20,6 +21,8 @@ function PagePublique() {
 
   return (
     <div className="min-h-screen p-3">
+      {/* Lien secret : le titre de l'onglet, mais pas dans Google (l'aperçu WhatsApp est fait par api/apercu.js) */}
+      <Seo titre={evenement?.titre ?? 'Événement'} chemin={`/e/${jeton}`} prive />
       <div className="mx-auto max-w-3xl overflow-hidden rounded-[2rem] bg-encre text-creme">
         <div className="p-8 sm:p-12">
           <Logo forme="horizontal" className="h-7 brightness-0 invert" />
@@ -58,6 +61,12 @@ function PagePublique() {
           )}
         </div>
       </div>
+
+      {/* Les invités découvrent Lamma */}
+      <p className="mx-auto mt-6 max-w-3xl px-2 text-center text-sm text-encre/60">
+        Organisé avec Lamma.{' '}
+        <Link to="/" className="font-medium text-menthe hover:underline">Organisez le vôtre, c'est gratuit</Link>
+      </p>
     </div>
   )
 }

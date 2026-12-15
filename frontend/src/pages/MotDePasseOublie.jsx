@@ -7,6 +7,7 @@ import MiseEnPageCompte from '../components/MiseEnPageCompte'
 import Champ from '../components/Champ'
 import Bouton from '../components/Bouton'
 import Alerte from '../components/Alerte'
+import Seo from '../components/Seo'
 
 // AUT-04, étape 1 : demander le lien de réinitialisation
 function MotDePasseOublie() {
@@ -38,6 +39,7 @@ function MotDePasseOublie() {
       titre="Ça arrive à tout le monde."
       sousTitre="Entrez votre adresse : nous vous envoyons un lien pour choisir un nouveau mot de passe."
     >
+      <Seo titre="Mot de passe oublié" chemin="/mot-de-passe-oublie" prive />
       {message && <Alerte type="erreur">{message}</Alerte>}
 
       {envoye ? (

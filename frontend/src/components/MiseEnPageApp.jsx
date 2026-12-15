@@ -2,6 +2,7 @@ import { Link, NavLink } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import Logo from './Logo'
+import Seo from './Seo'
 
 /*
   Mise en page des pages internes (utilisateur connecté) :
@@ -12,6 +13,8 @@ function MiseEnPageApp({ children }) {
 
   return (
     <div className="min-h-screen">
+      {/* L'espace connecté n'a rien à faire dans Google */}
+      <Seo titre="Mes événements" prive />
       <header className="sticky top-0 z-10 border-b border-encre/10 bg-menthe-pale/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
           <Link to="/evenements" aria-label="Lamma, mes événements">

@@ -10,6 +10,7 @@ import ExigencesMotDePasse from '../components/ExigencesMotDePasse'
 import Bouton from '../components/Bouton'
 import Alerte from '../components/Alerte'
 import BoutonRenvoyerLien from '../components/BoutonRenvoyerLien'
+import Seo from '../components/Seo'
 
 // Valeurs vides du formulaire (les noms correspondent aux champs attendus par l'API)
 const formulaireVide = { prenom: '', nom: '', email: '', password: '', password_confirmation: '' }
@@ -97,6 +98,7 @@ function Inscription() {
       titre="Rassemblez votre monde."
       sousTitre="Un compte gratuit pour organiser vos fêtes, repas et sorties entre proches."
     >
+      <Seo titre="Créer un compte" description="Créez votre compte Lamma gratuitement et organisez votre prochain repas de famille, anniversaire ou sortie entre amis." chemin="/inscription" />
       {message && <Alerte type="erreur">{message}</Alerte>}
 
       <form onSubmit={envoyer} noValidate className="space-y-5">

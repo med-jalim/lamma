@@ -8,6 +8,7 @@ import ChampMotDePasse from '../components/ChampMotDePasse'
 import Bouton from '../components/Bouton'
 import Alerte from '../components/Alerte'
 import BoutonRenvoyerLien from '../components/BoutonRenvoyerLien'
+import Seo from '../components/Seo'
 
 // Messages affichés quand on arrive depuis un lien de l'e-mail (?verification=... dans l'adresse)
 const messagesVerification = {
@@ -66,6 +67,7 @@ function Connexion() {
         ? 'Connectez-vous pour créer votre premier événement.'
         : 'Vos événements, vos invités et vos tâches vous attendent.'}
     >
+      <Seo titre="Se connecter" description="Connectez-vous à Lamma pour retrouver vos événements, les réponses de vos invités et vos tâches." chemin="/connexion" />
       {/* Le message de l'e-mail s'efface dès qu'une autre alerte apparaît (pas de vert et de rouge en même temps) */}
       {verification && !aUneErreur && <Alerte type={verification.type}>{verification.texte}</Alerte>}
       {motDePasseChange && <Alerte type="succes">Mot de passe modifié. Connectez-vous avec le nouveau.</Alerte>}

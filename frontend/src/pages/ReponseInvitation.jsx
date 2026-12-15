@@ -11,6 +11,7 @@ import Champ from '../components/Champ'
 import ChoixNombre from '../components/ChoixNombre'
 import { dateLongue } from '../utils/dates'
 import { reponses } from '../utils/invitations'
+import Seo from '../components/Seo'
 
 // Les trois réponses possibles (INV-02)
 const choix = [
@@ -95,6 +96,7 @@ function ReponseInvitation() {
 
   return (
     <div className="min-h-screen p-3">
+      <Seo titre="Votre invitation" prive />
       <div className="mx-auto max-w-3xl space-y-3">
         {/* L'événement, sur fond sombre (comme la page publique) */}
         <div className="rounded-[2rem] bg-encre p-8 text-creme sm:p-12">

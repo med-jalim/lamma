@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
-// Pages de connexion et d'inscription : inutiles si l'utilisateur est déjà connecté
+// Accueil, connexion, inscription : inutiles si l'utilisateur est déjà connecté, on l'envoie vers ses événements
 function RoutePublique({ children }) {
   const { utilisateur, chargement } = useAuth()
 
@@ -9,7 +9,7 @@ function RoutePublique({ children }) {
     return null
   }
   if (utilisateur) {
-    return <Navigate to="/" replace />
+    return <Navigate to="/evenements" replace />
   }
   return children
 }
