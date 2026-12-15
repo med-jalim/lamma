@@ -165,7 +165,7 @@ function ReponseInvitation() {
 
                 {message && <div className="mt-5"><Alerte type="erreur">{message}</Alerte></div>}
                 {enregistree && (
-                  <div className="mt-5" role="status">
+                  <div className="mt-5">
                     <Alerte type={donnees.invitation.statut === 'liste_attente' ? 'info' : 'succes'}>
                       {confirmations[donnees.invitation.statut]}
                     </Alerte>
