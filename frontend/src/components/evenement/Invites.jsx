@@ -1,0 +1,157 @@
+import { useEffect, useRef, useState } from 'react'
+import { FileUp, Send, X } from 'lucide-react'
+import api from '../../api/client'
+import { erreursDesChamps, messageGeneral } from '../../api/erreurs'
+import Bouton from '../Bouton'
+import Alerte from '../Alerte'
+import { extraireEmails, reponses } from '../../utils/invitations'
+
+/*
+  Les invités d'un événement, côté organisateur :
+  - INV-08 : les compteurs (vient, peut-être, ne vient pas, sans réponse, liste d'attente)
+  - INV-01 : inviter plusieurs adresses (saisie ou fichier CSV)
+  - la liste des invités, avec leur réponse
+  peutInviter : faux tant que l'événement n'est pas publié
+*/
+function Invites({ evenementId, peutInviter, onChangement }) {
+  const [donnees, setDonnees] = useState(null) // { invitations, compteurs, places_occupees }
+  const [texte, setTexte] = useState('')       // les adresses tapées ou importées
+  const [erreur, setErreur] = useState('')
+  const [message, setMessage] = useState('')
+  const [enCours, setEnCours] = useState(false)
+  const fichier = useRef(null)
+
+  useEffect(() => {
+    api.get(`/evenements/${evenementId}/invitations`).then((reponse) => setDonnees(reponse.data))
+  }, [evenementId])
+
+  // Les nouvelles données renvoyées par l'API remplacent les anciennes ;
+  // la page parente met à jour le nombre de places
+  function mettreAJour(nouvelles) {
+    setDonnees(nouvelles)
+    onChangement(nouvelles.places_occupees)
+  }
+
+  const emails = extraireEmails(texte)
+
+  // INV-01 : un fichier CSV est lu dans le navigateur, puis ses adresses sont ajoutées au champ
+  async function importer(evenement) {
+    const contenu = await evenement.target.files[0]?.text()
+    if (contenu) {
+      const trouvees = extraireEmails(contenu)
+      setTexte((avant) => [avant.trim(), ...trouvees].filter(Boolean).join('\n'))
+      setMessage(`${trouvees.length} adresse(s) trouvée(s) dans le fichier.`)
+    }
+    evenement.target.value = '' // pour pouvoir réimporter le même fichier
+  }
+
+  async function envoyer(evenement) {
+    evenement.preventDefault()
+    setErreur('')
+    setMessage('')
+    if (emails.length === 0) {
+      setErreur('Écrivez au moins une adresse e-mail valide.')
+      return
+    }
+    setEnCours(true)
+    try {
+      const reponse = await api.post(`/evenements/${evenementId}/invitations`, { emails })
+      mettreAJour(reponse.data)
+      setMessage(reponse.data.message)
+      setTexte('')
+    } catch (e) {
+      setErreur(Object.values(erreursDesChamps(e))[0] ?? messageGeneral(e))
+    } finally {
+      setEnCours(false)
+    }
+  }
+
+  async function retirer(invitation) {
+    if (!window.confirm(`Retirer ${invitation.email} de la liste des invités ?`)) return
+    const reponse = await api.delete(`/evenements/${evenementId}/invitations/${invitation.id}`)
+    mettreAJour(reponse.data)
+  }
+
+  if (!donnees) {
+    return <p className="mt-10 text-encre/60">Chargement des invités…</p>
+  }
+
+  return (
+    <section className="mt-10">
+      <h2 className="font-titre text-3xl">Invités</h2>
+
+      {/* INV-08 : un compteur par réponse */}
+      <dl className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
+        {Object.entries(reponses).map(([cle, { libelle }]) => (
+          <div key={cle} className="rounded-2xl bg-creme px-3 py-3 sm:px-4">
+            <dt className="text-xs text-encre/60">{libelle}</dt>
+            <dd className="font-titre text-3xl tabular-nums">{donnees.compteurs[cle]}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {/* INV-01 : inviter */}
+      {peutInviter ? (
+        <form onSubmit={envoyer} noValidate className="mt-6 rounded-3xl bg-creme p-6">
+          <label htmlFor="emails-invites" className="block text-sm font-medium">Adresses e-mail à inviter</label>
+          <textarea
+            id="emails-invites"
+            rows={3}
+            value={texte}
+            onChange={(e) => setTexte(e.target.value)}
+            placeholder={'sara@exemple.ma\nomar@exemple.ma'}
+            aria-invalid={erreur ? 'true' : 'false'}
+            aria-describedby="emails-invites-aide"
+            className={`mt-1.5 w-full rounded-xl border-2 bg-white/60 px-4 py-3 outline-none transition-colors placeholder:text-encre/35 focus:border-orange
+              ${erreur ? 'border-grenade' : 'border-encre/10 hover:border-encre/25'}`}
+          />
+          <p id="emails-invites-aide" className="mt-1.5 text-sm text-encre/60">
+            Une par ligne, ou séparées par des virgules.
+            {emails.length > 0 && <strong className="text-encre"> {emails.length} adresse(s) prête(s).</strong>}
+          </p>
+          {erreur && <p className="apparaitre mt-1.5 text-sm text-grenade">{erreur}</p>}
+          {message && <div className="mt-3"><Alerte type="succes">{message}</Alerte></div>}
+
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+            <Bouton enCours={enCours} pleineLargeur={false}><Send size={18} /> Envoyer les invitations</Bouton>
+            <Bouton type="button" variante="secondaire" pleineLargeur={false} onClick={() => fichier.current.click()}>
+              <FileUp size={18} /> Importer un fichier CSV
+            </Bouton>
+            <input ref={fichier} type="file" accept=".csv,.txt,text/csv" onChange={importer} className="hidden" />
+          </div>
+        </form>
+      ) : (
+        <p className="mt-6 rounded-3xl bg-creme p-6 text-encre/70">Publiez l'événement pour envoyer les invitations.</p>
+      )}
+
+      {/* La liste des invités */}
+      {donnees.invitations.length > 0 && (
+        <ul className="mt-6 divide-y divide-encre/10 rounded-3xl bg-creme px-6">
+          {donnees.invitations.map((invitation) => (
+            <li key={invitation.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate">{invitation.nom ?? invitation.email}</span>
+                {(invitation.nb_accompagnants > 0 || invitation.regime) && (
+                  <span className="block text-sm text-encre/60">
+                    {invitation.nb_accompagnants > 0 && `+${invitation.nb_accompagnants} accompagnant(s)`}
+                    {invitation.nb_accompagnants > 0 && invitation.regime && ' · '}
+                    {invitation.regime}
+                  </span>
+                )}
+              </span>
+              <span className={`rounded-full px-3 py-1 text-xs font-medium ${reponses[invitation.statut].couleur}`}>
+                {reponses[invitation.statut].libelle}
+              </span>
+              <button onClick={() => retirer(invitation)} aria-label={`Retirer ${invitation.email}`}
+                className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-encre/50 hover:bg-grenade/10 hover:text-grenade">
+                <X size={16} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+export default Invites

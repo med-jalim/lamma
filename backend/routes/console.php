@@ -9,3 +9,6 @@ use Illuminate\Support\Facades\Schedule;
 
 // Statuts des événements (O5, O6, O8) toutes les 5 minutes
 Schedule::command('evenements:statuts')->everyFiveMinutes();
+
+// Relances des invités sans réponse (INV-06), chaque matin à 10 h
+Schedule::command('invitations:relances')->dailyAt('10:00');

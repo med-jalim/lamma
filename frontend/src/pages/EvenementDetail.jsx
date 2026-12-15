@@ -10,6 +10,8 @@ import Bouton from '../components/Bouton'
 import Alerte from '../components/Alerte'
 import Champ from '../components/Champ'
 import CoOrganisateurs from '../components/CoOrganisateurs'
+import Invites from '../components/evenement/Invites'
+import { reponses } from '../utils/invitations'
 import { dateLongue } from '../utils/dates'
 
 // Page de détail d'un événement, avec les actions de l'organisateur (EVT-03 à EVT-07)
@@ -37,7 +39,7 @@ function EvenementDetail() {
     try {
       const reponse = await api.post(`/evenements/${id}/publier`)
       setEvenement({ ...evenement, ...reponse.data.data })
-      setMessage({ type: 'succes', texte: 'Événement publié ! Vous pouvez maintenant inviter vos proches.' })
+      setMessage({ type: 'succes', texte: 'Événement publié ! Invitez vos proches juste en dessous.' })
     } catch (erreur) {
       setMessage({ type: 'erreur', texte: messageGeneral(erreur) })
     } finally {
@@ -124,6 +126,28 @@ function EvenementDetail() {
 
           {evenement.description && (
             <p className="mt-8 whitespace-pre-line rounded-3xl bg-creme p-6 leading-relaxed">{evenement.description}</p>
+          )}
+
+          {/* Organisateurs : les invités (module INV) */}
+          {estOrganisateur && (
+            <Invites evenementId={id} peutInviter={['publie', 'en_cours'].includes(statut)}
+              onChangement={(places) => setEvenement((avant) => ({ ...avant, places_occupees: places }))} />
+          )}
+
+          {/* Invité connecté : sa réponse, et le lien pour la changer */}
+          {evenement.mon_invitation && (
+            <div className="mt-8 flex flex-wrap items-center gap-4 rounded-3xl bg-creme p-6">
+              <p className="flex-1">
+                Votre réponse :{' '}
+                <span className={`rounded-full px-3 py-1 text-sm font-medium ${reponses[evenement.mon_invitation.statut].couleur}`}>
+                  {reponses[evenement.mon_invitation.statut].libelle}
+                </span>
+              </p>
+              <Link to={`/invitation/${evenement.mon_invitation.jeton}`}
+                className="flex h-12 items-center rounded-xl bg-encre px-5 font-medium text-creme hover:bg-encre/90">
+                {evenement.mon_invitation.statut === 'sans_reponse' ? 'Répondre' : 'Changer ma réponse'}
+              </Link>
+            </div>
           )}
         </div>
 

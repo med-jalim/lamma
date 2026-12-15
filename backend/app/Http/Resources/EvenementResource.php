@@ -52,6 +52,16 @@ class EvenementResource extends JsonResource
                 'email' => $personne->email,
             ])),
             'places_occupees' => $this->when($request->routeIs('evenements.show'), fn () => $this->placesOccupees()),
+
+            // Pour un invité connecté : le jeton de SA propre invitation, pour ouvrir sa page de réponse
+            'mon_invitation' => $this->when(
+                $request->routeIs('evenements.show') && ! $this->estOrganisePar($utilisateur),
+                fn () => $this->invitations()
+                    ->where(fn ($requete) => $requete->where('utilisateur_id', $utilisateur->id)->orWhere('email', $utilisateur->email))
+                    ->first(['jeton', 'statut'])
+                    ?->makeVisible('jeton')
+                    ->only(['jeton', 'statut']),
+            ),
         ];
     }
 

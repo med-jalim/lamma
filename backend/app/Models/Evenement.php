@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\PlaceLiberee;
 
 // Modèle EVENEMENT
 class Evenement extends Model
@@ -142,5 +144,65 @@ class Evenement extends Model
         $confirmees = $this->invitations()->where('statut', 'confirmee');
 
         return $confirmees->count() + (int) $confirmees->sum('nb_accompagnants');
+    }
+
+    // On ne peut inviter et répondre que si l'événement est publié ou en cours
+    public function accepteDesReponses(): bool
+    {
+        return in_array($this->statut, ['publie', 'en_cours']);
+    }
+
+    /*
+      INV-07 : y a-t-il assez de places pour cette invitation (l'invité + ses accompagnants) ?
+      On ne compte pas les places que l'invitation occupe déjà, sinon elle se compterait deux fois.
+    */
+    public function aDeLaPlacePour(Invitation $invitation): bool
+    {
+        if ($this->capacite === null) {
+            return true; // pas de limite
+        }
+
+        $autresConfirmees = $this->invitations()->where('statut', 'confirmee')->where('id', '!=', $invitation->id);
+        $placesPrises = $autresConfirmees->count() + (int) $autresConfirmees->sum('nb_accompagnants');
+
+        return $placesPrises + $invitation->places() <= $this->capacite;
+    }
+
+    /*
+      INV-07 : quand une place se libère, on fait entrer la liste d'attente,
+      dans l'ordre d'arrivée (le premier qui a répondu passe en premier).
+      Chaque personne qui entre reçoit un e-mail.
+    */
+    public function promouvoirListeAttente(): void
+    {
+        $enAttente = $this->invitations()->where('statut', 'liste_attente')->orderBy('date_reponse')->get();
+
+        foreach ($enAttente as $invitation) {
+            if (! $this->aDeLaPlacePour($invitation)) {
+                break; // on respecte l'ordre : personne ne passe devant le premier de la file
+            }
+            $invitation->statut = 'confirmee';
+            $invitation->save();
+
+            Notification::route('mail', $invitation->email)->notify(new PlaceLiberee($this, $invitation));
+        }
+    }
+
+    // INV-08 : nombre d'invitations par réponse
+    public function compteurs(): array
+    {
+        // Une seule requête : « statut => nombre », par exemple ['confirmee' => 4, 'declinee' => 1]
+        $nombres = $this->invitations()
+            ->selectRaw('statut, count(*) as nombre')
+            ->groupBy('statut')
+            ->pluck('nombre', 'statut');
+
+        return [
+            'confirmee' => (int) ($nombres['confirmee'] ?? 0),
+            'peut_etre' => (int) ($nombres['peut_etre'] ?? 0),
+            'declinee' => (int) ($nombres['declinee'] ?? 0),
+            'sans_reponse' => (int) ($nombres['sans_reponse'] ?? 0),
+            'liste_attente' => (int) ($nombres['liste_attente'] ?? 0),
+        ];
     }
 }

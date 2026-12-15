@@ -48,4 +48,35 @@ class Invitation extends Model
     {
         return 1 + $this->nb_accompagnants;
     }
+
+    /*
+      INV-02 à INV-05 et INV-07 : enregistrer la réponse de l'invité.
+      $reponse : « confirmee » (je viens), « peut_etre » ou « declinee » (je ne viens pas).
+      S'il n'y a plus assez de places, « je viens » devient « liste d'attente ».
+    */
+    public function repondre(string $reponse, int $accompagnants, ?string $regime): void
+    {
+        $ancienStatut = $this->statut;
+
+        $this->nb_accompagnants = $accompagnants;
+        $this->regime = $regime;
+
+        if ($reponse === 'confirmee' && ! $this->evenement->aDeLaPlacePour($this)) {
+            $this->statut = 'liste_attente';
+        } else {
+            $this->statut = $reponse;
+        }
+
+        // L'heure de réponse donne la place dans la file d'attente :
+        // quelqu'un qui était déjà en attente garde sa place.
+        if (! ($ancienStatut === 'liste_attente' && $this->statut === 'liste_attente')) {
+            $this->date_reponse = now();
+        }
+        $this->save();
+
+        // Si cette personne venait et ne vient plus (ou vient avec moins de monde), des places se libèrent
+        if ($ancienStatut === 'confirmee') {
+            $this->evenement->promouvoirListeAttente();
+        }
+    }
 }

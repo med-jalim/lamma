@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { MailCheck } from 'lucide-react'
 import api from '../api/client'
 import { erreursDesChamps, messageGeneral } from '../api/erreurs'
@@ -16,7 +16,9 @@ const formulaireVide = { prenom: '', nom: '', email: '', password: '', password_
 
 // AUT-01 : page d'inscription
 function Inscription() {
-  const [formulaire, setFormulaire] = useState(formulaireVide)
+  // L'e-mail peut arriver déjà rempli depuis une invitation (/inscription?email=...)
+  const [parametres] = useSearchParams()
+  const [formulaire, setFormulaire] = useState({ ...formulaireVide, email: parametres.get('email') ?? '' })
   const [enCours, setEnCours] = useState(false)
   const [erreurs, setErreurs] = useState({})
   const [message, setMessage] = useState('')

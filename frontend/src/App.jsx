@@ -11,6 +11,7 @@ import EvenementsListe from './pages/EvenementsListe'
 import EvenementFormulaire from './pages/EvenementFormulaire'
 import EvenementDetail from './pages/EvenementDetail'
 import PagePublique from './pages/PagePublique'
+import ReponseInvitation from './pages/ReponseInvitation'
 
 // Liste des pages de l'application et de leurs adresses
 function App() {
@@ -27,6 +28,9 @@ function App() {
 
           {/* Page publique d'un événement (EVT-08), sans compte */}
           <Route path="/e/:jeton" element={<PagePublique />} />
+
+          {/* Réponse à une invitation (INV-03), sans compte : le lien personnel de l'e-mail */}
+          <Route path="/invitation/:jeton" element={<ReponseInvitation />} />
 
           {/* Pages de compte (pour les visiteurs non connectés).
               Elles partagent le même cadre ZoneCompte, qui reste affiché d'une page à l'autre. */}
