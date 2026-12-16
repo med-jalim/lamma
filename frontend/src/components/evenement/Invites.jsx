@@ -6,6 +6,7 @@ import Bouton from '../Bouton'
 import Alerte from '../Alerte'
 import FenetreConfirmation from '../FenetreConfirmation'
 import Fenetre from '../Fenetre'
+import { SqueletteInvites } from '../Squelettes'
 import { extraireEmails, reponses } from '../../utils/invitations'
 import { pluriel } from '../../utils/pluriel'
 
@@ -87,7 +88,7 @@ function Invites({ evenementId, peutInviter, onChangement }) {
   }
 
   if (!donnees) {
-    return <p className="mt-8 text-encre/60">Chargement des invités…</p>
+    return <SqueletteInvites />
   }
 
   return (

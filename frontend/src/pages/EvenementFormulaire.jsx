@@ -15,6 +15,7 @@ import EtapeInvites from '../components/evenement/EtapeInvites'
 import EtapeRecapitulatif from '../components/evenement/EtapeRecapitulatif'
 import { mouvementReduit } from '../utils/mouvement'
 import { ajouterHeures } from '../utils/dates'
+import { SqueletteFormulaire } from '../components/Squelettes'
 
 // Valeurs de départ d'un nouvel événement (les noms correspondent aux champs de l'API)
 const formulaireVide = {
@@ -71,6 +72,8 @@ function EvenementFormulaire() {
   const [enCours, setEnCours] = useState(false)
   const [erreurs, setErreurs] = useState({})
   const [message, setMessage] = useState('')
+  // En modification, le formulaire est prêt seulement quand l'événement est chargé
+  const [pret, setPret] = useState(!id)
   const ecran = useRef(null)
 
   useEffect(() => {
@@ -87,6 +90,7 @@ function EvenementFormulaire() {
         rempli.categorie_id = evenement.categorie.id
         setFormulaire(rempli)
         setPlusLoin(etapes.length - 1)
+        setPret(true)
       })
     }
   }, [id])
@@ -193,8 +197,9 @@ function EvenementFormulaire() {
               mais le calendrier peut dépasser en bas de la carte */}
           <div className="overflow-x-clip rounded-3xl bg-creme">
             <div ref={ecran} className="p-6 sm:p-10">
-              <Ecran formulaire={formulaire} modifier={modifier} changer={changer}
-                erreurs={erreurs} categories={categories} allerA={allerA} creation={!id} />
+              {!pret && <SqueletteFormulaire champs={4} />}
+              {pret && <Ecran formulaire={formulaire} modifier={modifier} changer={changer}
+                erreurs={erreurs} categories={categories} allerA={allerA} creation={!id} />}
             </div>
           </div>
 

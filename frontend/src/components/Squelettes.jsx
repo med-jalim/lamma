@@ -1,0 +1,203 @@
+/*
+  Squelettes de chargement (« skeleton loading »).
+  Pendant que les données arrivent, on dessine des blocs gris à la forme du vrai contenu :
+  la personne voit tout de suite à quoi ressemblera la page, et rien ne « saute » quand le contenu arrive.
+
+  - Bloc : un rectangle gris qui pulse doucement (motion-safe : pas d'animation si l'utilisateur
+    a demandé moins de mouvement dans son système).
+  - ZoneChargement : entoure un squelette ; un lecteur d'écran annonce « Chargement… »
+    au lieu de lire des blocs vides.
+  - Les autres composants assemblent des blocs pour imiter un écran précis.
+*/
+
+// sombre : pour les pages sur fond foncé (invitation, page publique)
+export function Bloc({ className = '', sombre = false }) {
+  return <span className={`block rounded-xl motion-safe:animate-pulse ${sombre ? 'bg-creme/10' : 'bg-encre/10'} ${className}`} />
+}
+
+export function ZoneChargement({ libelle = 'Chargement…', className = '', children }) {
+  return (
+    <div role="status" className={className}>
+      <span className="sr-only">{libelle}</span>
+      <div aria-hidden="true">{children}</div>
+    </div>
+  )
+}
+
+// Une carte de la liste « Mes événements » (même forme que CarteEvenement)
+export function SqueletteCarteEvenement() {
+  return (
+    <div className="flex gap-5 rounded-3xl bg-creme p-5">
+      <Bloc className="h-20 w-16 shrink-0 rounded-2xl" />
+      <div className="flex-1 space-y-3 pt-1">
+        <div className="flex justify-between gap-3">
+          <Bloc className="h-3 w-24" />
+          <Bloc className="h-5 w-16 rounded-full" />
+        </div>
+        <Bloc className="h-6 w-3/4" />
+        <Bloc className="h-3 w-1/2" />
+      </div>
+    </div>
+  )
+}
+
+export function SqueletteListeEvenements() {
+  return (
+    <ZoneChargement libelle="Chargement des événements…" className="mt-8 grid gap-4 md:grid-cols-2">
+      {[1, 2, 3, 4].map((n) => <SqueletteCarteEvenement key={n} />)}
+    </ZoneChargement>
+  )
+}
+
+// Les compteurs et la liste des invités
+export function SqueletteInvites() {
+  return (
+    <ZoneChargement libelle="Chargement des invités…" className="mt-8">
+      <div className="flex items-center justify-between">
+        <Bloc className="h-9 w-32" />
+        <Bloc className="h-12 w-48" />
+      </div>
+      <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
+        {[1, 2, 3, 4, 5].map((n) => <Bloc key={n} className="h-20 rounded-2xl" />)}
+      </div>
+      <div className="mt-6 space-y-4 rounded-3xl bg-creme p-6">
+        {[1, 2, 3].map((n) => (
+          <div key={n} className="flex items-center gap-3">
+            <Bloc className="h-4 flex-1" />
+            <Bloc className="h-6 w-20 rounded-full" />
+          </div>
+        ))}
+      </div>
+    </ZoneChargement>
+  )
+}
+
+// Le titre, la barre de progression et quelques cartes de tâches
+function ContenuTaches() {
+  return (
+    <div className="mt-8">
+      <Bloc className="h-9 w-32" />
+      <Bloc className="mt-2 h-3 w-40" />
+      <Bloc className="mt-4 h-2 w-full rounded-full" />
+      <div className="mt-6 flex gap-2">
+        <Bloc className="h-12 w-40" />
+        <Bloc className="h-12 w-44" />
+      </div>
+      <div className="mt-6 space-y-3">
+        {[1, 2, 3].map((n) => (
+          <div key={n} className="flex gap-4 rounded-3xl bg-creme p-5">
+            <Bloc className="size-6 shrink-0 rounded-full" />
+            <div className="flex-1 space-y-3">
+              <Bloc className="h-4 w-1/2" />
+              <div className="flex gap-2">
+                <Bloc className="h-5 w-16 rounded-full" />
+                <Bloc className="h-5 w-24 rounded-full" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function SqueletteTaches() {
+  return (
+    <ZoneChargement libelle="Chargement des tâches…">
+      <ContenuTaches />
+    </ZoneChargement>
+  )
+}
+
+// La page d'un événement : le résumé, les onglets, puis le contenu du premier onglet
+export function SqueletteDetailEvenement() {
+  return (
+    <ZoneChargement libelle="Chargement de l'événement…">
+      <Bloc className="h-4 w-36" />
+      <div className="mt-8 rounded-3xl bg-creme p-6 sm:p-8 lg:flex lg:gap-10">
+        <div className="flex-1">
+          <div className="flex gap-2">
+            <Bloc className="h-5 w-28" />
+            <Bloc className="h-5 w-16 rounded-full" />
+          </div>
+          <Bloc className="mt-4 h-11 w-2/3" />
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <Bloc className="h-5 w-4/5" />
+            <Bloc className="h-5 w-3/5" />
+            <Bloc className="h-5 w-2/3" />
+          </div>
+        </div>
+        <div className="mt-6 space-y-2 lg:mt-0 lg:w-60">
+          <Bloc className="h-12 w-full" />
+          <Bloc className="h-12 w-full" />
+        </div>
+      </div>
+      <div className="mt-8 flex gap-6 border-b border-encre/10 pb-3">
+        {[1, 2, 3].map((n) => <Bloc key={n} className="h-5 w-20" />)}
+      </div>
+      <ContenuTaches />
+    </ZoneChargement>
+  )
+}
+
+// Les champs d'un formulaire (étiquette + champ), par exemple pendant qu'on charge l'événement à modifier
+export function SqueletteFormulaire({ champs = 3 }) {
+  return (
+    <ZoneChargement libelle="Chargement du formulaire…" className="space-y-6">
+      <Bloc className="h-9 w-1/2" />
+      {Array.from({ length: champs }, (_, n) => (
+        <div key={n} className="space-y-2">
+          <Bloc className="h-3 w-24" />
+          <Bloc className="h-12 w-full" />
+        </div>
+      ))}
+    </ZoneChargement>
+  )
+}
+
+// Les étiquettes de catégories (formulaire d'événement)
+export function SqueletteCategories() {
+  return (
+    <ZoneChargement libelle="Chargement des catégories…" className="flex flex-wrap gap-2">
+      {['w-28', 'w-36', 'w-24', 'w-32', 'w-28', 'w-20'].map((largeur, n) => (
+        <Bloc key={n} className={`h-10 rounded-full ${largeur}`} />
+      ))}
+    </ZoneChargement>
+  )
+}
+
+// Le haut d'une page d'invitation ou d'une page publique (fond sombre)
+export function SqueletteEvenementSombre() {
+  return (
+    <ZoneChargement libelle="Chargement de l'invitation…" className="mt-12">
+      <Bloc sombre className="h-3 w-52" />
+      <Bloc sombre className="mt-5 h-12 w-3/4" />
+      <Bloc sombre className="mt-3 h-12 w-1/2" />
+      <div className="mt-8 space-y-4">
+        <Bloc sombre className="h-5 w-2/3" />
+        <Bloc sombre className="h-5 w-1/2" />
+      </div>
+    </ZoneChargement>
+  )
+}
+
+// L'écran de l'application pendant qu'on vérifie la connexion (barre du haut + contenu)
+export function SqueletteApplication() {
+  return (
+    <ZoneChargement libelle="Chargement de votre espace…" className="min-h-dvh">
+      <div className="border-b border-encre/10">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
+          <Bloc className="h-7 w-28" />
+          <Bloc className="h-8 w-28" />
+          <Bloc className="ml-auto size-8 rounded-full" />
+        </div>
+      </div>
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        <Bloc className="h-11 w-64" />
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          {[1, 2, 3, 4].map((n) => <SqueletteCarteEvenement key={n} />)}
+        </div>
+      </div>
+    </ZoneChargement>
+  )
+}

@@ -13,6 +13,7 @@ import CoOrganisateurs from '../components/CoOrganisateurs'
 import Invites from '../components/evenement/Invites'
 import Taches from '../components/evenement/Taches'
 import FenetreConfirmation from '../components/FenetreConfirmation'
+import { SqueletteDetailEvenement } from '../components/Squelettes'
 import { reponses } from '../utils/invitations'
 import { dateLongue, tempsRestant } from '../utils/dates'
 import { pluriel } from '../utils/pluriel'
@@ -113,7 +114,7 @@ function EvenementDetail() {
   }
 
   if (!evenement) {
-    return <MiseEnPageApp><p className="text-encre/60">Chargement…</p></MiseEnPageApp>
+    return <MiseEnPageApp><SqueletteDetailEvenement /></MiseEnPageApp>
   }
   const estOrganisateur = evenement.role !== 'invite'
   const statut = evenement.statut

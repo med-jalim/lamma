@@ -5,6 +5,7 @@ import api from '../api/client'
 import Logo from '../components/Logo'
 import Alerte from '../components/Alerte'
 import Seo from '../components/Seo'
+import { SqueletteEvenementSombre } from '../components/Squelettes'
 import { dateLongue } from '../utils/dates'
 
 // EVT-08 : page publique d'un événement, ouverte sans compte avec le lien secret (/e/:jeton)
@@ -28,6 +29,7 @@ function PagePublique() {
           <Logo forme="horizontal" className="h-7 brightness-0 invert" />
 
           {introuvable && <p className="mt-16 font-titre text-4xl">Ce lien n'existe pas ou n'est plus actif.</p>}
+          {!evenement && !introuvable && <SqueletteEvenementSombre />}
 
           {evenement && (
             <div className="apparaitre mt-16">

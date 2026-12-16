@@ -3,6 +3,7 @@ import { Check, Plus } from 'lucide-react'
 import api from '../../api/client'
 import Bouton from '../Bouton'
 import IconeCategorie from '../IconeCategorie'
+import { Bloc, ZoneChargement } from '../Squelettes'
 
 /*
   TAC-05 : partir d'un modèle de liste (ex. Anniversaire → gâteau, bougies, décoration...).
@@ -33,7 +34,13 @@ function ModelesTaches({ categorieId, titresExistants, onAjouter, onFermer }) {
   }
 
   if (!modele) {
-    return null
+    return (
+      <ZoneChargement libelle="Chargement des modèles…" className="space-y-3 rounded-3xl border-2 border-menthe/30 bg-menthe-pale p-5">
+        <Bloc className="h-6 w-48" />
+        {[1, 2, 3].map((n) => <Bloc key={n} className="h-4 w-2/3" />)}
+        <Bloc className="h-12 w-52" />
+      </ZoneChargement>
+    )
   }
 
   return (

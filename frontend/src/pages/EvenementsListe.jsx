@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Plus, Search } from 'lucide-react'
 import api from '../api/client'
 import MiseEnPageApp from '../components/MiseEnPageApp'
+import { SqueletteListeEvenements } from '../components/Squelettes'
 import CarteEvenement from '../components/CarteEvenement'
 import ListeDeroulante from '../components/ListeDeroulante'
 import { statuts } from '../utils/evenements'
@@ -151,6 +152,9 @@ function EvenementsListe() {
           </button>
         </div>
       )}
+
+      {/* Premier chargement : des cartes grises à la place des vraies */}
+      {chargement && <SqueletteListeEvenements />}
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         {evenements.map((evenement) => <CarteEvenement key={evenement.id} evenement={evenement} />)}

@@ -1,5 +1,6 @@
 import Champ from '../Champ'
 import IconeCategorie from '../IconeCategorie'
+import { SqueletteCategories } from '../Squelettes'
 import EnTeteEtape from './EnTeteEtape'
 
 // Étape 1 : le titre, la catégorie et la description
@@ -15,10 +16,8 @@ function EtapeEssentiel({ formulaire, modifier, erreurs, categories }) {
         {/* Catégorie : des boutons radio dessinés comme des étiquettes avec icône */}
         <fieldset>
           <legend className="mb-2 text-sm font-medium">Catégorie</legend>
-          {/* Pendant le chargement (ou si l'API ne répond pas), on l'explique au lieu d'un espace vide */}
-          {categories.length === 0 && (
-            <p className="text-sm text-encre/60">Chargement des catégories… Si rien n'apparaît, rechargez la page.</p>
-          )}
+          {/* Pendant le chargement : des étiquettes grises à la place des catégories */}
+          {categories.length === 0 && <SqueletteCategories />}
           <div className="flex flex-wrap gap-2">
             {categories.map((categorie) => {
               const choisie = String(formulaire.categorie_id) === String(categorie.id)

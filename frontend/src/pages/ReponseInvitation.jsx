@@ -11,6 +11,7 @@ import Champ from '../components/Champ'
 import ChoixNombre from '../components/ChoixNombre'
 import { dateLongue } from '../utils/dates'
 import { reponses } from '../utils/invitations'
+import { SqueletteEvenementSombre } from '../components/Squelettes'
 import Seo from '../components/Seo'
 
 // Les trois réponses possibles (INV-02)
@@ -103,6 +104,7 @@ function ReponseInvitation() {
           <Logo forme="horizontal" className="h-7 brightness-0 invert" />
 
           {introuvable && <p className="mt-16 font-titre text-4xl">Ce lien d'invitation n'existe pas ou n'est plus actif.</p>}
+          {!evenement && !introuvable && <SqueletteEvenementSombre />}
 
           {evenement && (
             <div className="apparaitre mt-12">

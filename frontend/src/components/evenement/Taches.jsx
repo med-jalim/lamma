@@ -6,6 +6,7 @@ import { messageGeneral } from '../../api/erreurs'
 import Alerte from '../Alerte'
 import FenetreConfirmation from '../FenetreConfirmation'
 import CarteTache from './CarteTache'
+import { SqueletteTaches } from '../Squelettes'
 import FormulaireTache from './FormulaireTache'
 import ModelesTaches from './ModelesTaches'
 import { statuts } from '../../utils/taches'
@@ -84,7 +85,7 @@ function Taches({ evenementId, categorieId, peutPrendre, modifiable }) {
   }
 
   if (!donnees) {
-    return null
+    return <SqueletteTaches />
   }
 
   const { taches, personnes, peut_gerer: peutGerer } = donnees
