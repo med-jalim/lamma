@@ -100,7 +100,10 @@ function ReponseInvitation() {
       <Seo titre="Votre invitation" prive />
       <div className="mx-auto max-w-3xl space-y-3">
         {/* L'événement, sur fond sombre (comme la page publique) */}
-        <div className="rounded-[2rem] bg-encre p-8 text-creme sm:p-12">
+        <div className="overflow-hidden rounded-[2rem] bg-encre text-creme">
+          {/* EVT-01 : l'image de couverture choisie par l'organisateur */}
+          {evenement?.couverture && <img src={evenement.couverture} alt="" className="aspect-[5/2] w-full object-cover" />}
+          <div className="p-8 sm:p-12">
           <Logo forme="horizontal" className="h-7 brightness-0 invert" />
 
           {introuvable && <p className="mt-16 font-titre text-4xl">Ce lien d'invitation n'existe pas ou n'est plus actif.</p>}
@@ -142,6 +145,7 @@ function ReponseInvitation() {
               {evenement.description && <p className="mt-8 whitespace-pre-line leading-relaxed text-creme/80">{evenement.description}</p>}
             </div>
           )}
+          </div>
         </div>
 
         {/* La réponse, sur fond clair */}

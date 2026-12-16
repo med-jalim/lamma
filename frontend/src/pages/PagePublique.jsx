@@ -25,6 +25,8 @@ function PagePublique() {
       {/* Lien secret : le titre de l'onglet, mais pas dans Google (l'aperçu WhatsApp est fait par api/apercu.js) */}
       <Seo titre={evenement?.titre ?? 'Événement'} chemin={`/e/${jeton}`} prive />
       <div className="mx-auto max-w-3xl overflow-hidden rounded-[2rem] bg-encre text-creme">
+        {/* EVT-01 : l'image de couverture choisie par l'organisateur */}
+        {evenement?.couverture && <img src={evenement.couverture} alt="" className="aspect-[5/2] w-full object-cover" />}
         <div className="p-8 sm:p-12">
           <Logo forme="horizontal" className="h-7 brightness-0 invert" />
 
