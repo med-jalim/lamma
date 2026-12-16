@@ -10,6 +10,7 @@ import FormulaireTache from './FormulaireTache'
 import ModelesTaches from './ModelesTaches'
 import { statuts } from '../../utils/taches'
 import { mouvementReduit } from '../../utils/mouvement'
+import { pluriel } from '../../utils/pluriel'
 
 // Les colonnes de la vue « Colonnes » (les tâches annulées restent visibles dans la vue liste)
 const colonnes = ['a_faire', 'en_cours', 'terminee']
@@ -103,12 +104,12 @@ function Taches({ evenementId, categorieId, peutPrendre, modifiable }) {
   }
 
   return (
-    <section ref={zone} className="mt-10" aria-labelledby="titre-taches">
+    <section ref={zone} className="mt-8" aria-labelledby="titre-taches">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="titre-taches" className="font-titre text-3xl">Tâches</h2>
           {actives.length > 0 && (
-            <p className="mt-1 text-sm text-encre/60">{terminees} sur {actives.length} terminée(s)</p>
+            <p className="mt-1 text-sm text-encre/60">{terminees} sur {pluriel(actives.length, 'tâche terminée', 'tâches terminées')}</p>
           )}
         </div>
 

@@ -36,8 +36,8 @@ function CoOrganisateurs({ evenementId, liste, peutGerer }) {
   }
 
   return (
-    <section className="rounded-3xl bg-creme p-6">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-menthe">Co-organisateurs</p>
+    <section aria-labelledby="titre-co-organisateurs" className="self-start rounded-3xl bg-creme p-6">
+      <h2 id="titre-co-organisateurs" className="font-titre text-2xl">Co-organisateurs</h2>
 
       {personnes.length === 0 && <p className="mt-3 text-sm text-encre/60">Personne pour l'instant.</p>}
       <ul className="mt-3 space-y-2">

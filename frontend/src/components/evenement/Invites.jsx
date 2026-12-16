@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { FileUp, Send, X } from 'lucide-react'
+import { FileUp, Send, UserPlus, X } from 'lucide-react'
 import api from '../../api/client'
 import { erreursDesChamps, messageGeneral } from '../../api/erreurs'
 import Bouton from '../Bouton'
 import Alerte from '../Alerte'
 import FenetreConfirmation from '../FenetreConfirmation'
 import { extraireEmails, reponses } from '../../utils/invitations'
+import { pluriel } from '../../utils/pluriel'
 
 /*
   Les invités d'un événement, côté organisateur :
@@ -22,6 +23,8 @@ function Invites({ evenementId, peutInviter, onChangement }) {
   const [enCours, setEnCours] = useState(false)
   const [aRetirer, setARetirer] = useState(null) // l'invité dont on demande confirmation
   const [retraitEnCours, setRetraitEnCours] = useState(false)
+  // Formulaire d'invitation ouvert ? null = pas encore choisi : ouvert seulement s'il n'y a encore personne
+  const [formulaireOuvert, setFormulaireOuvert] = useState(null)
   const fichier = useRef(null)
 
   useEffect(() => {
@@ -43,7 +46,7 @@ function Invites({ evenementId, peutInviter, onChangement }) {
     if (contenu) {
       const trouvees = extraireEmails(contenu)
       setTexte((avant) => [avant.trim(), ...trouvees].filter(Boolean).join('\n'))
-      setMessage(`${trouvees.length} adresse(s) trouvée(s) dans le fichier.`)
+      setMessage(`${pluriel(trouvees.length, 'adresse trouvée', 'adresses trouvées')} dans le fichier.`)
     }
     evenement.target.value = '' // pour pouvoir réimporter le même fichier
   }
@@ -83,12 +86,21 @@ function Invites({ evenementId, peutInviter, onChangement }) {
   }
 
   if (!donnees) {
-    return <p className="mt-10 text-encre/60">Chargement des invités…</p>
+    return <p className="mt-8 text-encre/60">Chargement des invités…</p>
   }
+  const afficherFormulaire = formulaireOuvert ?? donnees.invitations.length === 0
 
   return (
-    <section className="mt-10">
-      <h2 className="font-titre text-3xl">Invités</h2>
+    <section className="mt-8" aria-labelledby="titre-invites">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="titre-invites" className="font-titre text-3xl">Invités</h2>
+        {/* Quand des proches sont déjà invités, le formulaire reste plié derrière ce bouton */}
+        {peutInviter && !afficherFormulaire && (
+          <Bouton type="button" pleineLargeur={false} onClick={() => setFormulaireOuvert(true)}>
+            <UserPlus size={18} /> Inviter des proches
+          </Bouton>
+        )}
+      </div>
 
       {/* INV-08 : un compteur par réponse */}
       <dl className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -101,7 +113,7 @@ function Invites({ evenementId, peutInviter, onChangement }) {
       </dl>
 
       {/* INV-01 : inviter */}
-      {peutInviter ? (
+      {peutInviter && afficherFormulaire && (
         <form onSubmit={envoyer} noValidate className="mt-6 rounded-3xl bg-creme p-6">
           <label htmlFor="emails-invites" className="block text-sm font-medium">Adresses e-mail à inviter</label>
           <textarea
@@ -117,7 +129,7 @@ function Invites({ evenementId, peutInviter, onChangement }) {
           />
           <p id="emails-invites-aide" className="mt-1.5 text-sm text-encre/60">
             Une par ligne, ou séparées par des virgules.
-            {emails.length > 0 && <strong className="text-encre"> {emails.length} adresse(s) prête(s).</strong>}
+            {emails.length > 0 && <strong className="text-encre"> {pluriel(emails.length, 'adresse prête', 'adresses prêtes')}.</strong>}
           </p>
           {erreur && <p className="apparaitre mt-1.5 text-sm text-grenade">{erreur}</p>}
           {message && <div className="mt-3"><Alerte type="succes">{message}</Alerte></div>}
@@ -128,11 +140,19 @@ function Invites({ evenementId, peutInviter, onChangement }) {
               <FileUp size={18} /> Importer un fichier CSV
             </Bouton>
             <input ref={fichier} type="file" accept=".csv,.txt,text/csv" onChange={importer} className="hidden" />
+            {donnees.invitations.length > 0 && (
+              <button type="button" onClick={() => setFormulaireOuvert(false)} className="cursor-pointer px-3 py-3 text-sm text-encre/60 underline hover:text-encre sm:ml-auto">
+                Fermer
+              </button>
+            )}
           </div>
         </form>
-      ) : (
+      )}
+      {!peutInviter && (
         <p className="mt-6 rounded-3xl bg-creme p-6 text-encre/70">Publiez l'événement pour envoyer les invitations.</p>
       )}
+      {/* Le message de succès reste visible même quand le formulaire est fermé */}
+      {message && !afficherFormulaire && <div className="mt-4"><Alerte type="succes">{message}</Alerte></div>}
 
       {/* La liste des invités */}
       {donnees.invitations.length > 0 && (
@@ -143,7 +163,7 @@ function Invites({ evenementId, peutInviter, onChangement }) {
                 <span className="block truncate">{invitation.nom ?? invitation.email}</span>
                 {(invitation.nb_accompagnants > 0 || invitation.regime) && (
                   <span className="block text-sm text-encre/60">
-                    {invitation.nb_accompagnants > 0 && `+${invitation.nb_accompagnants} accompagnant(s)`}
+                    {invitation.nb_accompagnants > 0 && `+ ${pluriel(invitation.nb_accompagnants, 'accompagnant', 'accompagnants')}`}
                     {invitation.nb_accompagnants > 0 && invitation.regime && ' · '}
                     {invitation.regime}
                   </span>

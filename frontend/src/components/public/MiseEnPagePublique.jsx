@@ -4,6 +4,7 @@ import { animate, stagger } from 'animejs'
 import { Menu, X } from 'lucide-react'
 import Logo from '../Logo'
 import { mouvementReduit } from '../../utils/mouvement'
+import { useAuth } from '../../context/AuthContext'
 
 // Le menu des pages publiques
 const liens = [
@@ -20,6 +21,7 @@ const liens = [
 */
 function MiseEnPagePublique() {
   const { pathname, hash } = useLocation()
+  const { utilisateur } = useAuth() // la personne est-elle connectée ?
   const [menuOuvert, setMenuOuvert] = useState(false)
   const panneau = useRef(null)
   const contenu = useRef(null)
@@ -70,12 +72,21 @@ function MiseEnPagePublique() {
           </nav>
 
           <div className="ml-auto flex items-center gap-2 text-sm font-medium">
-            <Link to="/connexion" className="hidden whitespace-nowrap rounded-xl px-3 py-2.5 hover:bg-encre/5 sm:block">Se connecter</Link>
-            <Link to="/inscription" className="whitespace-nowrap rounded-xl bg-orange px-4 py-2.5 text-encre transition-colors hover:bg-orange-fonce">
-              {/* Libellé court sur téléphone, pour que tout tienne sur une ligne */}
-              <span className="sm:hidden">S'inscrire</span>
-              <span className="hidden sm:inline">Créer un compte</span>
-            </Link>
+            {utilisateur ? (
+              // Connecté : un seul bouton, pour retourner à ses événements
+              <Link to="/evenements" className="whitespace-nowrap rounded-xl bg-orange px-4 py-2.5 text-encre transition-colors hover:bg-orange-fonce">
+                Mes événements
+              </Link>
+            ) : (
+              <>
+                <Link to="/connexion" className="hidden whitespace-nowrap rounded-xl px-3 py-2.5 hover:bg-encre/5 sm:block">Se connecter</Link>
+                <Link to="/inscription" className="whitespace-nowrap rounded-xl bg-orange px-4 py-2.5 text-encre transition-colors hover:bg-orange-fonce">
+                  {/* Libellé court sur téléphone, pour que tout tienne sur une ligne */}
+                  <span className="sm:hidden">S'inscrire</span>
+                  <span className="hidden sm:inline">Créer un compte</span>
+                </Link>
+              </>
+            )}
             <button type="button" onClick={() => setMenuOuvert(!menuOuvert)} aria-expanded={menuOuvert} aria-controls="menu-telephone"
               aria-label={menuOuvert ? 'Fermer le menu' : 'Ouvrir le menu'}
               className="grid h-11 w-11 cursor-pointer place-items-center rounded-xl hover:bg-encre/5 lg:hidden">
@@ -87,7 +98,7 @@ function MiseEnPagePublique() {
         {/* Menu du téléphone */}
         {menuOuvert && (
           <nav id="menu-telephone" ref={panneau} aria-label="Menu" className="border-t border-encre/5 px-4 pb-5 pt-2 lg:hidden">
-            {[...liens, { vers: '/connexion', libelle: 'Se connecter' }].map((lien) => (
+            {[...liens, utilisateur ? { vers: '/evenements', libelle: 'Mes événements' } : { vers: '/connexion', libelle: 'Se connecter' }].map((lien) => (
               <NavLink key={lien.vers} to={lien.vers} onClick={() => setMenuOuvert(false)}
                 className={({ isActive }) => `block border-b border-encre/5 py-4 font-titre text-2xl ${isActive ? 'text-orange-fonce' : ''}`}>
                 {lien.libelle}

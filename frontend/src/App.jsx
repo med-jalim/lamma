@@ -36,9 +36,9 @@ function App() {
           <Route path="/evenements/:id/modifier" element={<RouteProtegee><EvenementFormulaire /></RouteProtegee>} />
 
           {/* Le site public : toutes ces pages partagent le menu et le bas de page de MiseEnPagePublique.
-              Sur l'accueil, une personne connectée va directement vers ses événements. */}
+              Elles restent ouvertes à une personne connectée (le menu lui propose alors « Mes événements »). */}
           <Route element={<MiseEnPagePublique />}>
-            <Route path="/" element={<RoutePublique><Accueil /></RoutePublique>} />
+            <Route path="/" element={<Accueil />} />
             <Route path="/fonctionnalites" element={<Fonctionnalites />} />
             <Route path="/comment-ca-marche" element={<CommentCaMarche />} />
             <Route path="/occasions" element={<Occasions />} />

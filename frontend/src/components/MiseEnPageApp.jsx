@@ -28,6 +28,10 @@ function MiseEnPageApp({ children }) {
             >
               Événements
             </NavLink>
+            {/* Le site public reste accessible : idées d'occasions, questions... */}
+            <NavLink to="/occasions" className="rounded-lg px-3 py-2 hover:bg-encre/5">
+              Idées
+            </NavLink>
           </nav>
 
           <div className="ml-auto flex items-center gap-2">

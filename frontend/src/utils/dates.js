@@ -37,3 +37,17 @@ export function dateCourte(texte) {
   const heure = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
   return `${jour} à ${heure}`
 }
+
+// Combien de temps avant l'événement : « Aujourd'hui », « Demain », « Dans 12 jours »… (null si c'est passé)
+export function tempsRestant(texte) {
+  if (!texte) return null
+  // On compare des jours entiers (à minuit), pour que « demain 9h » soit bien « Demain »
+  const jourEvenement = new Date(texte).setHours(0, 0, 0, 0)
+  const aujourdhui = new Date().setHours(0, 0, 0, 0)
+  const jours = Math.round((jourEvenement - aujourdhui) / 86400000) // 86 400 000 ms = un jour
+
+  if (jours < 0) return null
+  if (jours === 0) return "Aujourd'hui"
+  if (jours === 1) return 'Demain'
+  return `Dans ${jours} jours`
+}

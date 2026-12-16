@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, Copy, ExternalLink, MapPin, Pencil, Send, Trash2, Users } from 'lucide-react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, CalendarDays, Copy, ExternalLink, FileText, ListChecks, MapPin, Pencil, Send, Users } from 'lucide-react'
 import api from '../api/client'
 import { erreursDesChamps, messageGeneral } from '../api/erreurs'
 import MiseEnPageApp from '../components/MiseEnPageApp'
@@ -14,12 +14,22 @@ import Invites from '../components/evenement/Invites'
 import Taches from '../components/evenement/Taches'
 import FenetreConfirmation from '../components/FenetreConfirmation'
 import { reponses } from '../utils/invitations'
-import { dateLongue } from '../utils/dates'
+import { dateLongue, tempsRestant } from '../utils/dates'
+import { pluriel } from '../utils/pluriel'
 
-// Page de détail d'un événement, avec les actions de l'organisateur (EVT-03 à EVT-07)
+// Le style d'un lien qui ressemble à un bouton secondaire (clair, avec une bordure)
+const classeLienSecondaire = 'flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-encre/10 bg-white/60 px-5 font-medium hover:border-encre/30'
+
+/*
+  Page de détail d'un événement, avec les actions de l'organisateur (EVT-03 à EVT-07).
+  En haut : un résumé (titre, date, lieu, places) et les boutons d'action.
+  En dessous : des onglets (Invités, Tâches, Détails) pour ne pas tout empiler sur une seule longue page.
+*/
 function EvenementDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
+  // L'onglet ouvert est gardé dans l'adresse (?onglet=taches) : il reste ouvert si on recharge la page
+  const [parametres, setParametres] = useSearchParams()
 
   const [evenement, setEvenement] = useState(null)
   const [message, setMessage] = useState(null)        // { type, texte } affiché en haut
@@ -42,7 +52,8 @@ function EvenementDetail() {
     try {
       const reponse = await api.post(`/evenements/${id}/publier`)
       setEvenement({ ...evenement, ...reponse.data.data })
-      setMessage({ type: 'succes', texte: 'Événement publié ! Invitez vos proches juste en dessous.' })
+      setMessage({ type: 'succes', texte: 'Événement publié ! Vous pouvez maintenant inviter vos proches.' })
+      ouvrirOnglet('invites')
     } catch (erreur) {
       setMessage({ type: 'erreur', texte: messageGeneral(erreur) })
     } finally {
@@ -86,11 +97,28 @@ function EvenementDetail() {
     setMessage({ type: 'succes', texte: 'Lien copié. Collez-le dans WhatsApp ou par e-mail.' })
   }
 
+  // replace : changer d'onglet n'ajoute pas une page à l'historique (le bouton « retour » reste simple)
+  function ouvrirOnglet(cle) {
+    setParametres({ onglet: cle }, { replace: true })
+  }
+
   if (!evenement) {
     return <MiseEnPageApp><p className="text-encre/60">Chargement…</p></MiseEnPageApp>
   }
   const estOrganisateur = evenement.role !== 'invite'
   const statut = evenement.statut
+  const modifiable = ['brouillon', 'publie', 'en_cours'].includes(statut)
+  const restant = ['publie', 'en_cours'].includes(statut) ? tempsRestant(evenement.date_debut) : null
+
+  // Les onglets : un invité ne voit pas la liste des invités
+  const onglets = [
+    estOrganisateur && { cle: 'invites', libelle: 'Invités', Icone: Users },
+    { cle: 'taches', libelle: 'Tâches', Icone: ListChecks },
+    { cle: 'details', libelle: 'Détails', Icone: FileText },
+  ].filter(Boolean)
+  // Par défaut : les invités pour un organisateur (sauf un brouillon, qu'on ne peut pas encore partager), sinon les tâches
+  const ongletParDefaut = estOrganisateur && statut !== 'brouillon' ? 'invites' : 'taches'
+  const onglet = onglets.some((o) => o.cle === parametres.get('onglet')) ? parametres.get('onglet') : ongletParDefaut
 
   return (
     <MiseEnPageApp>
@@ -98,114 +126,165 @@ function EvenementDetail() {
         <ArrowLeft size={16} /> Mes événements
       </Link>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem]">
-        {/* Colonne principale : les informations (min-w-0 : les colonnes de tâches défilent sans élargir la page) */}
-        <div className="min-w-0">
-          {message && <Alerte type={message.type}>{message.texte}</Alerte>}
-          {statut === 'annule' && <Alerte type="erreur">Événement annulé : {evenement.motif_annulation}</Alerte>}
+      <div className="mt-4 space-y-3">
+        {message && <Alerte type={message.type}>{message.texte}</Alerte>}
+        {statut === 'annule' && <Alerte type="erreur">Événement annulé : {evenement.motif_annulation}</Alerte>}
+      </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-menthe">
-              <IconeCategorie nom={evenement.categorie.icone} taille={14} /> {evenement.categorie.libelle}
-            </p>
+      {/* Le résumé de l'événement, avec les actions à droite (en dessous sur téléphone) */}
+      <header className="mt-4 rounded-3xl bg-creme p-6 sm:p-8 lg:flex lg:items-start lg:gap-10">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="flex items-center gap-1.5 text-sm font-medium text-menthe">
+              <IconeCategorie nom={evenement.categorie.icone} taille={16} /> {evenement.categorie.libelle}
+            </span>
             <BadgeStatut statut={statut} />
+            {restant && <span className="rounded-full bg-orange/15 px-3 py-1 text-xs font-medium text-orange-fonce">{restant}</span>}
           </div>
-          <h1 className="mt-3 font-titre text-5xl leading-tight sm:text-6xl">{evenement.titre}</h1>
 
-          <div className="mt-6 space-y-3 text-lg">
-            <p className="flex items-start gap-3"><CalendarDays className="mt-1 shrink-0 text-orange" /> {dateLongue(evenement.date_debut)}</p>
-            <p className="flex items-start gap-3">
-              <MapPin className="mt-1 shrink-0 text-orange" />
-              <span>
+          <h1 className="mt-3 text-balance font-titre text-4xl leading-tight sm:text-5xl">{evenement.titre}</h1>
+
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+            <li className="flex items-start gap-3">
+              <CalendarDays size={20} className="mt-0.5 shrink-0 text-orange" />
+              <span className="first-letter:uppercase">{dateLongue(evenement.date_debut)}</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <MapPin size={20} className="mt-0.5 shrink-0 text-orange" />
+              <span className="min-w-0">
                 {evenement.lieu_nom ?? 'Lieu à définir'}
-                {evenement.lieu_adresse && <span className="block text-base text-encre/60">{evenement.lieu_adresse}</span>}
+                {evenement.lieu_adresse && <span className="block text-sm text-encre/60">{evenement.lieu_adresse}</span>}
                 {evenement.lien_carte && (
                   <a href={evenement.lien_carte} target="_blank" rel="noreferrer"
-                    className="mt-1 inline-flex items-center gap-1 text-base font-medium text-menthe hover:underline">
-                    Voir sur la carte <ExternalLink size={14} />
+                    className="mt-0.5 inline-flex items-center gap-1 text-sm font-medium text-menthe hover:underline">
+                    Voir sur la carte <ExternalLink size={13} />
                   </a>
                 )}
               </span>
-            </p>
-            <p className="flex items-start gap-3">
-              <Users className="mt-1 shrink-0 text-orange" />
-              {evenement.places_occupees} place(s) confirmée(s){evenement.capacite ? ` sur ${evenement.capacite}` : ''}
-              {evenement.max_accompagnants > 0 && ` · jusqu'à ${evenement.max_accompagnants} accompagnant(s) par invité`}
-            </p>
-          </div>
-
-          {evenement.description && (
-            <p className="mt-8 whitespace-pre-line rounded-3xl bg-creme p-6 leading-relaxed">{evenement.description}</p>
-          )}
-
-          {/* Organisateurs : les invités (module INV) */}
-          {estOrganisateur && (
-            <Invites evenementId={id} peutInviter={['publie', 'en_cours'].includes(statut)}
-              onChangement={(places) => setEvenement((avant) => ({ ...avant, places_occupees: places }))} />
-          )}
-
-          {/* Invité connecté : sa réponse, et le lien pour la changer */}
-          {evenement.mon_invitation && (
-            <div className="mt-8 flex flex-wrap items-center gap-4 rounded-3xl bg-creme p-6">
-              <p className="flex-1">
-                Votre réponse :{' '}
-                <span className={`rounded-full px-3 py-1 text-sm font-medium ${reponses[evenement.mon_invitation.statut].couleur}`}>
-                  {reponses[evenement.mon_invitation.statut].libelle}
-                </span>
-              </p>
-              <Link to={`/invitation/${evenement.mon_invitation.jeton}`}
-                className="flex h-12 items-center rounded-xl bg-encre px-5 font-medium text-creme hover:bg-encre/90">
-                {evenement.mon_invitation.statut === 'sans_reponse' ? 'Répondre' : 'Changer ma réponse'}
-              </Link>
-            </div>
-          )}
-
-          {/* Tâches (module TAC) : pour les organisateurs et les invités */}
-          <Taches evenementId={id} categorieId={evenement.categorie.id}
-            peutPrendre={estOrganisateur || Boolean(evenement.mon_invitation)}
-            modifiable={['brouillon', 'publie', 'en_cours'].includes(statut)} />
+            </li>
+            <li className="flex items-start gap-3">
+              <Users size={20} className="mt-0.5 shrink-0 text-orange" />
+              <span>
+                {pluriel(evenement.places_occupees, 'place confirmée', 'places confirmées')}
+                {evenement.capacite ? ` sur ${evenement.capacite}` : ''}
+                {evenement.max_accompagnants > 0 && (
+                  <span className="block text-sm text-encre/60">
+                    Chaque invité peut venir avec {pluriel(evenement.max_accompagnants, 'personne', 'personnes')}
+                  </span>
+                )}
+              </span>
+            </li>
+          </ul>
         </div>
 
-        {/* Colonne de droite : actions de l'organisateur */}
+        {/* Les actions de l'organisateur : le bouton orange est l'étape suivante la plus utile */}
+        {estOrganisateur && modifiable && (
+          <div className="mt-6 flex flex-col gap-2 border-t border-encre/10 pt-6 lg:mt-0 lg:w-60 lg:shrink-0 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            {statut === 'brouillon' && (
+              <Bouton type="button" onClick={publier} enCours={enCours === 'publier'}><Send size={18} /> Publier</Bouton>
+            )}
+            {statut !== 'brouillon' && evenement.jeton_public && evenement.visibilite === 'lien' && (
+              <Bouton type="button" onClick={copierLien}><Copy size={18} /> Copier le lien</Bouton>
+            )}
+            <Link to={`/evenements/${id}/modifier`} className={classeLienSecondaire}>
+              <Pencil size={18} /> Modifier
+            </Link>
+
+            {/* Les actions qui détruisent restent discrètes, et demandent toujours une confirmation */}
+            {statut === 'brouillon' && evenement.role === 'organisateur' && (
+              <button type="button" onClick={() => setSuppression(true)}
+                className="mt-1 cursor-pointer py-2 text-sm text-encre/60 underline hover:text-grenade">
+                Supprimer le brouillon
+              </button>
+            )}
+            {statut !== 'brouillon' && !annulation && (
+              <button type="button" onClick={() => setAnnulation(true)}
+                className="mt-1 cursor-pointer py-2 text-sm text-encre/60 underline hover:text-grenade">
+                Annuler l'événement
+              </button>
+            )}
+          </div>
+        )}
+      </header>
+
+      {/* Annulation : un petit formulaire s'ouvre sous le résumé pour écrire le motif */}
+      {annulation && (
+        <form onSubmit={annuler} noValidate className="apparaitre mt-4 rounded-3xl border-2 border-grenade/30 bg-creme p-6">
+          <h2 className="font-titre text-2xl">Annuler l'événement</h2>
+          <p className="mt-1 text-sm text-encre/70">Le motif est envoyé à tous les invités.</p>
+          <div className="mt-4 max-w-xl">
+            <Champ label="Motif" name="motif" placeholder="Il va pleuvoir…"
+              value={motif} onChange={(e) => setMotif(e.target.value)} erreur={erreurMotif} />
+          </div>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <Bouton variante="danger" enCours={enCours === 'annuler'} pleineLargeur={false}>Confirmer l'annulation</Bouton>
+            <Bouton type="button" variante="secondaire" pleineLargeur={false} onClick={() => setAnnulation(false)}>Garder l'événement</Bouton>
+          </div>
+        </form>
+      )}
+
+      {/* Invité connecté : sa réponse, et le lien pour la changer */}
+      {evenement.mon_invitation && (
+        <div className="mt-4 flex flex-wrap items-center gap-4 rounded-3xl bg-encre p-6 text-creme">
+          <p className="flex-1">
+            Votre réponse :{' '}
+            <span className={`rounded-full px-3 py-1 text-sm font-medium ${reponses[evenement.mon_invitation.statut].couleur}`}>
+              {reponses[evenement.mon_invitation.statut].libelle}
+            </span>
+          </p>
+          <Link to={`/invitation/${evenement.mon_invitation.jeton}`}
+            className="flex h-12 items-center rounded-xl bg-orange px-5 font-medium text-encre hover:bg-orange-fonce">
+            {evenement.mon_invitation.statut === 'sans_reponse' ? 'Répondre' : 'Changer ma réponse'}
+          </Link>
+        </div>
+      )}
+
+      {/* Les onglets */}
+      <nav aria-label="Sections de l'événement" className="mt-8 flex gap-1 overflow-x-auto border-b border-encre/10">
+        {onglets.map(({ cle, libelle, Icone }) => (
+          <button key={cle} type="button" onClick={() => ouvrirOnglet(cle)} aria-pressed={onglet === cle}
+            className={`-mb-px flex cursor-pointer items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 font-medium transition-colors
+              ${onglet === cle ? 'border-orange text-encre' : 'border-transparent text-encre/55 hover:text-encre'}`}>
+            <Icone size={18} /> {libelle}
+          </button>
+        ))}
+      </nav>
+
+      {/*
+        Chaque onglet reste dans la page mais caché (hidden) quand il n'est pas ouvert :
+        on ne recharge pas les données à chaque clic, et une saisie en cours n'est pas perdue.
+      */}
+      {estOrganisateur && (
+        <div hidden={onglet !== 'invites'}>
+          <Invites evenementId={id} peutInviter={['publie', 'en_cours'].includes(statut)}
+            onChangement={(places) => setEvenement((avant) => ({ ...avant, places_occupees: places }))} />
+        </div>
+      )}
+
+      {/* Tâches (module TAC) : pour les organisateurs et les invités */}
+      <div hidden={onglet !== 'taches'}>
+        <Taches evenementId={id} categorieId={evenement.categorie.id}
+          peutPrendre={estOrganisateur || Boolean(evenement.mon_invitation)}
+          modifiable={modifiable} />
+      </div>
+
+      <div hidden={onglet !== 'details'} className="mt-8 grid gap-6 lg:grid-cols-[1fr_22rem]">
+        <section aria-labelledby="titre-description" className="self-start rounded-3xl bg-creme p-6">
+          <h2 id="titre-description" className="font-titre text-2xl">Description</h2>
+          {evenement.description ? (
+            <p className="mt-3 whitespace-pre-line text-pretty leading-relaxed">{evenement.description}</p>
+          ) : (
+            <p className="mt-3 text-encre/60">
+              Pas encore de description.{' '}
+              {estOrganisateur && modifiable && (
+                <Link to={`/evenements/${id}/modifier`} className="font-medium text-menthe hover:underline">Ajouter un mot pour les invités</Link>
+              )}
+            </p>
+          )}
+        </section>
+
         {estOrganisateur && (
-          <aside className="space-y-4">
-            <section className="space-y-3 rounded-3xl bg-encre p-6 text-creme">
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-orange">Actions</p>
-
-              {statut === 'brouillon' && (
-                <Bouton type="button" onClick={publier} enCours={enCours === 'publier'}><Send size={18} /> Publier</Bouton>
-              )}
-              {['brouillon', 'publie', 'en_cours'].includes(statut) && (
-                <Link to={`/evenements/${id}/modifier`}
-                  className="flex h-12 items-center justify-center gap-2 rounded-xl bg-creme font-medium text-encre hover:bg-white">
-                  <Pencil size={18} /> Modifier
-                </Link>
-              )}
-              {evenement.jeton_public && evenement.visibilite === 'lien' && statut !== 'brouillon' && (
-                <Bouton type="button" variante="secondaire" onClick={copierLien}><Copy size={18} /> Copier le lien public</Bouton>
-              )}
-              {statut === 'brouillon' && evenement.role === 'organisateur' && (
-                <Bouton type="button" variante="danger" onClick={() => setSuppression(true)}><Trash2 size={18} /> Supprimer le brouillon</Bouton>
-              )}
-
-              {/* Annulation : un petit formulaire s'ouvre pour écrire le motif */}
-              {['publie', 'en_cours'].includes(statut) && !annulation && (
-                <button onClick={() => setAnnulation(true)} className="w-full cursor-pointer pt-2 text-sm text-creme/70 underline hover:text-creme">
-                  Annuler l'événement
-                </button>
-              )}
-              {annulation && (
-                <form onSubmit={annuler} noValidate className="space-y-3 rounded-2xl bg-creme p-4 text-encre">
-                  <Champ label="Motif (envoyé aux invités)" name="motif" placeholder="Il va pleuvoir…"
-                    value={motif} onChange={(e) => setMotif(e.target.value)} erreur={erreurMotif} />
-                  <Bouton variante="danger" enCours={enCours === 'annuler'}>Confirmer l'annulation</Bouton>
-                  <button type="button" onClick={() => setAnnulation(false)} className="w-full cursor-pointer text-sm underline">Garder l'événement</button>
-                </form>
-              )}
-            </section>
-
-            <CoOrganisateurs evenementId={id} liste={evenement.co_organisateurs} peutGerer={evenement.role === 'organisateur'} />
-          </aside>
+          <CoOrganisateurs evenementId={id} liste={evenement.co_organisateurs} peutGerer={evenement.role === 'organisateur'} />
         )}
       </div>
 
