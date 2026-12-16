@@ -5,24 +5,33 @@ import api from '../api/client'
 */
 
 /*
-  Réduit une photo en carré de 256 × 256 pixels (JPEG), avant de l'envoyer au serveur.
-  Une photo de téléphone pèse 3 à 5 Mo ; une fois réduite, environ 20 Ko.
-  On découpe le plus grand carré possible au centre de la photo, puis on le dessine dans un <canvas>.
+  Réduit une photo avant de l'envoyer au serveur (par défaut : un carré de 256 × 256 pixels, en JPEG).
+  Une photo de téléphone pèse 3 à 5 Mo ; une fois réduite, quelques dizaines de Ko.
+  On découpe au centre de la photo la plus grande zone qui a la bonne forme (largeur / hauteur),
+  puis on la dessine à la bonne taille dans un <canvas>.
+  Exemple pour une couverture : reduireImage(fichier, 1200, 600)
 */
-export async function reduireImage(fichier, taille = 256) {
+export async function reduireImage(fichier, largeur = 256, hauteur = largeur) {
   const image = await createImageBitmap(fichier) // lit l'image dans le navigateur
 
-  const cote = Math.min(image.width, image.height)
-  const x = (image.width - cote) / 2
-  const y = (image.height - cote) / 2
+  // La zone découpée garde la forme voulue (ex. 2 fois plus large que haute pour 1200 × 600)
+  const forme = largeur / hauteur
+  let zoneLargeur = image.width
+  let zoneHauteur = image.width / forme
+  if (zoneHauteur > image.height) {
+    zoneHauteur = image.height
+    zoneLargeur = image.height * forme
+  }
+  const x = (image.width - zoneLargeur) / 2
+  const y = (image.height - zoneHauteur) / 2
 
   const toile = document.createElement('canvas')
-  toile.width = taille
-  toile.height = taille
-  toile.getContext('2d').drawImage(image, x, y, cote, cote, 0, 0, taille, taille)
+  toile.width = largeur
+  toile.height = hauteur
+  toile.getContext('2d').drawImage(image, x, y, zoneLargeur, zoneHauteur, 0, 0, largeur, hauteur)
 
-  // toBlob transforme le dessin en fichier JPEG (qualité 85 %)
-  return new Promise((resoudre) => toile.toBlob(resoudre, 'image/jpeg', 0.85))
+  // toBlob transforme le dessin en fichier JPEG (qualité 80 %)
+  return new Promise((resoudre) => toile.toBlob(resoudre, 'image/jpeg', 0.8))
 }
 
 /*

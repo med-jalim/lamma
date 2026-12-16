@@ -51,3 +51,23 @@ export function tempsRestant(texte) {
   if (jours === 1) return 'Demain'
   return `Dans ${jours} jours`
 }
+
+/*
+  EVT-10 : décale une date « 2027-01-31T13:00 » de n semaines, mois ou années (même calcul que le serveur).
+  Pour les mois et les années, on ne « déborde » pas : le 31 janvier + 1 mois donne le 28 février.
+*/
+export function decalerDate(texte, frequence, n) {
+  const date = new Date(texte)
+  if (frequence === 'semaine') {
+    date.setDate(date.getDate() + 7 * n)
+    return date
+  }
+  const jour = date.getDate()
+  date.setDate(1) // on se place au 1er du mois pour changer de mois sans déborder
+  if (frequence === 'mois') date.setMonth(date.getMonth() + n)
+  if (frequence === 'annee') date.setFullYear(date.getFullYear() + n)
+  // Le dernier jour du mois obtenu (ex. 28 pour février 2027)
+  const dernierJour = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
+  date.setDate(Math.min(jour, dernierJour))
+  return date
+}

@@ -6,6 +6,8 @@ use App\Http\Controllers\Auth\ProfilController;
 use App\Http\Controllers\Auth\VerificationEmailController;
 use App\Http\Controllers\Evenements\CalendrierController;
 use App\Http\Controllers\Evenements\CoOrganisateurController;
+use App\Http\Controllers\Evenements\CouvertureController;
+use App\Http\Controllers\Evenements\DuplicationController;
 use App\Http\Controllers\Evenements\EvenementController;
 use App\Http\Controllers\Evenements\PagePubliqueController;
 use App\Http\Controllers\Invitations\InvitationController;
@@ -60,6 +62,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/evenements/{evenement}/publier', [EvenementController::class, 'publier']);
     Route::post('/evenements/{evenement}/annuler', [EvenementController::class, 'annuler']);
     Route::get('/evenements/{evenement}/ics', [CalendrierController::class, 'pourMoi']); // EVT-11
+    Route::post('/evenements/{evenement}/dupliquer', [DuplicationController::class, 'store']); // EVT-10
+    Route::post('/evenements/{evenement}/couverture', [CouvertureController::class, 'store']); // EVT-01
+    Route::delete('/evenements/{evenement}/couverture', [CouvertureController::class, 'destroy']);
 
     // Co-organisateurs (EVT-07)
     Route::post('/evenements/{evenement}/co-organisateurs', [CoOrganisateurController::class, 'store']);

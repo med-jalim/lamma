@@ -69,6 +69,7 @@ class ReponseInvitationController extends Controller
             'evenement' => [
                 'titre' => $evenement->titre,
                 'description' => $evenement->description,
+                'couverture' => $evenement->couverture, // EVT-01 : l'image en haut de la page
                 'date_debut' => $evenement->date_debut?->format('Y-m-d\TH:i'),
                 'date_fin' => $evenement->date_fin?->format('Y-m-d\TH:i'),
                 'lieu_nom' => $evenement->lieu_nom,

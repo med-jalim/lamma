@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, CalendarPlus, Copy, ExternalLink, FileText, ListChecks, MapPin, Pencil, Send, Users } from 'lucide-react'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, CalendarDays, CalendarPlus, Copy, CopyPlus, ImagePlus, ExternalLink, FileText, ListChecks, MapPin, Pencil, Send, Users } from 'lucide-react'
 import api from '../api/client'
 import { erreursDesChamps, messageGeneral } from '../api/erreurs'
 import MiseEnPageApp from '../components/MiseEnPageApp'
@@ -12,6 +12,8 @@ import Champ from '../components/Champ'
 import CoOrganisateurs from '../components/CoOrganisateurs'
 import Invites from '../components/evenement/Invites'
 import Taches from '../components/evenement/Taches'
+import ChoixCouverture from '../components/evenement/ChoixCouverture'
+import FenetreDuplication from '../components/evenement/FenetreDuplication'
 import FenetreConfirmation from '../components/FenetreConfirmation'
 import { SqueletteDetailEvenement } from '../components/Squelettes'
 import { reponses } from '../utils/invitations'
@@ -26,20 +28,32 @@ const classeLienSecondaire = 'flex h-12 items-center justify-center gap-2 rounde
   Page de détail d'un événement, avec les actions de l'organisateur (EVT-03 à EVT-07).
   En haut : un résumé (titre, date, lieu, places) et les boutons d'action.
   En dessous : des onglets (Invités, Tâches, Détails) pour ne pas tout empiler sur une seule longue page.
+
+  key={id} : quand on passe d'un événement à un autre (par exemple vers une copie), React repart
+  d'une page neuve, sans garder les messages ni les fenêtres de l'événement précédent.
 */
 function EvenementDetail() {
   const { id } = useParams()
+  return <PageEvenement key={id} />
+}
+
+function PageEvenement() {
+  const { id } = useParams()
+  // Un message envoyé par la page précédente (ex. « Copie créée en brouillon. » après une duplication)
+  const { state } = useLocation()
   const navigate = useNavigate()
   // L'onglet ouvert est gardé dans l'adresse (?onglet=taches) : il reste ouvert si on recharge la page
   const [parametres, setParametres] = useSearchParams()
 
   const [evenement, setEvenement] = useState(null)
-  const [message, setMessage] = useState(null)        // { type, texte } affiché en haut
+  const [message, setMessage] = useState(state?.message ? { type: 'succes', texte: state.message } : null) // { type, texte } affiché en haut
   const [enCours, setEnCours] = useState('')          // nom de l'action en cours d'envoi
   const [annulation, setAnnulation] = useState(false) // formulaire d'annulation ouvert ?
   const [motif, setMotif] = useState('')
   const [erreurMotif, setErreurMotif] = useState('')
   const [suppression, setSuppression] = useState(false) // fenêtre « Supprimer ce brouillon ? » ouverte ?
+  const [choixCouverture, setChoixCouverture] = useState(false) // fenêtre de la couverture (EVT-01) ouverte ?
+  const [duplication, setDuplication] = useState(false)          // fenêtre « Dupliquer » (EVT-10) ouverte ?
 
   useEffect(() => {
     api.get(`/evenements/${id}`)
@@ -143,7 +157,27 @@ function EvenementDetail() {
       </div>
 
       {/* Le résumé de l'événement, avec les actions à droite (en dessous sur téléphone) */}
-      <header className="mt-4 rounded-3xl bg-creme p-6 sm:p-8 lg:flex lg:items-start lg:gap-10">
+      <header className="mt-4 overflow-hidden rounded-3xl bg-creme">
+        {/* EVT-01 : l'image de couverture, ou un emplacement pour l'ajouter */}
+        {evenement.couverture && (
+          <div className="relative">
+            <img src={evenement.couverture} alt="" className="aspect-[3/1] w-full object-cover sm:aspect-[4/1]" />
+            {estOrganisateur && modifiable && (
+              <button type="button" onClick={() => setChoixCouverture(true)}
+                className="absolute right-3 top-3 flex cursor-pointer items-center gap-1.5 rounded-xl bg-creme/90 px-3 py-2 text-sm font-medium backdrop-blur hover:bg-creme">
+                <ImagePlus size={16} /> Changer la couverture
+              </button>
+            )}
+          </div>
+        )}
+        {!evenement.couverture && estOrganisateur && modifiable && (
+          <button type="button" onClick={() => setChoixCouverture(true)}
+            className="m-3 mb-0 flex h-14 w-[calc(100%-1.5rem)] cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-encre/15 text-sm font-medium text-encre/60 hover:border-encre/30 hover:text-encre">
+            <ImagePlus size={18} /> Ajouter une image de couverture
+          </button>
+        )}
+
+        <div className="p-6 sm:p-8 lg:flex lg:items-start lg:gap-10">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="flex items-center gap-1.5 text-sm font-medium text-menthe">
@@ -197,7 +231,7 @@ function EvenementDetail() {
         </div>
 
         {/* Les actions de l'organisateur : le bouton orange est l'étape suivante la plus utile */}
-        {estOrganisateur && modifiable && (
+        {estOrganisateur && (
           <div className="mt-6 flex flex-col gap-2 border-t border-encre/10 pt-6 lg:mt-0 lg:w-60 lg:shrink-0 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
             {statut === 'brouillon' && (
               <Bouton type="button" onClick={publier} enCours={enCours === 'publier'}><Send size={18} /> Publier</Bouton>
@@ -205,9 +239,15 @@ function EvenementDetail() {
             {statut !== 'brouillon' && evenement.jeton_public && evenement.visibilite === 'lien' && (
               <Bouton type="button" onClick={copierLien}><Copy size={18} /> Copier le lien</Bouton>
             )}
-            <Link to={`/evenements/${id}/modifier`} className={classeLienSecondaire}>
-              <Pencil size={18} /> Modifier
-            </Link>
+            {modifiable && (
+              <Link to={`/evenements/${id}/modifier`} className={classeLienSecondaire}>
+                <Pencil size={18} /> Modifier
+              </Link>
+            )}
+            {/* EVT-10 : possible même pour un événement terminé (refaire la fête de l'an dernier) */}
+            <Bouton type="button" variante="secondaire" onClick={() => setDuplication(true)}>
+              <CopyPlus size={18} /> Dupliquer
+            </Bouton>
 
             {/* Les actions qui détruisent restent discrètes, et demandent toujours une confirmation */}
             {statut === 'brouillon' && evenement.role === 'organisateur' && (
@@ -216,7 +256,7 @@ function EvenementDetail() {
                 Supprimer le brouillon
               </button>
             )}
-            {statut !== 'brouillon' && !annulation && (
+            {['publie', 'en_cours'].includes(statut) && !annulation && (
               <button type="button" onClick={() => setAnnulation(true)}
                 className="mt-1 cursor-pointer py-2 text-sm text-encre/60 underline hover:text-grenade">
                 Annuler l'événement
@@ -224,6 +264,7 @@ function EvenementDetail() {
             )}
           </div>
         )}
+        </div>
       </header>
 
       {/* Annulation : un petit formulaire s'ouvre sous le résumé pour écrire le motif */}
@@ -306,6 +347,14 @@ function EvenementDetail() {
           <CoOrganisateurs evenementId={id} liste={evenement.co_organisateurs} peutGerer={evenement.role === 'organisateur'} />
         )}
       </div>
+
+      {estOrganisateur && (
+        <>
+          <ChoixCouverture evenement={evenement} ouverte={choixCouverture} onFermer={() => setChoixCouverture(false)}
+            onChangement={(nouveau) => setEvenement((avant) => ({ ...avant, couverture: nouveau.couverture }))} />
+          <FenetreDuplication evenement={evenement} ouverte={duplication} onFermer={() => setDuplication(false)} />
+        </>
+      )}
 
       <FenetreConfirmation
         ouverte={suppression}

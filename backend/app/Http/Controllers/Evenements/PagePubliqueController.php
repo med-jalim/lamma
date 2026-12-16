@@ -28,6 +28,7 @@ class PagePubliqueController extends Controller
             'date_fin' => $evenement->date_fin?->format('Y-m-d\TH:i'),
             'lieu_nom' => $evenement->lieu_nom,
             'lieu_adresse' => $evenement->lieu_adresse,
+            'couverture' => $evenement->couverture, // EVT-01 : l'image en haut de la page
             'lien_carte' => $evenement->lien_carte,
             'statut' => $evenement->statut,
             'motif_annulation' => $evenement->motif_annulation,
