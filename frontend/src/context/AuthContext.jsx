@@ -40,8 +40,15 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // Après la suppression du compte (AUT-08) : le serveur a déjà supprimé les jetons, on oublie tout ici
+  function oublierCompte() {
+    localStorage.removeItem('token')
+    setUtilisateur(null)
+  }
+
+  // mettreAJourUtilisateur : la page Profil remplace l'utilisateur par celui renvoyé par l'API
   return (
-    <AuthContext.Provider value={{ utilisateur, chargement, connexion, deconnexion }}>
+    <AuthContext.Provider value={{ utilisateur, chargement, connexion, deconnexion, oublierCompte, mettreAJourUtilisateur: setUtilisateur }}>
       {children}
     </AuthContext.Provider>
   )

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, Copy, ExternalLink, FileText, ListChecks, MapPin, Pencil, Send, Users } from 'lucide-react'
+import { ArrowLeft, CalendarDays, CalendarPlus, Copy, ExternalLink, FileText, ListChecks, MapPin, Pencil, Send, Users } from 'lucide-react'
 import api from '../api/client'
 import { erreursDesChamps, messageGeneral } from '../api/erreurs'
 import MiseEnPageApp from '../components/MiseEnPageApp'
@@ -16,6 +16,7 @@ import FenetreConfirmation from '../components/FenetreConfirmation'
 import { reponses } from '../utils/invitations'
 import { dateLongue, tempsRestant } from '../utils/dates'
 import { pluriel } from '../utils/pluriel'
+import { telechargerDepuisApi } from '../utils/fichiers'
 
 // Le style d'un lien qui ressemble à un bouton secondaire (clair, avec une bordure)
 const classeLienSecondaire = 'flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-encre/10 bg-white/60 px-5 font-medium hover:border-encre/30'
@@ -97,6 +98,15 @@ function EvenementDetail() {
     setMessage({ type: 'succes', texte: 'Lien copié. Collez-le dans WhatsApp ou par e-mail.' })
   }
 
+  // EVT-11 : télécharger le fichier .ics (l'API demande le jeton de connexion, d'où telechargerDepuisApi)
+  async function ajouterAMonAgenda() {
+    try {
+      await telechargerDepuisApi(`/evenements/${id}/ics`, 'lamma-evenement.ics')
+    } catch (erreur) {
+      setMessage({ type: 'erreur', texte: messageGeneral(erreur) })
+    }
+  }
+
   // replace : changer d'onglet n'ajoute pas une page à l'historique (le bouton « retour » reste simple)
   function ouvrirOnglet(cle) {
     setParametres({ onglet: cle }, { replace: true })
@@ -147,7 +157,15 @@ function EvenementDetail() {
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
             <li className="flex items-start gap-3">
               <CalendarDays size={20} className="mt-0.5 shrink-0 text-orange" />
-              <span className="first-letter:uppercase">{dateLongue(evenement.date_debut)}</span>
+              <span>
+                <span className="block first-letter:uppercase">{dateLongue(evenement.date_debut)}</span>
+                {evenement.date_debut && (
+                  <button type="button" onClick={ajouterAMonAgenda}
+                    className="mt-0.5 inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-menthe hover:underline">
+                    <CalendarPlus size={14} /> Ajouter à mon agenda
+                  </button>
+                )}
+              </span>
             </li>
             <li className="flex items-start gap-3">
               <MapPin size={20} className="mt-0.5 shrink-0 text-orange" />

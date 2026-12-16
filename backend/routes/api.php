@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\MotDePasseController;
+use App\Http\Controllers\Auth\ProfilController;
 use App\Http\Controllers\Auth\VerificationEmailController;
+use App\Http\Controllers\Evenements\CalendrierController;
 use App\Http\Controllers\Evenements\CoOrganisateurController;
 use App\Http\Controllers\Evenements\EvenementController;
 use App\Http\Controllers\Evenements\PagePubliqueController;
@@ -30,15 +32,24 @@ Route::post('/mot-de-passe/reinitialiser', [MotDePasseController::class, 'reinit
 
 // ----- Page publique d'un événement (EVT-08), sans compte -----
 Route::get('/public/evenements/{jeton}', [PagePubliqueController::class, 'show'])->middleware('throttle:30,1');
+Route::get('/public/evenements/{jeton}/ics', [CalendrierController::class, 'pourLienPublic'])->middleware('throttle:30,1');
 
 // ----- Réponse à une invitation (INV-03), sans compte : le jeton du lien personnel suffit -----
 Route::get('/invitations/{jeton}', [ReponseInvitationController::class, 'show'])->middleware('throttle:30,1');
 Route::put('/invitations/{jeton}', [ReponseInvitationController::class, 'update'])->middleware('throttle:10,1');
+Route::get('/invitations/{jeton}/ics', [CalendrierController::class, 'pourInvite'])->middleware('throttle:30,1');
 
 // ----- Routes réservées aux utilisateurs connectés (jeton obligatoire) -----
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/moi', [AuthController::class, 'moi']);
     Route::post('/deconnexion', [AuthController::class, 'deconnexion']);
+
+    // Profil (AUT-05, AUT-07, AUT-08)
+    Route::put('/profil', [ProfilController::class, 'update']);
+    Route::post('/profil/photo', [ProfilController::class, 'changerPhoto']);
+    Route::delete('/profil/photo', [ProfilController::class, 'retirerPhoto']);
+    Route::get('/profil/export', [ProfilController::class, 'exporter'])->middleware('throttle:5,1');
+    Route::delete('/profil', [ProfilController::class, 'supprimer'])->middleware('throttle:5,1');
 
     // Catégories, pour la liste déroulante du formulaire d'événement
     Route::get('/categories', fn () => Categorie::orderBy('libelle')->get());
@@ -48,6 +59,7 @@ Route::middleware('auth:sanctum')->group(function () {
         ->parameters(['evenements' => 'evenement']);
     Route::post('/evenements/{evenement}/publier', [EvenementController::class, 'publier']);
     Route::post('/evenements/{evenement}/annuler', [EvenementController::class, 'annuler']);
+    Route::get('/evenements/{evenement}/ics', [CalendrierController::class, 'pourMoi']); // EVT-11
 
     // Co-organisateurs (EVT-07)
     Route::post('/evenements/{evenement}/co-organisateurs', [CoOrganisateurController::class, 'store']);

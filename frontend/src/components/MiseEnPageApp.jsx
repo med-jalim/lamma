@@ -3,6 +3,7 @@ import { LogOut } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import Logo from './Logo'
 import Seo from './Seo'
+import Avatar from './Avatar'
 
 /*
   Mise en page des pages internes (utilisateur connecté) :
@@ -35,7 +36,11 @@ function MiseEnPageApp({ children }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden text-sm text-encre/70 sm:inline">{utilisateur.prenom}</span>
+            {/* La photo et le prénom mènent au profil */}
+            <Link to="/profil" aria-label="Mon profil" className="flex items-center gap-2 rounded-lg p-1 pr-2 text-sm hover:bg-encre/5">
+              <Avatar utilisateur={utilisateur} taille="size-8" />
+              <span className="hidden text-encre/70 sm:inline">{utilisateur.prenom}</span>
+            </Link>
             <button
               onClick={deconnexion}
               aria-label="Se déconnecter"

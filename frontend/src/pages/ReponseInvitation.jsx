@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { CalendarDays, Check, ExternalLink, HelpCircle, MapPin, X } from 'lucide-react'
+import { CalendarDays, CalendarPlus, Check, ExternalLink, HelpCircle, MapPin, X } from 'lucide-react'
 import api from '../api/client'
 import { erreursDesChamps, messageGeneral } from '../api/erreurs'
 import { useAuth } from '../context/AuthContext'
@@ -111,7 +111,19 @@ function ReponseInvitation() {
               </p>
               <h1 className="mt-4 font-titre text-5xl leading-tight sm:text-6xl">{evenement.titre}</h1>
               <div className="mt-8 space-y-3 text-lg">
-                <p className="flex items-start gap-3"><CalendarDays className="mt-1 shrink-0 text-orange" /> {dateLongue(evenement.date_debut)}</p>
+                <p className="flex items-start gap-3">
+                  <CalendarDays className="mt-1 shrink-0 text-orange" />
+                  <span>
+                    {dateLongue(evenement.date_debut)}
+                    {/* EVT-11 : un simple lien suffit ici, le jeton de l'adresse remplace la connexion */}
+                    {evenement.date_debut && (
+                      <a href={`${import.meta.env.VITE_API_URL}/invitations/${jeton}/ics`}
+                        className="mt-1 flex w-fit items-center gap-1 text-base text-orange hover:underline">
+                        <CalendarPlus size={15} /> Ajouter à mon agenda
+                      </a>
+                    )}
+                  </span>
+                </p>
                 <p className="flex items-start gap-3">
                   <MapPin className="mt-1 shrink-0 text-orange" />
                   <span>

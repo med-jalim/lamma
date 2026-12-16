@@ -10,6 +10,7 @@ import ReinitialiserMotDePasse from './pages/ReinitialiserMotDePasse'
 import EvenementsListe from './pages/EvenementsListe'
 import EvenementFormulaire from './pages/EvenementFormulaire'
 import EvenementDetail from './pages/EvenementDetail'
+import Profil from './pages/Profil'
 import PagePublique from './pages/PagePublique'
 import ReponseInvitation from './pages/ReponseInvitation'
 import MiseEnPagePublique from './components/public/MiseEnPagePublique'
@@ -34,6 +35,7 @@ function App() {
           <Route path="/evenements/nouveau" element={<RouteProtegee><EvenementFormulaire /></RouteProtegee>} />
           <Route path="/evenements/:id" element={<RouteProtegee><EvenementDetail /></RouteProtegee>} />
           <Route path="/evenements/:id/modifier" element={<RouteProtegee><EvenementFormulaire /></RouteProtegee>} />
+          <Route path="/profil" element={<RouteProtegee><Profil /></RouteProtegee>} />
 
           {/* Le site public : toutes ces pages partagent le menu et le bas de page de MiseEnPagePublique.
               Elles restent ouvertes à une personne connectée (le menu lui propose alors « Mes événements »). */}

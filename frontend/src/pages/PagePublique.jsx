@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { CalendarDays, ExternalLink, MapPin } from 'lucide-react'
+import { CalendarDays, CalendarPlus, ExternalLink, MapPin } from 'lucide-react'
 import api from '../api/client'
 import Logo from '../components/Logo'
 import Alerte from '../components/Alerte'
@@ -41,7 +41,19 @@ function PagePublique() {
               )}
 
               <div className="mt-10 space-y-4 text-lg">
-                <p className="flex items-start gap-3"><CalendarDays className="mt-1 shrink-0 text-orange" /> {dateLongue(evenement.date_debut)}</p>
+                <p className="flex items-start gap-3">
+                  <CalendarDays className="mt-1 shrink-0 text-orange" />
+                  <span>
+                    {dateLongue(evenement.date_debut)}
+                    {/* EVT-11 : un simple lien suffit ici, le jeton de l'adresse remplace la connexion */}
+                    {evenement.date_debut && (
+                      <a href={`${import.meta.env.VITE_API_URL}/public/evenements/${jeton}/ics`}
+                        className="mt-1 flex w-fit items-center gap-1 text-base text-orange hover:underline">
+                        <CalendarPlus size={15} /> Ajouter à mon agenda
+                      </a>
+                    )}
+                  </span>
+                </p>
                 <p className="flex items-start gap-3">
                   <MapPin className="mt-1 shrink-0 text-orange" />
                   <span>
