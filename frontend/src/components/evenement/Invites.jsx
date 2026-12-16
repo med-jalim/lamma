@@ -5,6 +5,7 @@ import { erreursDesChamps, messageGeneral } from '../../api/erreurs'
 import Bouton from '../Bouton'
 import Alerte from '../Alerte'
 import FenetreConfirmation from '../FenetreConfirmation'
+import Fenetre from '../Fenetre'
 import { extraireEmails, reponses } from '../../utils/invitations'
 import { pluriel } from '../../utils/pluriel'
 
@@ -23,8 +24,7 @@ function Invites({ evenementId, peutInviter, onChangement }) {
   const [enCours, setEnCours] = useState(false)
   const [aRetirer, setARetirer] = useState(null) // l'invité dont on demande confirmation
   const [retraitEnCours, setRetraitEnCours] = useState(false)
-  // Formulaire d'invitation ouvert ? null = pas encore choisi : ouvert seulement s'il n'y a encore personne
-  const [formulaireOuvert, setFormulaireOuvert] = useState(null)
+  const [fenetreOuverte, setFenetreOuverte] = useState(false) // la fenêtre « Inviter des proches »
   const fichier = useRef(null)
 
   useEffect(() => {
@@ -45,8 +45,8 @@ function Invites({ evenementId, peutInviter, onChangement }) {
     const contenu = await evenement.target.files[0]?.text()
     if (contenu) {
       const trouvees = extraireEmails(contenu)
+      // Le compteur « N adresses prêtes » sous le champ montre combien d'adresses ont été trouvées
       setTexte((avant) => [avant.trim(), ...trouvees].filter(Boolean).join('\n'))
-      setMessage(`${pluriel(trouvees.length, 'adresse trouvée', 'adresses trouvées')} dans le fichier.`)
     }
     evenement.target.value = '' // pour pouvoir réimporter le même fichier
   }
@@ -63,8 +63,9 @@ function Invites({ evenementId, peutInviter, onChangement }) {
     try {
       const reponse = await api.post(`/evenements/${evenementId}/invitations`, { emails })
       mettreAJour(reponse.data)
-      setMessage(reponse.data.message)
+      setMessage(reponse.data.message) // affiché sur la page, une fois la fenêtre fermée
       setTexte('')
+      setFenetreOuverte(false)
     } catch (e) {
       setErreur(Object.values(erreursDesChamps(e))[0] ?? messageGeneral(e))
     } finally {
@@ -88,15 +89,14 @@ function Invites({ evenementId, peutInviter, onChangement }) {
   if (!donnees) {
     return <p className="mt-8 text-encre/60">Chargement des invités…</p>
   }
-  const afficherFormulaire = formulaireOuvert ?? donnees.invitations.length === 0
 
   return (
     <section className="mt-8" aria-labelledby="titre-invites">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="titre-invites" className="font-titre text-3xl">Invités</h2>
-        {/* Quand des proches sont déjà invités, le formulaire reste plié derrière ce bouton */}
-        {peutInviter && !afficherFormulaire && (
-          <Bouton type="button" pleineLargeur={false} onClick={() => setFormulaireOuvert(true)}>
+        {/* Le formulaire d'invitation s'ouvre dans une fenêtre, au milieu de l'écran */}
+        {peutInviter && (
+          <Bouton type="button" pleineLargeur={false} onClick={() => { setErreur(''); setMessage(''); setFenetreOuverte(true) }}>
             <UserPlus size={18} /> Inviter des proches
           </Bouton>
         )}
@@ -112,13 +112,29 @@ function Invites({ evenementId, peutInviter, onChangement }) {
         ))}
       </dl>
 
-      {/* INV-01 : inviter */}
-      {peutInviter && afficherFormulaire && (
-        <form onSubmit={envoyer} noValidate className="mt-6 rounded-3xl bg-creme p-6">
-          <label htmlFor="emails-invites" className="block text-sm font-medium">Adresses e-mail à inviter</label>
+      {!peutInviter && (
+        <p className="mt-6 rounded-3xl bg-creme p-6 text-encre/70">Publiez l'événement pour envoyer les invitations.</p>
+      )}
+      {message && <div className="mt-4"><Alerte type="succes">{message}</Alerte></div>}
+
+      {/* Personne n'est encore invité : une seule action proposée */}
+      {peutInviter && donnees.invitations.length === 0 && (
+        <div className="mt-6 flex flex-col items-center rounded-3xl border-2 border-dashed border-encre/15 px-6 py-10 text-center">
+          <p className="font-titre text-2xl">Personne n'est encore invité</p>
+          <p className="mt-1 text-encre/60">Ajoutez les adresses e-mail de vos proches : chacun reçoit son lien pour répondre.</p>
+          <div className="mt-5">
+            <Bouton type="button" pleineLargeur={false} onClick={() => setFenetreOuverte(true)}><UserPlus size={18} /> Inviter des proches</Bouton>
+          </div>
+        </div>
+      )}
+
+      {/* INV-01 : la fenêtre pour inviter (adresses tapées ou fichier CSV) */}
+      <Fenetre ouverte={fenetreOuverte} titre="Inviter des proches" onFermer={() => setFenetreOuverte(false)}>
+        <form onSubmit={envoyer} noValidate>
+          <label htmlFor="emails-invites" className="block text-sm font-medium">Adresses e-mail</label>
           <textarea
             id="emails-invites"
-            rows={3}
+            rows={5}
             value={texte}
             onChange={(e) => setTexte(e.target.value)}
             placeholder={'sara@exemple.ma\nomar@exemple.ma'}
@@ -132,27 +148,19 @@ function Invites({ evenementId, peutInviter, onChangement }) {
             {emails.length > 0 && <strong className="text-encre"> {pluriel(emails.length, 'adresse prête', 'adresses prêtes')}.</strong>}
           </p>
           {erreur && <p className="apparaitre mt-1.5 text-sm text-grenade">{erreur}</p>}
-          {message && <div className="mt-3"><Alerte type="succes">{message}</Alerte></div>}
 
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-            <Bouton enCours={enCours} pleineLargeur={false}><Send size={18} /> Envoyer les invitations</Bouton>
-            <Bouton type="button" variante="secondaire" pleineLargeur={false} onClick={() => fichier.current.click()}>
-              <FileUp size={18} /> Importer un fichier CSV
-            </Bouton>
-            <input ref={fichier} type="file" accept=".csv,.txt,text/csv" onChange={importer} className="hidden" />
-            {donnees.invitations.length > 0 && (
-              <button type="button" onClick={() => setFormulaireOuvert(false)} className="cursor-pointer px-3 py-3 text-sm text-encre/60 underline hover:text-encre sm:ml-auto">
-                Fermer
-              </button>
-            )}
+          <button type="button" onClick={() => fichier.current.click()}
+            className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-menthe hover:underline">
+            <FileUp size={16} /> Importer un fichier CSV
+          </button>
+          <input ref={fichier} type="file" accept=".csv,.txt,text/csv" onChange={importer} className="hidden" />
+
+          <div className="mt-6 grid gap-2 sm:grid-cols-2">
+            <Bouton type="button" variante="secondaire" onClick={() => setFenetreOuverte(false)}>Annuler</Bouton>
+            <Bouton enCours={enCours}><Send size={18} /> Envoyer</Bouton>
           </div>
         </form>
-      )}
-      {!peutInviter && (
-        <p className="mt-6 rounded-3xl bg-creme p-6 text-encre/70">Publiez l'événement pour envoyer les invitations.</p>
-      )}
-      {/* Le message de succès reste visible même quand le formulaire est fermé */}
-      {message && !afficherFormulaire && <div className="mt-4"><Alerte type="succes">{message}</Alerte></div>}
+      </Fenetre>
 
       {/* La liste des invités */}
       {donnees.invitations.length > 0 && (
