@@ -9,7 +9,7 @@ function RoutePublique({ children }) {
     return null
   }
   if (utilisateur) {
-    return <Navigate to="/evenements" replace />
+    return <Navigate to="/tableau-de-bord" replace />
   }
   return children
 }

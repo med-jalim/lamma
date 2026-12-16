@@ -5,5 +5,10 @@
   En français, 0 et 1 s'écrivent au singulier.
 */
 export function pluriel(nombre, singulier, plurielDuMot) {
-  return `${nombre} ${nombre > 1 ? plurielDuMot : singulier}`
+  return `${nombre} ${accord(nombre, singulier, plurielDuMot)}`
+}
+
+// Le mot seul, sans le nombre : accord(2, 'tâche', 'tâches') → « tâches »
+export function accord(nombre, singulier, plurielDuMot) {
+  return nombre > 1 ? plurielDuMot : singulier
 }

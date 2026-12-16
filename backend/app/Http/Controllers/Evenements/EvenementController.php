@@ -29,11 +29,8 @@ class EvenementController extends Controller
         $utilisateur = $request->user();
 
         // Point de départ : les événements que j'organise, que je co-organise ou auxquels je suis invité
-        $requete = Evenement::with('categorie')->where(function ($q) use ($utilisateur) {
-            $q->where('organisateur_id', $utilisateur->id)
-                ->orWhereHas('coOrganisateurs', fn ($co) => $co->where('utilisateur_id', $utilisateur->id))
-                ->orWhereHas('invitations', fn ($inv) => $inv->where('email', $utilisateur->email));
-        });
+        // (le « scope » de() est écrit dans le modèle Evenement)
+        $requete = Evenement::with('categorie')->de($utilisateur);
 
         // Filtre par rôle : « organisateur » (j'organise ou co-organise) ou « invite »
         if ($request->role === 'organisateur') {

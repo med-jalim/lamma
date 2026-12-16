@@ -7,6 +7,7 @@ import Connexion from './pages/Connexion'
 import Inscription from './pages/Inscription'
 import MotDePasseOublie from './pages/MotDePasseOublie'
 import ReinitialiserMotDePasse from './pages/ReinitialiserMotDePasse'
+import TableauDeBord from './pages/TableauDeBord'
 import EvenementsListe from './pages/EvenementsListe'
 import EvenementFormulaire from './pages/EvenementFormulaire'
 import EvenementDetail from './pages/EvenementDetail'
@@ -31,6 +32,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           {/* Pages réservées aux utilisateurs connectés */}
+          <Route path="/tableau-de-bord" element={<RouteProtegee><TableauDeBord /></RouteProtegee>} />
           <Route path="/evenements" element={<RouteProtegee><EvenementsListe /></RouteProtegee>} />
           <Route path="/evenements/nouveau" element={<RouteProtegee><EvenementFormulaire /></RouteProtegee>} />
           <Route path="/evenements/:id" element={<RouteProtegee><EvenementDetail /></RouteProtegee>} />

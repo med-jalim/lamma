@@ -201,3 +201,29 @@ export function SqueletteApplication() {
     </ZoneChargement>
   )
 }
+
+// Le tableau de bord : bonjour, 3 chiffres, les prochains événements et la colonne de droite
+export function SqueletteTableauDeBord() {
+  return (
+    <ZoneChargement libelle="Chargement du tableau de bord…">
+      <Bloc className="h-3 w-40" />
+      <Bloc className="mt-3 h-12 w-72" />
+      <Bloc className="mt-3 h-4 w-60" />
+      <div className="mt-8 grid grid-cols-3 gap-3">
+        {[1, 2, 3].map((n) => <Bloc key={n} className="h-24 rounded-3xl" />)}
+      </div>
+      <div className="mt-10 grid gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <Bloc className="h-8 w-56" />
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {[1, 2].map((n) => <SqueletteCarteEvenement key={n} />)}
+          </div>
+        </div>
+        <div className="space-y-4">
+          <Bloc className="h-40 rounded-3xl" />
+          <Bloc className="h-48 rounded-3xl" />
+        </div>
+      </div>
+    </ZoneChargement>
+  )
+}

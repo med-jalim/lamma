@@ -8,6 +8,7 @@ use App\Http\Controllers\Evenements\CalendrierController;
 use App\Http\Controllers\Evenements\CoOrganisateurController;
 use App\Http\Controllers\Evenements\CouvertureController;
 use App\Http\Controllers\Evenements\DuplicationController;
+use App\Http\Controllers\TableauDeBordController;
 use App\Http\Controllers\Evenements\EvenementController;
 use App\Http\Controllers\Evenements\PagePubliqueController;
 use App\Http\Controllers\Invitations\InvitationController;
@@ -54,6 +55,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/profil', [ProfilController::class, 'supprimer'])->middleware('throttle:5,1');
 
     // Catégories, pour la liste déroulante du formulaire d'événement
+    // Tableau de bord (DSH-01, DSH-03) et son calendrier (DSH-02)
+    Route::get('/tableau-de-bord', [TableauDeBordController::class, 'index'])->name('tableau-de-bord');
+    Route::get('/calendrier', [TableauDeBordController::class, 'calendrier']);
+
     Route::get('/categories', fn () => Categorie::orderBy('libelle')->get());
 
     // Événements (EVT) : apiResource crée index, store, show, update et destroy

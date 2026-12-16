@@ -74,8 +74,8 @@ function MiseEnPagePublique() {
           <div className="ml-auto flex items-center gap-2 text-sm font-medium">
             {utilisateur ? (
               // Connecté : un seul bouton, pour retourner à ses événements
-              <Link to="/evenements" className="whitespace-nowrap rounded-xl bg-orange px-4 py-2.5 text-encre transition-colors hover:bg-orange-fonce">
-                Mes événements
+              <Link to="/tableau-de-bord" className="whitespace-nowrap rounded-xl bg-orange px-4 py-2.5 text-encre transition-colors hover:bg-orange-fonce">
+                Mon espace
               </Link>
             ) : (
               <>
@@ -98,7 +98,7 @@ function MiseEnPagePublique() {
         {/* Menu du téléphone */}
         {menuOuvert && (
           <nav id="menu-telephone" ref={panneau} aria-label="Menu" className="border-t border-encre/5 px-4 pb-5 pt-2 lg:hidden">
-            {[...liens, utilisateur ? { vers: '/evenements', libelle: 'Mes événements' } : { vers: '/connexion', libelle: 'Se connecter' }].map((lien) => (
+            {[...liens, utilisateur ? { vers: '/tableau-de-bord', libelle: 'Mon espace' } : { vers: '/connexion', libelle: 'Se connecter' }].map((lien) => (
               <NavLink key={lien.vers} to={lien.vers} onClick={() => setMenuOuvert(false)}
                 className={({ isActive }) => `block border-b border-encre/5 py-4 font-titre text-2xl ${isActive ? 'text-orange-fonce' : ''}`}>
                 {lien.libelle}

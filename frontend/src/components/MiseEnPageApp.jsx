@@ -15,22 +15,31 @@ function MiseEnPageApp({ children }) {
   return (
     <div className="min-h-screen">
       {/* L'espace connecté n'a rien à faire dans Google */}
-      <Seo titre="Mes événements" prive />
+      <Seo titre="Mon espace" prive />
       <header className="sticky top-0 z-10 border-b border-encre/10 bg-menthe-pale/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
-          <Link to="/evenements" aria-label="Lamma, mes événements">
-            <Logo forme="horizontal" className="h-7" />
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
+          <Link to="/tableau-de-bord" aria-label="Lamma, tableau de bord" className="shrink-0">
+            {/* Sur téléphone, le symbole seul : il laisse la place au menu */}
+            <Logo forme="symbole" className="h-8 sm:hidden" alt="" />
+            <Logo forme="horizontal" className="hidden h-7 sm:block" alt="" />
           </Link>
 
-          <nav className="flex gap-1 text-sm font-medium">
+          <nav className="flex gap-0.5 text-sm font-medium sm:gap-1">
+            <NavLink
+              to="/tableau-de-bord"
+              className={({ isActive }) => `rounded-lg px-2.5 py-2 sm:px-3 ${isActive ? 'bg-encre text-creme' : 'hover:bg-encre/5'}`}
+            >
+              Accueil
+            </NavLink>
             <NavLink
               to="/evenements"
-              className={({ isActive }) => `rounded-lg px-3 py-2 ${isActive ? 'bg-encre text-creme' : 'hover:bg-encre/5'}`}
+              className={({ isActive }) => `rounded-lg px-2.5 py-2 sm:px-3 ${isActive ? 'bg-encre text-creme' : 'hover:bg-encre/5'}`}
             >
               Événements
             </NavLink>
-            {/* Le site public reste accessible : idées d'occasions, questions... */}
-            <NavLink to="/occasions" className="rounded-lg px-3 py-2 hover:bg-encre/5">
+            {/* Le site public reste accessible : idées d'occasions, questions...
+                Caché sur téléphone, où la barre n'a pas la place pour 3 liens */}
+            <NavLink to="/occasions" className="hidden rounded-lg px-3 py-2 hover:bg-encre/5 sm:block">
               Idées
             </NavLink>
           </nav>

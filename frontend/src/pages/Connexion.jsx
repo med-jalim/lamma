@@ -47,7 +47,7 @@ function Connexion() {
 
     try {
       await connexion(email, motDePasse, seSouvenir)
-      navigate('/') // connecté : direction le tableau de bord
+      navigate('/tableau-de-bord') // connecté : direction le tableau de bord
     } catch (erreur) {
       if (erreur.response?.data?.email_non_verifie) {
         setNonVerifie(true)

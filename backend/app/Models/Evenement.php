@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -67,6 +68,20 @@ class Evenement extends Model
     public function taches(): HasMany
     {
         return $this->hasMany(Tache::class);
+    }
+
+    /*
+      « Scope » : les événements qui concernent un utilisateur
+      (il les organise, les co-organise, ou il y est invité).
+      S'utilise comme ceci : Evenement::de($utilisateur)->get()
+    */
+    public function scopeDe(Builder $requete, Utilisateur $utilisateur): void
+    {
+        $requete->where(function ($q) use ($utilisateur) {
+            $q->where('organisateur_id', $utilisateur->id)
+                ->orWhereHas('coOrganisateurs', fn ($co) => $co->where('utilisateur_id', $utilisateur->id))
+                ->orWhereHas('invitations', fn ($inv) => $inv->where('email', $utilisateur->email));
+        });
     }
 
     // Vrai si l'utilisateur est l'organisateur ou un co-organisateur

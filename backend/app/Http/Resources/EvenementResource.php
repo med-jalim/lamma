@@ -34,8 +34,8 @@ class EvenementResource extends JsonResource
             'categorie' => $this->categorie,
             'recurrence' => $this->recurrence,
 
-            // La couverture peut être une image entière (~100 Ko) : on ne l'envoie pas dans la liste, seulement sur la page de détail
-            'couverture' => $this->when(! $request->routeIs('evenements.index'), $this->couverture),
+            // La couverture peut être une image entière (~100 Ko) : on ne l'envoie pas dans les listes
+            'couverture' => $this->when(! $request->routeIs('evenements.index', 'tableau-de-bord'), $this->couverture),
 
             // Rôle de l'utilisateur connecté : organisateur, co_organisateur ou invite
             'role' => $this->roleDe($utilisateur),

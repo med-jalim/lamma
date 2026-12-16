@@ -11,7 +11,7 @@ function CarteEvenement({ evenement }) {
   return (
     <Link
       to={`/evenements/${evenement.id}`}
-      className="group flex gap-5 rounded-3xl bg-creme p-5 transition duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-encre/5"
+      className="group flex min-w-0 gap-5 rounded-3xl bg-creme p-5 transition duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-encre/5"
     >
       {/* Bloc date : grand jour + mois, ou « ? » si la date n'est pas encore choisie */}
       <div className="grid h-20 w-16 shrink-0 place-items-center rounded-2xl bg-encre text-creme">
