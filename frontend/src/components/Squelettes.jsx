@@ -227,3 +227,53 @@ export function SqueletteTableauDeBord() {
     </ZoneChargement>
   )
 }
+
+// La liste « Mes groupes » (même forme que les cartes de la page Groupes)
+export function SqueletteGroupes() {
+  return (
+    <ZoneChargement libelle="Chargement des groupes…" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {[1, 2, 3].map((n) => (
+        <div key={n} className="flex gap-4 rounded-3xl bg-creme p-5">
+          <Bloc className="size-16 shrink-0 rounded-2xl" />
+          <div className="flex-1 space-y-3 pt-1">
+            <Bloc className="h-6 w-2/3" />
+            <Bloc className="h-3 w-full" />
+            <Bloc className="h-3 w-1/3" />
+          </div>
+        </div>
+      ))}
+    </ZoneChargement>
+  )
+}
+
+// La page d'un groupe : l'en-tête puis la liste des membres
+export function SqueletteGroupe() {
+  return (
+    <ZoneChargement libelle="Chargement du groupe…">
+      <Bloc className="h-4 w-28" />
+      <div className="mt-6 flex items-center gap-5">
+        <Bloc className="size-24 shrink-0 rounded-3xl" />
+        <div className="flex-1 space-y-3">
+          <Bloc className="h-10 w-1/2" />
+          <Bloc className="h-4 w-2/3" />
+        </div>
+      </div>
+      <div className="mt-10 flex items-center justify-between">
+        <Bloc className="h-8 w-40" />
+        <Bloc className="h-12 w-44" />
+      </div>
+      <div className="mt-4 divide-y divide-encre/10 rounded-3xl bg-creme px-6">
+        {[1, 2, 3].map((n) => (
+          <div key={n} className="flex items-center gap-3 py-4">
+            <Bloc className="size-10 shrink-0 rounded-full" />
+            <div className="flex-1 space-y-2">
+              <Bloc className="h-4 w-1/3" />
+              <Bloc className="h-3 w-1/2" />
+            </div>
+            <Bloc className="h-6 w-16 rounded-full" />
+          </div>
+        ))}
+      </div>
+    </ZoneChargement>
+  )
+}

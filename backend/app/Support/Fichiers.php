@@ -17,7 +17,7 @@ class Fichiers
 
     // Les seuls dossiers qu'on copie ou supprime : ceux des fichiers envoyés par les utilisateurs.
     // Les images du site (dossier site/, ex. la galerie) sont partagées : on n'y touche jamais.
-    private const DOSSIERS_UTILISATEURS = ['photos/', 'couvertures/'];
+    private const DOSSIERS_UTILISATEURS = ['photos/', 'couvertures/', 'groupes/'];
 
     // Le début de l'adresse des photos de la galerie de couvertures
     public static function adresseGalerie(): string

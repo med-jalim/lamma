@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { FileUp, Send, UserPlus, X } from 'lucide-react'
+import { FileUp, Mail, Send, UserPlus, Users, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import api from '../../api/client'
 import { erreursDesChamps, messageGeneral } from '../../api/erreurs'
 import Bouton from '../Bouton'
 import Alerte from '../Alerte'
 import FenetreConfirmation from '../FenetreConfirmation'
 import Fenetre from '../Fenetre'
+import ImageGroupe from '../groupe/ImageGroupe'
 import { SqueletteInvites } from '../Squelettes'
 import { extraireEmails, reponses } from '../../utils/invitations'
 import { pluriel } from '../../utils/pluriel'
@@ -14,6 +16,7 @@ import { pluriel } from '../../utils/pluriel'
   Les invités d'un événement, côté organisateur :
   - INV-08 : les compteurs (vient, peut-être, ne vient pas, sans réponse, liste d'attente)
   - INV-01 : inviter plusieurs adresses (saisie ou fichier CSV)
+  - GRP-03 : ou inviter tout un groupe de proches en une action
   - la liste des invités, avec leur réponse
   peutInviter : faux tant que l'événement n'est pas publié
 */
@@ -27,6 +30,9 @@ function Invites({ evenementId, peutInviter, onChangement }) {
   const [retraitEnCours, setRetraitEnCours] = useState(false)
   const [fenetreOuverte, setFenetreOuverte] = useState(false) // la fenêtre « Inviter des proches »
   const fichier = useRef(null)
+  const [mode, setMode] = useState('emails') // dans la fenêtre : 'emails' ou 'groupe'
+  const [groupes, setGroupes] = useState(null) // mes groupes, chargés la première fois qu'on choisit « Un groupe »
+  const [groupeChoisi, setGroupeChoisi] = useState(null)
 
   useEffect(() => {
     api.get(`/evenements/${evenementId}/invitations`).then((reponse) => setDonnees(reponse.data))
@@ -69,6 +75,32 @@ function Invites({ evenementId, peutInviter, onChangement }) {
       setFenetreOuverte(false)
     } catch (e) {
       setErreur(Object.values(erreursDesChamps(e))[0] ?? messageGeneral(e))
+    } finally {
+      setEnCours(false)
+    }
+  }
+
+  // GRP-03 : la liste de mes groupes n'est demandée qu'une fois, quand on en a besoin
+  function choisirMode(nouveau) {
+    setMode(nouveau)
+    setErreur('')
+    if (nouveau === 'groupe' && groupes === null) {
+      api.get('/groupes').then((reponse) => setGroupes(reponse.data))
+    }
+  }
+
+  // GRP-03 : tous les membres du groupe reçoivent leur invitation
+  async function inviterGroupe() {
+    setErreur('')
+    setEnCours(true)
+    try {
+      const reponse = await api.post(`/evenements/${evenementId}/invitations/groupe`, { groupe_id: groupeChoisi.id })
+      mettreAJour(reponse.data)
+      setMessage(reponse.data.message)
+      setGroupeChoisi(null)
+      setFenetreOuverte(false)
+    } catch (e) {
+      setErreur(messageGeneral(e))
     } finally {
       setEnCours(false)
     }
@@ -131,7 +163,58 @@ function Invites({ evenementId, peutInviter, onChangement }) {
 
       {/* INV-01 : la fenêtre pour inviter (adresses tapées ou fichier CSV) */}
       <Fenetre ouverte={fenetreOuverte} titre="Inviter des proches" onFermer={() => setFenetreOuverte(false)}>
-        <form onSubmit={envoyer} noValidate>
+        {/* Deux façons d'inviter : des adresses, ou un groupe entier */}
+        <div className="mb-5 flex rounded-xl bg-encre/5 p-1" role="group" aria-label="Façon d'inviter">
+          {[{ valeur: 'emails', libelle: 'Des adresses', Icone: Mail }, { valeur: 'groupe', libelle: 'Un groupe', Icone: Users }].map(({ valeur, libelle, Icone }) => (
+            <button key={valeur} type="button" onClick={() => choisirMode(valeur)} aria-pressed={mode === valeur}
+              className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors
+                ${mode === valeur ? 'bg-creme text-encre shadow-sm' : 'text-encre/60 hover:text-encre'}`}>
+              <Icone size={16} /> {libelle}
+            </button>
+          ))}
+        </div>
+
+        {mode === 'groupe' && (
+          <div>
+            {groupes === null && (
+              <div role="status" className="space-y-2">
+                <span className="sr-only">Chargement des groupes…</span>
+                {[1, 2].map((n) => <span key={n} aria-hidden="true" className="block h-16 rounded-2xl bg-encre/10 motion-safe:animate-pulse" />)}
+              </div>
+            )}
+            {groupes && groupes.length === 0 && (
+              <div className="rounded-2xl border-2 border-dashed border-encre/15 p-6 text-center">
+                <p className="font-medium">Vous n'avez pas encore de groupe</p>
+                <p className="mt-1 text-sm text-encre/60">Un groupe, c'est « La famille » ou « Les amis » : on les invite en un clic.</p>
+                <Link to="/groupes" className="mt-3 inline-block text-sm font-medium text-menthe hover:underline">Créer un groupe</Link>
+              </div>
+            )}
+            {groupes && groupes.length > 0 && (
+              <div className="max-h-72 space-y-2 overflow-y-auto" role="radiogroup" aria-label="Groupe à inviter">
+                {groupes.map((groupe) => (
+                  <button key={groupe.id} type="button" role="radio" aria-checked={groupeChoisi?.id === groupe.id} onClick={() => setGroupeChoisi(groupe)}
+                    className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors
+                      ${groupeChoisi?.id === groupe.id ? 'border-orange bg-orange/5' : 'border-encre/10 hover:border-encre/25'}`}>
+                    <ImageGroupe groupe={groupe} taille="size-11" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{groupe.nom}</span>
+                      <span className="block text-sm text-encre/60">{pluriel(groupe.nb_membres, 'membre', 'membres')}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {erreur && <p className="apparaitre mt-3 text-sm text-grenade">{erreur}</p>}
+            <div className="mt-6 grid gap-2 sm:grid-cols-2">
+              <Bouton type="button" variante="secondaire" onClick={() => setFenetreOuverte(false)}>Annuler</Bouton>
+              <Bouton type="button" enCours={enCours} disabled={!groupeChoisi} onClick={inviterGroupe}>
+                <Send size={18} /> {groupeChoisi ? 'Inviter le groupe' : 'Choisissez un groupe'}
+              </Bouton>
+            </div>
+          </div>
+        )}
+
+        <form onSubmit={envoyer} noValidate className={mode === 'emails' ? '' : 'hidden'}>
           <label htmlFor="emails-invites" className="block text-sm font-medium">Adresses e-mail</label>
           <textarea
             id="emails-invites"

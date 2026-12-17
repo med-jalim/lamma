@@ -1,13 +1,21 @@
 import { Link, NavLink } from 'react-router-dom'
-import { LogOut } from 'lucide-react'
+import { CalendarDays, House, LogOut, Users } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import Logo from './Logo'
 import Seo from './Seo'
 import Avatar from './Avatar'
 
+// Les pages principales de l'espace connecté (dans le menu du haut, ou dans la barre du bas sur téléphone)
+const liens = [
+  { vers: '/tableau-de-bord', libelle: 'Accueil', Icone: House },
+  { vers: '/evenements', libelle: 'Événements', Icone: CalendarDays },
+  { vers: '/groupes', libelle: 'Groupes', Icone: Users },
+]
+
 /*
   Mise en page des pages internes (utilisateur connecté) :
   une barre en haut avec le logo, le menu et la déconnexion, puis le contenu.
+  Sur téléphone, le menu passe dans une barre d'onglets en bas de l'écran.
 */
 function MiseEnPageApp({ children }) {
   const { utilisateur, deconnexion } = useAuth()
@@ -24,24 +32,16 @@ function MiseEnPageApp({ children }) {
             <Logo forme="horizontal" className="hidden h-7 sm:block" alt="" />
           </Link>
 
-          <nav className="flex gap-0.5 text-sm font-medium sm:gap-1">
-            <NavLink
-              to="/tableau-de-bord"
-              className={({ isActive }) => `rounded-lg px-2.5 py-2 sm:px-3 ${isActive ? 'bg-encre text-creme' : 'hover:bg-encre/5'}`}
-            >
-              Accueil
-            </NavLink>
-            <NavLink
-              to="/evenements"
-              className={({ isActive }) => `rounded-lg px-2.5 py-2 sm:px-3 ${isActive ? 'bg-encre text-creme' : 'hover:bg-encre/5'}`}
-            >
-              Événements
-            </NavLink>
-            {/* Le site public reste accessible : idées d'occasions, questions...
-                Caché sur téléphone, où la barre n'a pas la place pour 3 liens */}
-            <NavLink to="/occasions" className="hidden rounded-lg px-3 py-2 hover:bg-encre/5 sm:block">
-              Idées
-            </NavLink>
+          {/* Ordinateur et tablette : le menu dans la barre du haut */}
+          <nav aria-label="Menu" className="hidden gap-1 text-sm font-medium sm:flex">
+            {liens.map(({ vers, libelle }) => (
+              <NavLink key={vers} to={vers}
+                className={({ isActive }) => `rounded-lg px-3 py-2 ${isActive ? 'bg-encre text-creme' : 'hover:bg-encre/5'}`}>
+                {libelle}
+              </NavLink>
+            ))}
+            {/* Le site public reste accessible : idées d'occasions, questions... */}
+            <NavLink to="/occasions" className="rounded-lg px-3 py-2 hover:bg-encre/5">Idées</NavLink>
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
@@ -61,7 +61,22 @@ function MiseEnPageApp({ children }) {
         </div>
       </header>
 
-      <main className="apparaitre mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">{children}</main>
+      {/* pb-28 sur téléphone : le contenu ne passe pas sous la barre d'onglets du bas */}
+      <main className="apparaitre mx-auto max-w-6xl px-4 pb-28 pt-8 sm:px-6 sm:py-12">{children}</main>
+
+      {/* Téléphone : le menu devient une barre d'onglets en bas de l'écran, à portée du pouce.
+          pb-[env(safe-area-inset-bottom)] : on laisse la place à la barre de l'iPhone. */}
+      <nav aria-label="Menu" className="fixed inset-x-0 bottom-0 z-10 border-t border-encre/10 bg-menthe-pale/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
+        <div className="grid grid-cols-3">
+          {liens.map(({ vers, libelle, Icone }) => (
+            <NavLink key={vers} to={vers}
+              className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2.5 text-xs font-medium ${isActive ? 'text-orange-fonce' : 'text-encre/60'}`}>
+              <Icone size={22} />
+              {libelle}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
     </div>
   )
 }

@@ -55,6 +55,12 @@ class Evenement extends Model
         return $this->belongsTo(Categorie::class);
     }
 
+    // Les groupes invités à l'événement (INVITER_GROUPE, GRP-03)
+    public function groupes(): BelongsToMany
+    {
+        return $this->belongsToMany(Groupe::class, 'evenement_groupe')->withTimestamps();
+    }
+
     public function coOrganisateurs(): BelongsToMany
     {
         return $this->belongsToMany(Utilisateur::class, 'co_organisateurs')->withTimestamps();

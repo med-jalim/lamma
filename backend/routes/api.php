@@ -11,6 +11,8 @@ use App\Http\Controllers\Evenements\DuplicationController;
 use App\Http\Controllers\TableauDeBordController;
 use App\Http\Controllers\Evenements\EvenementController;
 use App\Http\Controllers\Evenements\PagePubliqueController;
+use App\Http\Controllers\Groupes\GroupeController;
+use App\Http\Controllers\Groupes\MembreController;
 use App\Http\Controllers\Invitations\InvitationController;
 use App\Http\Controllers\Invitations\ReponseInvitationController;
 use App\Http\Controllers\Taches\TacheController;
@@ -79,6 +81,19 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/evenements/{evenement}/invitations', [InvitationController::class, 'index']);
     Route::post('/evenements/{evenement}/invitations', [InvitationController::class, 'store']);
     Route::delete('/evenements/{evenement}/invitations/{invitation}', [InvitationController::class, 'destroy']);
+    Route::post('/evenements/{evenement}/invitations/groupe', [InvitationController::class, 'inviterGroupe']); // GRP-03
+
+    // Groupes de proches (GRP-01 à GRP-04)
+    Route::get('/groupes/rejoindre/{jeton}', [MembreController::class, 'apercu']);
+    Route::post('/groupes/rejoindre/{jeton}', [MembreController::class, 'rejoindre'])->middleware('throttle:10,1');
+    Route::apiResource('groupes', GroupeController::class)->parameters(['groupes' => 'groupe']);
+    Route::post('/groupes/{groupe}/image', [GroupeController::class, 'changerImage']);
+    Route::delete('/groupes/{groupe}/image', [GroupeController::class, 'retirerImage']);
+    Route::post('/groupes/{groupe}/lien', [GroupeController::class, 'nouveauLien']);
+    Route::post('/groupes/{groupe}/membres', [MembreController::class, 'store'])->middleware('throttle:20,1');
+    Route::patch('/groupes/{groupe}/membres/{utilisateur}', [MembreController::class, 'changerRole']);
+    Route::delete('/groupes/{groupe}/membres/{utilisateur}', [MembreController::class, 'destroy']);
+    Route::post('/groupes/{groupe}/quitter', [MembreController::class, 'quitter']);
 
     // Tâches (TAC-01 à TAC-05)
     Route::get('/modeles-taches', [TacheController::class, 'modeles']);

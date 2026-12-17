@@ -58,6 +58,12 @@ class Utilisateur extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Invitation::class);
     }
 
+    // Mes groupes de proches (APPARTENIR), avec mon rôle dans chacun
+    public function groupes(): BelongsToMany
+    {
+        return $this->belongsToMany(Groupe::class, 'groupe_membres')->withPivot('role')->withTimestamps();
+    }
+
     // Les tâches dont je suis responsable (ASSIGNER)
     public function taches(): HasMany
     {

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { erreursDesChamps, messageGeneral } from '../api/erreurs'
 import MiseEnPageCompte from '../components/MiseEnPageCompte'
@@ -22,6 +22,7 @@ const messagesVerification = {
 function Connexion() {
   const { connexion } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [parametres] = useSearchParams()
 
   const [email, setEmail] = useState('')
@@ -47,7 +48,8 @@ function Connexion() {
 
     try {
       await connexion(email, motDePasse, seSouvenir)
-      navigate('/tableau-de-bord') // connecté : direction le tableau de bord
+      // Connecté : retour à la page demandée (ex. le lien d'un groupe), sinon le tableau de bord
+      navigate(location.state?.retour ?? '/tableau-de-bord')
     } catch (erreur) {
       if (erreur.response?.data?.email_non_verifie) {
         setNonVerifie(true)
