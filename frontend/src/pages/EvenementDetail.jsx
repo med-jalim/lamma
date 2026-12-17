@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, Images, MessageCircle, Wallet, CalendarPlus, Copy, CopyPlus, ImagePlus, ExternalLink, FileText, ListChecks, MapPin, Pencil, Send, Users } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Flag, Images, MessageCircle, Wallet, CalendarPlus, Copy, CopyPlus, ImagePlus, ExternalLink, FileText, ListChecks, MapPin, Pencil, Send, Users } from 'lucide-react'
 import api from '../api/client'
 import { erreursDesChamps, messageGeneral } from '../api/erreurs'
 import MiseEnPageApp from '../components/MiseEnPageApp'
@@ -17,6 +17,7 @@ import Album from '../components/album/Album'
 import Conversation from '../components/echanges/Conversation'
 import ChoixCouverture from '../components/evenement/ChoixCouverture'
 import FenetreDuplication from '../components/evenement/FenetreDuplication'
+import FenetreSignalement from '../components/evenement/FenetreSignalement'
 import FenetreConfirmation from '../components/FenetreConfirmation'
 import { SqueletteDetailEvenement } from '../components/Squelettes'
 import { reponses } from '../utils/invitations'
@@ -57,6 +58,7 @@ function PageEvenement() {
   const [suppression, setSuppression] = useState(false) // fenêtre « Supprimer ce brouillon ? » ouverte ?
   const [choixCouverture, setChoixCouverture] = useState(false) // fenêtre de la couverture (EVT-01) ouverte ?
   const [duplication, setDuplication] = useState(false)          // fenêtre « Dupliquer » (EVT-10) ouverte ?
+  const [signalement, setSignalement] = useState(false)          // fenêtre « Signaler » (ADM-02) ouverte ?
 
   useEffect(() => {
     api.get(`/evenements/${id}`)
@@ -306,6 +308,17 @@ function PageEvenement() {
             {evenement.mon_invitation.statut === 'sans_reponse' ? 'Répondre' : 'Changer ma réponse'}
           </Link>
         </div>
+      )}
+
+      {/* ADM-02 : un invité peut signaler l'événement à l'équipe Lamma (lien discret, sous sa réponse) */}
+      {!estOrganisateur && statut !== 'brouillon' && (
+        <>
+          <button type="button" onClick={() => setSignalement(true)}
+            className="mt-2 inline-flex cursor-pointer items-center gap-1.5 py-2 text-sm text-encre/50 hover:text-grenade">
+            <Flag size={14} aria-hidden="true" /> Signaler cet événement
+          </button>
+          <FenetreSignalement ouverte={signalement} evenementId={id} onFermer={() => setSignalement(false)} />
+        </>
       )}
 
       {/* Les onglets */}

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Models\Journal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\EmailRequest;
 use App\Http\Requests\Auth\ReinitialiserMotDePasseRequest;
@@ -38,6 +39,7 @@ class MotDePasseController extends Controller
             function (Utilisateur $utilisateur, string $nouveauMotDePasse) {
                 $utilisateur->password = $nouveauMotDePasse; // haché automatiquement (cast « hashed »)
                 $utilisateur->save();
+                Journal::noter($utilisateur, 'mot_de_passe_reinitialise', 'Nouveau mot de passe choisi depuis le lien reçu par e-mail');
 
                 // Sécurité : on déconnecte tous les appareils déjà connectés
                 $utilisateur->tokens()->delete();

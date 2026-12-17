@@ -364,3 +364,42 @@ export function SqueletteNotifications() {
     </ZoneChargement>
   )
 }
+
+// Administration, vue d'ensemble : quatre cartes de chiffres, puis le graphique et la répartition
+export function SqueletteStatistiques() {
+  return (
+    <ZoneChargement libelle="Chargement des chiffres…" className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[1, 2, 3, 4].map((n) => (
+          <div key={n} className="rounded-3xl bg-creme p-5">
+            <Bloc className="h-4 w-24" />
+            <Bloc className="mt-3 h-8 w-16" />
+            <Bloc className="mt-2 h-3 w-32" />
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-3 lg:grid-cols-[2fr_1fr]">
+        <Bloc className="h-64 rounded-3xl" />
+        <Bloc className="h-64 rounded-3xl" />
+      </div>
+    </ZoneChargement>
+  )
+}
+
+// Administration : une liste de lignes (comptes, signalements, journal)
+export function SqueletteListeAdmin() {
+  return (
+    <ZoneChargement className="space-y-2">
+      {[1, 2, 3, 4].map((n) => (
+        <div key={n} className="flex items-center gap-3 rounded-2xl bg-creme p-4">
+          <Bloc className="size-10 shrink-0 rounded-full" />
+          <div className="flex-1">
+            <Bloc className="h-4 w-40" />
+            <Bloc className="mt-2 h-3 w-56 max-w-full" />
+          </div>
+          <Bloc className="hidden h-10 w-28 sm:block" />
+        </div>
+      ))}
+    </ZoneChargement>
+  )
+}

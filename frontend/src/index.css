@@ -28,8 +28,10 @@ body {
   outline-offset: 2px;
 }
 
-/* Zone de message des échanges : son cadre devient vert au focus, le contour orange ferait double emploi */
-.zone-message:focus-visible {
+/* Zone de message des échanges et recherche de l'administration : leur cadre change déjà de couleur
+   au focus, le contour orange ferait double emploi */
+.zone-message:focus-visible,
+.champ-recherche:focus-visible {
   outline: none;
 }
 

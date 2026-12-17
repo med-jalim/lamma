@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Album;
 
 use App\Http\Controllers\Controller;
+use App\Models\Evenement;
 use App\Models\Media;
 use App\Models\Signalement;
 use Illuminate\Http\JsonResponse;
@@ -33,6 +34,29 @@ class SignalementController extends Controller
         $signalement = new Signalement(['motif' => $request->motif]);
         $signalement->auteur_id = $moi->id;
         $signalement->media_id = $media->id;
+        $signalement->save();
+
+        return response()->json(['message' => 'Merci. Le signalement a été transmis à l\'équipe Lamma.'], 201);
+    }
+
+    // ADM-02 : signaler un événement (un invité qui le trouve inapproprié ; pas l'organisateur lui-même)
+    public function evenement(Request $request, Evenement $evenement): JsonResponse
+    {
+        Gate::authorize('voirAlbum', $evenement); // organisateurs et invités
+        $moi = $request->user();
+
+        $request->validate(
+            ['motif' => ['required', 'string', 'min:3', 'max:500']],
+            ['motif.required' => 'Dites en quelques mots ce qui ne va pas.', 'motif.min' => 'Dites en quelques mots ce qui ne va pas.']
+        );
+
+        abort_if($evenement->estOrganisePar($moi), 422, 'Vous organisez cet événement : vous pouvez le modifier ou l\'annuler.');
+        $dejaSignale = Signalement::where('evenement_id', $evenement->id)->where('auteur_id', $moi->id)->where('statut', 'ouvert')->exists();
+        abort_if($dejaSignale, 422, 'Vous avez déjà signalé cet événement. L\'équipe Lamma va l\'examiner.');
+
+        $signalement = new Signalement(['motif' => $request->motif]);
+        $signalement->auteur_id = $moi->id;
+        $signalement->evenement_id = $evenement->id;
         $signalement->save();
 
         return response()->json(['message' => 'Merci. Le signalement a été transmis à l\'équipe Lamma.'], 201);

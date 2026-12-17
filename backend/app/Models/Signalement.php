@@ -34,4 +34,21 @@ class Signalement extends Model
     {
         return $this->belongsTo(Media::class);
     }
+
+    public function evenement(): BelongsTo
+    {
+        return $this->belongsTo(Evenement::class);
+    }
+
+    // L'administrateur qui a traité le signalement (TRAITER)
+    public function moderateur(): BelongsTo
+    {
+        return $this->belongsTo(Utilisateur::class, 'moderateur_id');
+    }
+
+    // Le contenu visé : exactement une des trois colonnes est remplie (contrainte X du MLD)
+    public function cible(): Media|Commentaire|Evenement|null
+    {
+        return $this->media ?? $this->commentaire ?? $this->evenement;
+    }
 }

@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use App\Notifications\ReinitialisationMotDePasse;
+use App\Support\Fichiers;
 use App\Notifications\VerificationEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
 /*
@@ -85,6 +88,48 @@ class Utilisateur extends Authenticatable implements MustVerifyEmail
     public function notificationsRecues(): HasMany
     {
         return $this->hasMany(Notification::class);
+    }
+
+    /*
+      AUT-08 et ADM-01 : supprimer un compte.
+      On ne supprime pas la ligne : les événements passés, les tâches et les réponses restent utiles aux autres.
+      On efface donc tout ce qui permet de reconnaître la personne (anonymisation).
+      Une transaction : soit tout est fait, soit rien (pas de compte à moitié anonymisé).
+    */
+    public function anonymiser(): void
+    {
+        $photo = $this->photo;
+
+        DB::transaction(function () {
+            // 1. Ses brouillons : personne d'autre ne les voit, on les supprime
+            $this->evenementsOrganises()->where('statut', 'brouillon')->delete();
+
+            // 2. Il n'est plus co-organisateur nulle part
+            $this->evenementsCoOrganises()->detach();
+
+            // 3. Ses réponses restent (les places comptées), mais sans son adresse e-mail
+            foreach ($this->invitations as $invitation) {
+                $invitation->forceFill(['email' => 'supprime-'.$invitation->id.'@lamma.invalid'])->save();
+            }
+
+            // 4. Le compte lui-même : plus de nom, d'e-mail, de photo ni de mot de passe utilisable
+            $this->forceFill([
+                'nom' => 'supprimé',
+                'prenom' => 'Compte',
+                'email' => 'supprime-'.$this->id.'@lamma.invalid',
+                'password' => Str::random(40), // haché automatiquement : plus personne ne le connaît
+                'photo' => null,
+                'bio' => null,
+                'telephone' => null,
+                'statut_compte' => 'supprime',
+            ])->save();
+
+            // 5. Tous ses jetons de connexion ne marchent plus (sur tous ses appareils)
+            $this->tokens()->delete();
+        });
+
+        // 6. Sa photo est effacée de R2 (après la transaction : seulement si tout a réussi)
+        Fichiers::supprimer($photo);
     }
 
     public function sendEmailVerificationNotification(): void

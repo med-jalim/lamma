@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\CompteController as AdminCompteController;
+use App\Http\Controllers\Admin\JournalController;
+use App\Http\Controllers\Admin\SignalementController as AdminSignalementController;
+use App\Http\Controllers\Admin\StatistiquesController;
 use App\Http\Controllers\Album\MediaController;
 use App\Http\Controllers\Album\SignalementController;
 use App\Http\Controllers\Auth\AuthController;
@@ -92,6 +96,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/evenements/{evenement}/invitations/{invitation}', [InvitationController::class, 'destroy']);
     Route::post('/evenements/{evenement}/invitations/groupe', [InvitationController::class, 'inviterGroupe']); // GRP-03
 
+    // Administration (ADM-01 à ADM-04) : réservée au rôle « admin » (middleware EstAdmin)
+    Route::prefix('admin')->middleware('admin')->group(function () {
+        Route::get('/statistiques', StatistiquesController::class);
+        Route::get('/comptes', [AdminCompteController::class, 'index']);
+        Route::post('/comptes/{utilisateur}/suspendre', [AdminCompteController::class, 'suspendre']);
+        Route::post('/comptes/{utilisateur}/reactiver', [AdminCompteController::class, 'reactiver']);
+        Route::delete('/comptes/{utilisateur}', [AdminCompteController::class, 'destroy']);
+        Route::get('/signalements', [AdminSignalementController::class, 'index']);
+        Route::post('/signalements/{signalement}/traiter', [AdminSignalementController::class, 'traiter']);
+        Route::get('/journal', JournalController::class);
+    });
+
     // Notifications (NOT-01) et préférences (AUT-06)
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::get('/notifications/non-lues', [NotificationController::class, 'nombreNonLues']);
@@ -116,6 +132,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/medias/{media}/telecharger', [MediaController::class, 'telecharger']);
     Route::delete('/medias/{media}', [MediaController::class, 'destroy']);
     Route::post('/medias/{media}/signaler', [SignalementController::class, 'media'])->middleware('throttle:10,1');
+    Route::post('/evenements/{evenement}/signaler', [SignalementController::class, 'evenement'])->middleware('throttle:10,1');
 
     // Budget partagé (BUD-01 à BUD-06)
     Route::get('/evenements/{evenement}/budget', [BudgetController::class, 'show']);

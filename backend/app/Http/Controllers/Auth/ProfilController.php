@@ -5,12 +5,11 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Comptes\PhotoRequest;
 use App\Http\Requests\Comptes\ProfilRequest;
+use App\Models\Journal;
 use App\Support\Fichiers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /*
@@ -55,6 +54,7 @@ class ProfilController extends Controller
     public function exporter(Request $request): JsonResponse
     {
         $utilisateur = $request->user();
+        Journal::noter($utilisateur, 'donnees_exportees', 'Export de ses données personnelles (AUT-07)');
 
         $donnees = [
             'exporte_le' => now()->format('Y-m-d H:i'),
@@ -93,39 +93,9 @@ class ProfilController extends Controller
             throw ValidationException::withMessages(['password' => 'Mot de passe incorrect.']);
         }
 
-        // transaction : soit tout est fait, soit rien (pas de compte à moitié anonymisé)
-        $photo = $utilisateur->photo;
-
-        DB::transaction(function () use ($utilisateur) {
-            // 1. Ses brouillons : personne d'autre ne les voit, on les supprime
-            $utilisateur->evenementsOrganises()->where('statut', 'brouillon')->delete();
-
-            // 2. Il n'est plus co-organisateur nulle part
-            $utilisateur->evenementsCoOrganises()->detach();
-
-            // 3. Ses réponses restent (les places comptées), mais sans son adresse e-mail
-            foreach ($utilisateur->invitations as $invitation) {
-                $invitation->forceFill(['email' => 'supprime-'.$invitation->id.'@lamma.invalid'])->save();
-            }
-
-            // 4. Le compte lui-même : plus de nom, d'e-mail, de photo ni de mot de passe utilisable
-            $utilisateur->forceFill([
-                'nom' => 'supprimé',
-                'prenom' => 'Compte',
-                'email' => 'supprime-'.$utilisateur->id.'@lamma.invalid',
-                'password' => Str::random(40), // haché automatiquement : plus personne ne le connaît
-                'photo' => null,
-                'bio' => null,
-                'telephone' => null,
-                'statut_compte' => 'supprime',
-            ])->save();
-
-            // 5. Tous ses jetons de connexion ne marchent plus (sur tous ses appareils)
-            $utilisateur->tokens()->delete();
-        });
-
-        // 6. Sa photo est effacée de R2 (après la transaction : seulement si tout a réussi)
-        Fichiers::supprimer($photo);
+        // ADM-04 : on garde la trace avant d'effacer le nom et l'e-mail
+        Journal::noter($utilisateur, 'compte_supprime', 'Suppression par la personne elle-même : '.$utilisateur->prenom.' '.$utilisateur->nom.' ('.$utilisateur->email.')');
+        $utilisateur->anonymiser();
 
         return response()->json(['message' => 'Votre compte a été supprimé.']);
     }

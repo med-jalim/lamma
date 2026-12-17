@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Railway place l'application derrière un proxy HTTPS :
         // on lui fait confiance pour que les liens signés restent valides.
         $middleware->trustProxies(at: '*');
+
+        // ADM : « ->middleware('admin') » sur une route la réserve aux administrateurs
+        $middleware->alias(['admin' => \App\Http\Middleware\EstAdmin::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Le backend est uniquement une API : les erreurs sont toujours renvoyées en JSON

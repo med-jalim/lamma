@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { CalendarDays, House, LogOut, Users } from 'lucide-react'
+import { CalendarDays, House, LogOut, ShieldCheck, Users } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import Logo from './Logo'
 import Seo from './Seo'
@@ -46,6 +46,13 @@ function MiseEnPageApp({ children }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
+            {/* ADM : l'entrée de l'administration, visible seulement pour les administrateurs */}
+            {utilisateur.role === 'admin' && (
+              <NavLink to="/admin" aria-label="Administration"
+                className={({ isActive }) => `grid size-10 place-items-center rounded-lg ${isActive ? 'bg-encre text-creme' : 'hover:bg-encre/5'}`}>
+                <ShieldCheck size={19} aria-hidden="true" />
+              </NavLink>
+            )}
             {/* NOT-01 : la cloche et le nombre de notifications non lues */}
             <Cloche />
             {/* La photo et le prénom mènent au profil */}
