@@ -4,8 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\Invitation;
 use App\Notifications\RelanceInvitation;
+use App\Support\Prevenir;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Notification;
 
 /*
   INV-06 : relancer les invités qui n'ont pas répondu, 7 jours puis 2 jours avant l'événement.
@@ -34,8 +34,8 @@ class EnvoyerRelances extends Command
             ->get();
 
         foreach ($invitations as $invitation) {
-            Notification::route('mail', $invitation->email)
-                ->notify(new RelanceInvitation($invitation->evenement, $invitation));
+            Prevenir::personne($invitation->email, 'relance', '« '.$invitation->evenement->titre.' » approche : répondez à l\'invitation pour aider l\'organisateur.',
+                $invitation->evenement, new RelanceInvitation($invitation->evenement, $invitation));
 
             $invitation->date_relance = now();
             $invitation->save();

@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Commentaire;
 use App\Models\Utilisateur;
+use App\Notifications\Concerns\AvecDesinscription;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -16,7 +17,7 @@ use Illuminate\Support\Str;
 */
 class MentionCommentaire extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use AvecDesinscription, Queueable;
 
     public function __construct(
         public Commentaire $commentaire,
@@ -33,13 +34,13 @@ class MentionCommentaire extends Notification implements ShouldQueue
         $evenement = $this->commentaire->evenement;
         $onglet = $this->commentaire->media_id ? 'album' : 'echanges';
 
-        return (new MailMessage)
+        return $this->avecDesinscription((new MailMessage)
             ->subject($this->auteur->prenom.' vous a cité dans « '.$evenement->titre.' »')
             ->view('emails.mention', [
                 'auteur' => $this->auteur->prenom,
                 'evenement' => $evenement->titre,
                 'extrait' => Str::limit($this->commentaire->contenu, 280),
                 'lien' => config('app.frontend_url').'/evenements/'.$evenement->id.'?onglet='.$onglet,
-            ]);
+            ]));
     }
 }

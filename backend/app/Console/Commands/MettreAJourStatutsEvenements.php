@@ -3,6 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Models\Evenement;
+use App\Notifications\ResumeEvenement;
+use App\Support\Prevenir;
 use Illuminate\Console\Command;
 
 /*
@@ -23,10 +25,16 @@ class MettreAJourStatutsEvenements extends Command
             ->where('date_debut', '<=', now())
             ->update(['statut' => 'en_cours']);
 
-        // O6 : la date de fin est atteinte → terminé
-        $termines = Evenement::whereIn('statut', ['publie', 'en_cours'])
+        // O6 : la date de fin est atteinte → terminé, et chaque participant reçoit le résumé (NOT-02)
+        $aTerminer = Evenement::whereIn('statut', ['publie', 'en_cours'])
             ->where('date_fin', '<=', now())
-            ->update(['statut' => 'termine']);
+            ->get();
+        foreach ($aTerminer as $evenement) {
+            $evenement->statut = 'termine';
+            $evenement->save();
+            $this->envoyerResume($evenement);
+        }
+        $termines = $aTerminer->count();
 
         // O8 : archivage 90 jours après la fin, ou 30 jours après l'annulation
         $archives = Evenement::where('statut', 'termine')->where('date_fin', '<=', now()->subDays(90))
@@ -35,5 +43,17 @@ class MettreAJourStatutsEvenements extends Command
             ->update(['statut' => 'archive']);
 
         $this->info("En cours : $enCours, terminés : $termines, archivés : $archives");
+    }
+
+    // NOT-02 : « Merci d'être venu », avec le nombre de photos et le lien vers l'album
+    private function envoyerResume(Evenement $evenement): void
+    {
+        $participants = $evenement->participantsConfirmes();
+        $nbPhotos = $evenement->medias()->where('type', 'photo')->where('statut', 'publie')->count();
+        $texte = '« '.$evenement->titre.' » est terminé : partagez vos souvenirs dans l\'album.';
+
+        foreach ($participants as $personne) {
+            Prevenir::personne($personne, 'resume', $texte, $evenement, new ResumeEvenement($evenement, $nbPhotos, $participants->count()));
+        }
     }
 }

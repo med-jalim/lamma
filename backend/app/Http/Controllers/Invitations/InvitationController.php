@@ -9,12 +9,12 @@ use App\Models\Groupe;
 use App\Models\Invitation;
 use App\Models\Utilisateur;
 use App\Notifications\InvitationRecue;
+use App\Support\Prevenir;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
 /*
@@ -89,7 +89,8 @@ class InvitationController extends Controller
             $invitation->date_envoi = now();
             $invitation->save();
 
-            Notification::route('mail', $email)->notify(new InvitationRecue($evenement, $invitation));
+            Prevenir::personne($email, 'invitation', $evenement->organisateur->prenom.' vous invite à « '.$evenement->titre.' ».',
+                $evenement, new InvitationRecue($evenement, $invitation));
         }
 
         return [$nouvelles->count(), $emails->count() - $nouvelles->count()];

@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Evenement;
 use App\Models\Invitation;
+use App\Notifications\Concerns\AvecDesinscription;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -16,7 +17,7 @@ use Illuminate\Notifications\Notification;
 */
 class RelanceInvitation extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use AvecDesinscription, Queueable;
 
     public function __construct(
         public Evenement $evenement,
@@ -30,12 +31,12 @@ class RelanceInvitation extends Notification implements ShouldQueue
 
     public function toMail($notifiable): MailMessage
     {
-        return (new MailMessage)
+        return $this->avecDesinscription((new MailMessage)
             ->subject('Vous venez ? '.$this->evenement->titre)
             ->view('emails.relance', [
                 'evenement' => $this->evenement,
                 'organisateur' => $this->evenement->organisateur->prenom,
                 'lien' => $this->invitation->lienPersonnel(),
-            ]);
+            ]));
     }
 }

@@ -7,6 +7,7 @@ use App\Http\Requests\Invitations\ReponseRequest;
 use App\Models\Evenement;
 use App\Models\Invitation;
 use App\Models\Utilisateur;
+use App\Support\Prevenir;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -43,12 +44,36 @@ class ReponseInvitationController extends Controller
 
         // La transaction verrouille l'événement : deux invités qui répondent en même temps
         // ne peuvent pas prendre la dernière place tous les deux.
+        $ancienStatut = $invitation->statut;
         DB::transaction(function () use ($request, $invitation, $accompagnants) {
             Evenement::whereKey($invitation->evenement_id)->lockForUpdate()->first();
             $invitation->repondre($request->validated('reponse'), $accompagnants, $request->validated('regime'));
         });
 
+        // Les organisateurs voient la réponse dans leur centre de notifications (seulement si elle a changé)
+        if ($invitation->statut !== $ancienStatut) {
+            $this->prevenirOrganisateurs($invitation);
+        }
+
         return response()->json($this->donnees($invitation->fresh()));
+    }
+
+    // « Karim vient à … », « Karim ne viendra pas à … » : pour l'organisateur et les co-organisateurs
+    private function prevenirOrganisateurs(Invitation $invitation): void
+    {
+        $evenement = $invitation->evenement;
+        $qui = Utilisateur::where('email', $invitation->email)->value('prenom') ?? $invitation->email;
+        $phrase = match ($invitation->statut) {
+            'confirmee' => 'vient à',
+            'peut_etre' => 'viendra peut-être à',
+            'liste_attente' => 'est sur liste d\'attente pour',
+            default => 'ne viendra pas à',
+        };
+
+        $organisateurs = $evenement->coOrganisateurs()->get()->push($evenement->organisateur);
+        foreach ($organisateurs as $organisateur) {
+            Prevenir::personne($organisateur, 'reponse', $qui.' '.$phrase.' « '.$evenement->titre.' ».', $evenement);
+        }
     }
 
     // L'invitation du jeton, avec son événement (404 si le lien est faux ou l'événement supprimé)

@@ -1,26 +1,29 @@
 <?php
 
+use App\Http\Controllers\Album\MediaController;
+use App\Http\Controllers\Album\SignalementController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\MotDePasseController;
 use App\Http\Controllers\Auth\ProfilController;
-use App\Http\Controllers\Album\MediaController;
-use App\Http\Controllers\Album\SignalementController;
 use App\Http\Controllers\Auth\VerificationEmailController;
-use App\Http\Controllers\Echanges\CommentaireController;
 use App\Http\Controllers\Budget\BudgetController;
 use App\Http\Controllers\Budget\DepenseController;
 use App\Http\Controllers\Budget\RemboursementController;
+use App\Http\Controllers\Echanges\CommentaireController;
 use App\Http\Controllers\Evenements\CalendrierController;
 use App\Http\Controllers\Evenements\CoOrganisateurController;
 use App\Http\Controllers\Evenements\CouvertureController;
 use App\Http\Controllers\Evenements\DuplicationController;
-use App\Http\Controllers\TableauDeBordController;
 use App\Http\Controllers\Evenements\EvenementController;
 use App\Http\Controllers\Evenements\PagePubliqueController;
 use App\Http\Controllers\Groupes\GroupeController;
 use App\Http\Controllers\Groupes\MembreController;
 use App\Http\Controllers\Invitations\InvitationController;
 use App\Http\Controllers\Invitations\ReponseInvitationController;
+use App\Http\Controllers\Notifications\DesinscriptionController;
+use App\Http\Controllers\Notifications\NotificationController;
+use App\Http\Controllers\Notifications\PreferenceController;
+use App\Http\Controllers\TableauDeBordController;
 use App\Http\Controllers\Taches\TacheController;
 use App\Models\Categorie;
 use Illuminate\Support\Facades\Route;
@@ -89,6 +92,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/evenements/{evenement}/invitations/{invitation}', [InvitationController::class, 'destroy']);
     Route::post('/evenements/{evenement}/invitations/groupe', [InvitationController::class, 'inviterGroupe']); // GRP-03
 
+    // Notifications (NOT-01) et préférences (AUT-06)
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/non-lues', [NotificationController::class, 'nombreNonLues']);
+    Route::post('/notifications/tout-lire', [NotificationController::class, 'toutLire']);
+    Route::post('/notifications/{notification}/lue', [NotificationController::class, 'lire']);
+    Route::get('/preferences-notifications', [PreferenceController::class, 'index']);
+    Route::put('/preferences-notifications/{type:code}', [PreferenceController::class, 'update']);
+
     // Échanges (COM-01 à COM-03) : ?media_id=12 pour les commentaires d'une photo de l'album
     Route::get('/evenements/{evenement}/commentaires', [CommentaireController::class, 'index']);
     Route::post('/evenements/{evenement}/commentaires', [CommentaireController::class, 'store'])->middleware('throttle:20,1');
@@ -139,3 +150,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/taches/{tache}/prendre', [TacheController::class, 'prendre']);
     Route::post('/taches/{tache}/liberer', [TacheController::class, 'liberer']);
 });
+
+// NOT-03 : désinscription en un clic depuis un e-mail (sans connexion : le lien signé suffit)
+Route::match(['get', 'post'], '/desinscription/{utilisateur}/{code}', DesinscriptionController::class)
+    ->name('desinscription')
+    ->middleware(['signed', 'throttle:20,1']);

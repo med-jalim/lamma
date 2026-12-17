@@ -35,6 +35,10 @@
                     <tr>
                         <td style="padding:24px 8px; font-size:13px; line-height:1.5; color:#5B6656;">
                             @yield('raison')
+                            {{-- NOT-03 : seulement dans les e-mails non essentiels (voir AvecDesinscription) --}}
+                            @isset($desinscription)
+                                <br><a href="{{ $desinscription }}" style="color:#5B6656;">Ne plus recevoir ce type d'e-mail</a>
+                            @endisset
                             <br>Lamma · <span lang="ar">لمّة</span> — on se retrouve quand ?
                         </td>
                     </tr>

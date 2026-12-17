@@ -12,6 +12,7 @@ import EvenementsListe from './pages/EvenementsListe'
 import EvenementFormulaire from './pages/EvenementFormulaire'
 import EvenementDetail from './pages/EvenementDetail'
 import Profil from './pages/Profil'
+import Notifications from './pages/Notifications'
 import Groupes from './pages/Groupes'
 import GroupeDetail from './pages/GroupeDetail'
 import RejoindreGroupe from './pages/RejoindreGroupe'
@@ -41,6 +42,7 @@ function App() {
           <Route path="/evenements/:id" element={<RouteProtegee><EvenementDetail /></RouteProtegee>} />
           <Route path="/evenements/:id/modifier" element={<RouteProtegee><EvenementFormulaire /></RouteProtegee>} />
           <Route path="/profil" element={<RouteProtegee><Profil /></RouteProtegee>} />
+          <Route path="/notifications" element={<RouteProtegee><Notifications /></RouteProtegee>} />
           <Route path="/groupes" element={<RouteProtegee><Groupes /></RouteProtegee>} />
           <Route path="/groupes/:id" element={<RouteProtegee><GroupeDetail /></RouteProtegee>} />
           <Route path="/groupes/rejoindre/:jeton" element={<RouteProtegee><RejoindreGroupe /></RouteProtegee>} />

@@ -15,3 +15,6 @@ Schedule::command('invitations:relances')->dailyAt('10:00');
 
 // Rappels des tâches dont l'échéance approche (TAC-04), toutes les heures
 Schedule::command('taches:rappels')->hourly();
+
+// Rappel la veille de l'événement (NOT-02), chaque jour à 18 h
+Schedule::command('evenements:rappels-veille')->dailyAt('18:00');

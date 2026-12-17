@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Tache;
 use App\Notifications\RappelTache;
+use App\Support\Prevenir;
 use Illuminate\Console\Command;
 
 /*
@@ -26,7 +27,8 @@ class EnvoyerRappelsTaches extends Command
             ->get();
 
         foreach ($taches as $tache) {
-            $tache->responsable->notify(new RappelTache($tache));
+            Prevenir::personne($tache->responsable, 'rappel_tache', 'Rappel : « '.$tache->titre.' » est à faire avant le '.$tache->echeance->format('d/m à H:i').'.',
+                $tache->evenement, new RappelTache($tache));
 
             $tache->date_rappel = now();
             $tache->save();

@@ -9,6 +9,7 @@ import Avatar from '../components/Avatar'
 import Champ from '../components/Champ'
 import ChampMotDePasse from '../components/ChampMotDePasse'
 import ListeDeroulante from '../components/ListeDeroulante'
+import PreferencesNotifications from '../components/profil/PreferencesNotifications'
 import Bouton from '../components/Bouton'
 import Alerte from '../components/Alerte'
 import { reduireImage, telechargerDepuisApi } from '../utils/fichiers'
@@ -223,6 +224,9 @@ function Profil() {
               <Bouton enCours={enCours === 'profil'} pleineLargeur={false}><Save size={18} /> Enregistrer</Bouton>
             </div>
           </form>
+
+          {/* AUT-06 : mes préférences de notification */}
+          <PreferencesNotifications />
 
           {/* AUT-07 : mes données */}
           <section aria-labelledby="titre-donnees" className="rounded-3xl bg-creme p-6 sm:p-8">

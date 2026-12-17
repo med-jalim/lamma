@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Notifications\PlaceLiberee;
+use App\Support\Prevenir;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -9,8 +11,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Notification;
-use App\Notifications\PlaceLiberee;
 
 // Modèle EVENEMENT
 class Evenement extends Model
@@ -250,7 +250,8 @@ class Evenement extends Model
             $invitation->statut = 'confirmee';
             $invitation->save();
 
-            Notification::route('mail', $invitation->email)->notify(new PlaceLiberee($this, $invitation));
+            Prevenir::personne($invitation->email, 'place_liberee', 'Une place s\'est libérée : votre venue à « '.$this->titre.' » est confirmée.',
+                $this, new PlaceLiberee($this, $invitation));
         }
     }
 

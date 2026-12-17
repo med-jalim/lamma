@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import Logo from './Logo'
 import Seo from './Seo'
 import Avatar from './Avatar'
+import Cloche from './Cloche'
 
 // Les pages principales de l'espace connecté (dans le menu du haut, ou dans la barre du bas sur téléphone)
 const liens = [
@@ -45,6 +46,8 @@ function MiseEnPageApp({ children }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
+            {/* NOT-01 : la cloche et le nombre de notifications non lues */}
+            <Cloche />
             {/* La photo et le prénom mènent au profil */}
             <Link to="/profil" aria-label="Mon profil" className="flex items-center gap-2 rounded-lg p-1 pr-2 text-sm hover:bg-encre/5">
               <Avatar utilisateur={utilisateur} taille="size-8" />

@@ -9,11 +9,11 @@ use App\Http\Resources\EvenementResource;
 use App\Models\Evenement;
 use App\Notifications\EvenementAnnule;
 use App\Notifications\EvenementModifie;
+use App\Support\Prevenir;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -104,8 +104,8 @@ class EvenementController extends Controller
         $changementImportant = $evenement->wasChanged(['date_debut', 'date_fin', 'lieu_nom', 'lieu_adresse']);
         if ($changementImportant && $evenement->statut !== 'brouillon') {
             foreach ($evenement->invitationsAPrevenir() as $invitation) {
-                Notification::route('mail', $invitation->email)
-                    ->notify(new EvenementModifie($evenement, $invitation));
+                Prevenir::personne($invitation->email, 'modification', '« '.$evenement->titre.' » change de date ou de lieu : vérifiez les nouvelles informations.',
+                    $evenement, new EvenementModifie($evenement, $invitation));
             }
         }
 
@@ -167,7 +167,8 @@ class EvenementController extends Controller
 
         // O7 : chaque invité reçoit le motif de l'annulation par e-mail
         foreach ($evenement->invitationsAPrevenir() as $invitation) {
-            Notification::route('mail', $invitation->email)->notify(new EvenementAnnule($evenement));
+            Prevenir::personne($invitation->email, 'annulation', '« '.$evenement->titre.' » est annulé par l\'organisateur.',
+                $evenement, new EvenementAnnule($evenement));
         }
 
         return new EvenementResource($evenement->load('categorie'));

@@ -8,11 +8,11 @@ use App\Models\Evenement;
 use App\Models\Media;
 use App\Models\Signalement;
 use App\Notifications\MentionCommentaire;
+use App\Support\Prevenir;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 /*
@@ -113,8 +113,11 @@ class CommentaireController extends Controller
             return $commentaire;
         });
 
-        // Le message part après l'enregistrement (la file d'attente envoie l'e-mail sans faire attendre l'auteur)
-        Notification::send($mentionnes, new MentionCommentaire($commentaire, $moi));
+        // COM-03 : chaque personne citée est prévenue (centre de notifications et/ou e-mail, selon ses choix)
+        foreach ($mentionnes as $personne) {
+            Prevenir::personne($personne, 'mention', $moi->prenom.' vous a cité dans « '.$evenement->titre.' ».',
+                $evenement, new MentionCommentaire($commentaire, $moi));
+        }
 
         return response()->json(['message' => $parent ? 'Réponse publiée.' : 'Message publié.'], 201);
     }

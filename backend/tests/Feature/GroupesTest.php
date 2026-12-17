@@ -203,7 +203,9 @@ class GroupesTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('message', '« La famille » : 2 invitations envoyées.');
 
-        Notification::assertSentOnDemandTimes(InvitationRecue::class, 2);
+        // Karim et Nadia ont un compte : l'e-mail leur est envoyé, et l'invitation apparaît dans leurs notifications
+        Notification::assertSentTo([$karim, $nadia], InvitationRecue::class);
+        $this->assertSame(1, $karim->notificationsRecues()->count());
         $this->assertTrue($evenement->groupes()->whereKey($groupe->id)->exists());
 
         // Un groupe dont je ne fais pas partie : refusé

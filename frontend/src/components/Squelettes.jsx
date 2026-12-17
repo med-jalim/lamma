@@ -347,3 +347,20 @@ export function SqueletteEchanges() {
     </ZoneChargement>
   )
 }
+
+// Le centre de notifications : une liste de lignes (une pastille ronde et deux lignes de texte)
+export function SqueletteNotifications() {
+  return (
+    <ZoneChargement libelle="Chargement des notifications…" className="space-y-2">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <div key={n} className="flex items-start gap-3 rounded-2xl bg-creme p-4">
+          <Bloc className="size-10 shrink-0 rounded-full" />
+          <div className="flex-1">
+            <Bloc className="h-4 w-4/5" />
+            <Bloc className="mt-2 h-3 w-24" />
+          </div>
+        </div>
+      ))}
+    </ZoneChargement>
+  )
+}

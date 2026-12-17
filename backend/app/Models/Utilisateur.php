@@ -71,6 +71,22 @@ class Utilisateur extends Authenticatable implements MustVerifyEmail
     }
 
     // Envoie notre e-mail de vérification en français (à la place de celui de Laravel)
+    /*
+      AUT-06 : ses choix par type de notification (PREFERER).
+      Une ligne n'existe que pour un type qu'il a changé ; sinon tout est activé.
+    */
+    public function preferencesNotification(): BelongsToMany
+    {
+        return $this->belongsToMany(TypeNotification::class, 'preferences_notification')
+            ->withPivot('par_email', 'dans_app');
+    }
+
+    // NOT-01 : son centre de notifications (« notifications() » est déjà pris par Laravel pour son propre système)
+    public function notificationsRecues(): HasMany
+    {
+        return $this->hasMany(Notification::class);
+    }
+
     public function sendEmailVerificationNotification(): void
     {
         $this->notify(new VerificationEmail);
