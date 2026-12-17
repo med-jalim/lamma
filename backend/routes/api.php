@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\ProfilController;
 use App\Http\Controllers\Album\MediaController;
 use App\Http\Controllers\Album\SignalementController;
 use App\Http\Controllers\Auth\VerificationEmailController;
+use App\Http\Controllers\Echanges\CommentaireController;
 use App\Http\Controllers\Budget\BudgetController;
 use App\Http\Controllers\Budget\DepenseController;
 use App\Http\Controllers\Budget\RemboursementController;
@@ -87,6 +88,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/evenements/{evenement}/invitations', [InvitationController::class, 'store']);
     Route::delete('/evenements/{evenement}/invitations/{invitation}', [InvitationController::class, 'destroy']);
     Route::post('/evenements/{evenement}/invitations/groupe', [InvitationController::class, 'inviterGroupe']); // GRP-03
+
+    // Échanges (COM-01 à COM-03) : ?media_id=12 pour les commentaires d'une photo de l'album
+    Route::get('/evenements/{evenement}/commentaires', [CommentaireController::class, 'index']);
+    Route::post('/evenements/{evenement}/commentaires', [CommentaireController::class, 'store'])->middleware('throttle:20,1');
+    Route::post('/commentaires/{commentaire}/epingler', [CommentaireController::class, 'epingler']);
+    Route::delete('/commentaires/{commentaire}', [CommentaireController::class, 'destroy']);
+    Route::post('/commentaires/{commentaire}/signaler', [CommentaireController::class, 'signaler'])->middleware('throttle:10,1');
 
     // Album (MED-01 à MED-06) : envoi direct vers R2 en trois temps (préparer, envoyer, confirmer)
     Route::get('/evenements/{evenement}/medias', [MediaController::class, 'index']);

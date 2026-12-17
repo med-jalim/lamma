@@ -28,6 +28,11 @@ body {
   outline-offset: 2px;
 }
 
+/* Zone de message des échanges : son cadre devient vert au focus, le contour orange ferait double emploi */
+.zone-message:focus-visible {
+  outline: none;
+}
+
 /* ---------- Pages de compte : le panneau change de côté ---------- */
 
 /* Grand écran : deux colonnes égales, le panneau et le formulaire */

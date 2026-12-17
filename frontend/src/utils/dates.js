@@ -71,3 +71,14 @@ export function decalerDate(texte, frequence, n) {
   date.setDate(Math.min(jour, dernierJour))
   return date
 }
+
+// Depuis quand un message a été écrit : « à l'instant », « il y a 5 minutes », « hier », puis « 12 déc. »
+export function ilYa(texte) {
+  const secondes = Math.round((Date.now() - new Date(texte)) / 1000)
+  const format = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' }) // numeric auto : « hier » plutôt que « il y a 1 jour »
+  if (secondes < 60) return 'à l\'instant'
+  if (secondes < 3600) return format.format(-Math.floor(secondes / 60), 'minute')
+  if (secondes < 86400) return format.format(-Math.floor(secondes / 3600), 'hour')
+  if (secondes < 7 * 86400) return format.format(-Math.floor(secondes / 86400), 'day')
+  return new Date(texte).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+}

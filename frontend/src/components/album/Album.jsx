@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Download, Heart, Images, Play, Trash2 } from 'lucide-react'
+import { Download, Heart, Images, MessageCircle, Play, Trash2 } from 'lucide-react'
 import api from '../../api/client'
 import { messageGeneral } from '../../api/erreurs'
 import Alerte from '../Alerte'
@@ -45,6 +45,14 @@ function Album({ evenementId, titre }) {
     setAlbum((avant) => ({
       ...avant,
       medias: avant.medias.map((media) => (media.id === id ? { ...media, j_aime, nb_likes } : media)),
+    }))
+  }
+
+  // MED-05 : après un commentaire, le compteur de la photo change dans la grille
+  function commente(id, nombre) {
+    setAlbum((avant) => ({
+      ...avant,
+      medias: avant.medias.map((media) => (media.id === id ? { ...media, nb_commentaires: nombre } : media)),
     }))
   }
 
@@ -136,9 +144,15 @@ function Album({ evenementId, titre }) {
                     </span>
                   </>
                 )}
-                {media.nb_likes > 0 && (
-                  <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-full bg-encre/60 px-2 py-0.5 text-xs text-creme tabular-nums">
-                    <Heart size={12} className={media.j_aime ? 'fill-orange text-orange' : ''} aria-hidden="true" /> {media.nb_likes}
+                {/* Les « j'aime » et les commentaires, en petit sur la miniature */}
+                {(media.nb_likes > 0 || media.nb_commentaires > 0) && (
+                  <span className="absolute bottom-1.5 left-1.5 flex items-center gap-2 rounded-full bg-encre/60 px-2 py-0.5 text-xs text-creme tabular-nums">
+                    {media.nb_likes > 0 && (
+                      <span className="flex items-center gap-1"><Heart size={12} className={media.j_aime ? 'fill-orange text-orange' : ''} aria-hidden="true" /> {media.nb_likes}</span>
+                    )}
+                    {media.nb_commentaires > 0 && (
+                      <span className="flex items-center gap-1"><MessageCircle size={12} aria-hidden="true" /> {media.nb_commentaires}</span>
+                    )}
                   </span>
                 )}
               </button>
@@ -147,8 +161,8 @@ function Album({ evenementId, titre }) {
         </ul>
       )}
 
-      <Visionneuse medias={medias} rang={ouvert} onChanger={setOuvert} onFermer={() => setOuvert(null)}
-        onAime={aime} onSupprimer={setASupprimer} />
+      <Visionneuse evenementId={evenementId} medias={medias} rang={ouvert} onChanger={setOuvert} onFermer={() => setOuvert(null)}
+        onAime={aime} onSupprimer={setASupprimer} onCommente={commente} />
 
       <FenetreConfirmation
         ouverte={aSupprimer !== null}

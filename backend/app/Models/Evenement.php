@@ -55,6 +55,12 @@ class Evenement extends Model
         return $this->belongsTo(Categorie::class);
     }
 
+    // Les commentaires de l'événement et de ses photos (COMMENTER_EVT, COM)
+    public function commentaires(): HasMany
+    {
+        return $this->hasMany(Commentaire::class);
+    }
+
     // Les photos et vidéos de l'album (PUBLIER, MED)
     public function medias(): HasMany
     {
@@ -260,7 +266,7 @@ class Evenement extends Model
         return Utilisateur::whereIn('id', $idsOrganisateurs)
             ->orWhereIn('email', $emailsInvites)
             ->orderBy('prenom')
-            ->get(['id', 'prenom', 'nom']);
+            ->get(['id', 'prenom', 'nom', 'photo']);
     }
 
     // INV-08 : nombre d'invitations par réponse

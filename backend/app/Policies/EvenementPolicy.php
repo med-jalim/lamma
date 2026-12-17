@@ -42,6 +42,12 @@ class EvenementPolicy
         return $evenement->estParticipantConfirme($utilisateur);
     }
 
+    // Lire les échanges et commenter (COM) : les mêmes personnes que l'album
+    public function commenter(Utilisateur $utilisateur, Evenement $evenement): bool
+    {
+        return $this->voirAlbum($utilisateur, $evenement);
+    }
+
     // Voir l'album, aimer et signaler : les organisateurs et toutes les personnes invitées
     public function voirAlbum(Utilisateur $utilisateur, Evenement $evenement): bool
     {

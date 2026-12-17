@@ -332,3 +332,18 @@ export function SqueletteAlbum() {
     </ZoneChargement>
   )
 }
+
+// Une conversation : la zone pour écrire, puis quelques messages (un avatar rond et une bulle)
+export function SqueletteEchanges() {
+  return (
+    <ZoneChargement libelle="Chargement des messages…" className="space-y-5">
+      <Bloc className="h-16 w-full rounded-2xl" />
+      {['w-3/4', 'w-1/2', 'w-2/3'].map((largeur) => (
+        <div key={largeur} className="flex gap-3">
+          <Bloc className="size-10 shrink-0 rounded-full" />
+          <Bloc className={`h-16 rounded-2xl ${largeur}`} />
+        </div>
+      ))}
+    </ZoneChargement>
+  )
+}

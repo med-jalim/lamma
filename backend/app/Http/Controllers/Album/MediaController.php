@@ -52,7 +52,7 @@ class MediaController extends Controller
         $medias = $evenement->medias()
             ->where('statut', 'publie')
             ->with('auteur:id,prenom,nom,photo')
-            ->withCount('likes')
+            ->withCount(['likes', 'commentaires' => fn ($requete) => $requete->where('statut', 'publie')])
             ->withExists(['likes as j_aime' => fn ($requete) => $requete->where('utilisateur_id', $moi->id)])
             ->latest()->latest('id')
             ->get();
@@ -69,6 +69,7 @@ class MediaController extends Controller
                 'date' => $media->created_at->toIso8601String(),
                 'auteur' => $media->auteur,
                 'nb_likes' => $media->likes_count,
+                'nb_commentaires' => $media->commentaires_count,
                 'j_aime' => $media->j_aime,
                 'est_a_moi' => $media->auteur_id === $moi->id,
                 // MED-06 : l'auteur ou un organisateur peut supprimer

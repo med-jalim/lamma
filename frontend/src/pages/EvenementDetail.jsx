@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, Images, Wallet, CalendarPlus, Copy, CopyPlus, ImagePlus, ExternalLink, FileText, ListChecks, MapPin, Pencil, Send, Users } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Images, MessageCircle, Wallet, CalendarPlus, Copy, CopyPlus, ImagePlus, ExternalLink, FileText, ListChecks, MapPin, Pencil, Send, Users } from 'lucide-react'
 import api from '../api/client'
 import { erreursDesChamps, messageGeneral } from '../api/erreurs'
 import MiseEnPageApp from '../components/MiseEnPageApp'
@@ -14,6 +14,7 @@ import Invites from '../components/evenement/Invites'
 import Taches from '../components/evenement/Taches'
 import Budget from '../components/budget/Budget'
 import Album from '../components/album/Album'
+import Conversation from '../components/echanges/Conversation'
 import ChoixCouverture from '../components/evenement/ChoixCouverture'
 import FenetreDuplication from '../components/evenement/FenetreDuplication'
 import FenetreConfirmation from '../components/FenetreConfirmation'
@@ -29,7 +30,7 @@ const classeLienSecondaire = 'flex h-12 items-center justify-center gap-2 rounde
 /*
   Page de détail d'un événement, avec les actions de l'organisateur (EVT-03 à EVT-07).
   En haut : un résumé (titre, date, lieu, places) et les boutons d'action.
-  En dessous : des onglets (Invités, Tâches, Détails) pour ne pas tout empiler sur une seule longue page.
+  En dessous : des onglets (Invités, Tâches, Budget, Échanges, Album, Détails) pour ne pas tout empiler sur une seule longue page.
 
   key={id} : quand on passe d'un événement à un autre (par exemple vers une copie), React repart
   d'une page neuve, sans garder les messages ni les fenêtres de l'événement précédent.
@@ -145,6 +146,7 @@ function PageEvenement() {
     estOrganisateur && { cle: 'invites', libelle: 'Invités', Icone: Users },
     { cle: 'taches', libelle: 'Tâches', Icone: ListChecks },
     participeAuBudget && statut !== 'brouillon' && { cle: 'budget', libelle: 'Budget', Icone: Wallet },
+    statut !== 'brouillon' && { cle: 'echanges', libelle: 'Échanges', Icone: MessageCircle },
     statut !== 'brouillon' && { cle: 'album', libelle: 'Album', Icone: Images },
     { cle: 'details', libelle: 'Détails', Icone: FileText },
   ].filter(Boolean)
@@ -337,6 +339,15 @@ function PageEvenement() {
 
       {/* Budget partagé (module BUD) : affiché seulement quand l'onglet est ouvert (les chiffres sont chargés à ce moment-là) */}
       {onglet === 'budget' && <Budget evenementId={id} titre={evenement.titre} />}
+
+      {/* Échanges (module COM) : la conversation de l'événement, chargée quand l'onglet est ouvert */}
+      {onglet === 'echanges' && (
+        <section aria-labelledby="titre-echanges" className="mt-8 max-w-2xl">
+          <h2 id="titre-echanges" className="font-titre text-2xl">Échanges</h2>
+          <p className="mb-5 mt-1 text-sm text-encre/60">Les messages de tous les participants. Tapez @ pour prévenir quelqu'un par e-mail.</p>
+          <Conversation evenementId={id} />
+        </section>
+      )}
 
       {/* Album (module MED) : chargé seulement quand l'onglet est ouvert */}
       {onglet === 'album' && <Album evenementId={id} titre={evenement.titre} />}

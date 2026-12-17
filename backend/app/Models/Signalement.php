@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /*
   Modèle SIGNALEMENT (MED-06, ADM-02) : un contenu signalé par un utilisateur.
-  Il vise un seul contenu (un média ou un événement). Un administrateur le traite ensuite.
+  Il vise un seul contenu (un média, un commentaire ou un événement). Un administrateur le traite ensuite.
 */
 class Signalement extends Model
 {
@@ -23,6 +23,11 @@ class Signalement extends Model
     public function auteur(): BelongsTo
     {
         return $this->belongsTo(Utilisateur::class, 'auteur_id');
+    }
+
+    public function commentaire(): BelongsTo
+    {
+        return $this->belongsTo(Commentaire::class);
     }
 
     public function media(): BelongsTo

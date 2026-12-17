@@ -34,6 +34,12 @@ class Media extends Model
         return $this->belongsToMany(Utilisateur::class, 'media_likes')->withPivot('created_at');
     }
 
+    // Les commentaires sur ce média (COMMENTER_MEDIA, MED-05)
+    public function commentaires(): HasMany
+    {
+        return $this->hasMany(Commentaire::class);
+    }
+
     public function signalements(): HasMany
     {
         return $this->hasMany(Signalement::class);
