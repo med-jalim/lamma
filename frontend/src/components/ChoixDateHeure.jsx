@@ -11,6 +11,7 @@ import { dateCourte } from '../utils/dates'
   - sansPasse : si vrai, les jours déjà passés sont grisés aussi
   - heureParDefaut : l'heure proposée tant qu'on n'en a pas choisi
   - aDroite : la fenêtre s'aligne sur le bord droit du champ (pour un champ placé à droite)
+  - sansHeure : on choisit seulement un jour ; la valeur est alors « 2027-01-15 » (ex. la date d'une dépense)
 
   Clavier : flèches pour changer de jour, Entrée pour choisir, Échap pour fermer.
 */
@@ -22,7 +23,7 @@ function texteJour(annee, mois, jour) {
   return `${annee}-${String(mois + 1).padStart(2, '0')}-${String(jour).padStart(2, '0')}`
 }
 
-function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansPasse = false, heureParDefaut = '19:00', aDroite = false }) {
+function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansPasse = false, heureParDefaut = '19:00', aDroite = false, sansHeure = false }) {
   // La date du jour, calculée une seule fois à l'affichage du composant
   const [aujourdhui] = useState(() => {
     const maintenant = new Date()
@@ -70,7 +71,21 @@ function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansP
   }
 
   function choisirJour(nouveauJour) {
+    if (sansHeure) {
+      onChange(nouveauJour)
+      fermer() // un seul choix à faire : la fenêtre se ferme tout de suite
+      return
+    }
     onChange(`${nouveauJour}T${heure}`)
+  }
+
+  // Le texte affiché dans le champ, ex. « jeu. 17 décembre 2026 » ou « 17 déc. à 20:00 »
+  function texteAffiche() {
+    if (!sansHeure) {
+      return dateCourte(valeur)
+    }
+    const [annee, numeroMois, numeroJour] = valeur.split('-').map(Number)
+    return new Date(annee, numeroMois - 1, numeroJour).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })
   }
 
   function choisirHeure(nouvelleHeure) {
@@ -117,7 +132,7 @@ function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansP
       >
         <CalendarDays size={18} className="shrink-0 text-encre/50" />
         <span id={`${name}-valeur`} className={`truncate ${valeur ? '' : 'text-encre/35'}`}>
-          {valeur ? dateCourte(valeur) : 'Choisir une date'}
+          {valeur ? texteAffiche() : 'Choisir une date'}
         </span>
       </button>
 
@@ -185,7 +200,7 @@ function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansP
               </div>
 
               {/* L'heure : deux colonnes (heures, minutes) */}
-              <ChoixHeure heure={heure} onChange={choisirHeure} />
+              {!sansHeure && <ChoixHeure heure={heure} onChange={choisirHeure} />}
             </div>
 
             <div className="mt-3 flex items-center justify-between gap-3 border-t border-encre/10 pt-3">

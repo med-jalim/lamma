@@ -277,3 +277,44 @@ export function SqueletteGroupe() {
     </ZoneChargement>
   )
 }
+
+// L'onglet Budget : l'en-tête, les trois chiffres clés, puis la liste des dépenses à côté du graphique
+export function SqueletteBudget() {
+  return (
+    <ZoneChargement libelle="Chargement du budget…" className="mt-8">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <Bloc className="h-8 w-48" />
+          <Bloc className="mt-2 h-3 w-56" />
+        </div>
+        <Bloc className="h-11 w-44" />
+      </div>
+      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+        {[1, 2, 3].map((n) => (
+          <div key={n} className="rounded-3xl bg-creme p-5">
+            <Bloc className="h-3 w-20" />
+            <Bloc className="mt-3 h-8 w-28" />
+          </div>
+        ))}
+      </div>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem]">
+        <div className="min-w-0 space-y-2">
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="flex items-center gap-3 rounded-2xl bg-creme p-3 pl-4">
+              <Bloc className="size-10 shrink-0" />
+              <div className="flex-1 space-y-2">
+                <Bloc className="h-4 w-1/2" />
+                <Bloc className="h-3 w-3/4" />
+              </div>
+              <Bloc className="h-4 w-16" />
+            </div>
+          ))}
+        </div>
+        <div className="min-w-0 space-y-3 rounded-3xl bg-creme p-5">
+          <Bloc className="h-5 w-32" />
+          {[1, 2, 3].map((n) => <Bloc key={n} className="h-3 w-full rounded-full" />)}
+        </div>
+      </div>
+    </ZoneChargement>
+  )
+}

@@ -4,6 +4,9 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\MotDePasseController;
 use App\Http\Controllers\Auth\ProfilController;
 use App\Http\Controllers\Auth\VerificationEmailController;
+use App\Http\Controllers\Budget\BudgetController;
+use App\Http\Controllers\Budget\DepenseController;
+use App\Http\Controllers\Budget\RemboursementController;
 use App\Http\Controllers\Evenements\CalendrierController;
 use App\Http\Controllers\Evenements\CoOrganisateurController;
 use App\Http\Controllers\Evenements\CouvertureController;
@@ -82,6 +85,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/evenements/{evenement}/invitations', [InvitationController::class, 'store']);
     Route::delete('/evenements/{evenement}/invitations/{invitation}', [InvitationController::class, 'destroy']);
     Route::post('/evenements/{evenement}/invitations/groupe', [InvitationController::class, 'inviterGroupe']); // GRP-03
+
+    // Budget partagé (BUD-01 à BUD-06)
+    Route::get('/evenements/{evenement}/budget', [BudgetController::class, 'show']);
+    Route::put('/evenements/{evenement}/budget', [BudgetController::class, 'prevision']);
+    Route::get('/evenements/{evenement}/budget/export', [BudgetController::class, 'exporter'])->middleware('throttle:10,1');
+    Route::post('/evenements/{evenement}/depenses', [DepenseController::class, 'store']);
+    Route::put('/depenses/{depense}', [DepenseController::class, 'update']);
+    Route::delete('/depenses/{depense}', [DepenseController::class, 'destroy']);
+    Route::post('/evenements/{evenement}/remboursements', [RemboursementController::class, 'store']);
+    Route::delete('/remboursements/{remboursement}', [RemboursementController::class, 'destroy']);
 
     // Groupes de proches (GRP-01 à GRP-04)
     Route::get('/groupes/rejoindre/{jeton}', [MembreController::class, 'apercu']);

@@ -35,4 +35,10 @@ class EvenementPolicy
     {
         return $evenement->estCreePar($utilisateur);
     }
+
+    // Voir le budget, ajouter une dépense ou un remboursement : les participants (règle C3)
+    public function participerAuBudget(Utilisateur $utilisateur, Evenement $evenement): bool
+    {
+        return $evenement->participeAuBudget($utilisateur);
+    }
 }

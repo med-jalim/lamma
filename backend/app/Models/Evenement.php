@@ -55,6 +55,39 @@ class Evenement extends Model
         return $this->belongsTo(Categorie::class);
     }
 
+    // Les dépenses de l'événement (ENGAGER, BUD-02)
+    public function depenses(): HasMany
+    {
+        return $this->hasMany(Depense::class);
+    }
+
+    // Les remboursements déclarés (REGLER, BUD-04)
+    public function remboursements(): HasMany
+    {
+        return $this->hasMany(Remboursement::class);
+    }
+
+    /*
+      Les participants au budget (règle C3) : l'organisateur, les co-organisateurs
+      et les invités qui ont confirmé leur venue et qui ont un compte Lamma.
+      Ce sont les seules personnes qui peuvent payer, partager une dépense ou rembourser.
+    */
+    public function participantsBudget(): Collection
+    {
+        $emailsConfirmes = $this->invitations()->where('statut', 'confirmee')->pluck('email');
+
+        return Utilisateur::where('id', $this->organisateur_id)
+            ->orWhereIn('id', $this->coOrganisateurs()->pluck('utilisateurs.id'))
+            ->orWhereIn('email', $emailsConfirmes)
+            ->orderBy('prenom')
+            ->get();
+    }
+
+    public function participeAuBudget(Utilisateur $utilisateur): bool
+    {
+        return $this->participantsBudget()->contains('id', $utilisateur->id);
+    }
+
     // Les groupes invités à l'événement (INVITER_GROUPE, GRP-03)
     public function groupes(): BelongsToMany
     {
