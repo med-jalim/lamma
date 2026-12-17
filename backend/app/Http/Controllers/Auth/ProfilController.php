@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Comptes\PhotoRequest;
 use App\Http\Requests\Comptes\ProfilRequest;
+use App\Support\Fichiers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,14 +30,14 @@ class ProfilController extends Controller
         return response()->json($utilisateur);
     }
 
-    // AUT-05 : la photo est transformée en texte « data:image/...;base64,... » et gardée dans la base
+    // AUT-05 : la photo est rangée dans Cloudflare R2 ; la base garde seulement son adresse
     public function changerPhoto(PhotoRequest $request): JsonResponse
     {
-        $fichier = $request->file('photo');
-        $texte = 'data:'.$fichier->getMimeType().';base64,'.base64_encode($fichier->get());
-
         $utilisateur = $request->user();
-        $utilisateur->update(['photo' => $texte]);
+        $anciennePhoto = $utilisateur->photo;
+
+        $utilisateur->update(['photo' => Fichiers::envoyer($request->file('photo'), 'photos')]);
+        Fichiers::supprimer($anciennePhoto); // l'ancienne photo ne sert plus
 
         return response()->json($utilisateur);
     }
@@ -44,6 +45,7 @@ class ProfilController extends Controller
     public function retirerPhoto(Request $request): JsonResponse
     {
         $utilisateur = $request->user();
+        Fichiers::supprimer($utilisateur->photo);
         $utilisateur->update(['photo' => null]);
 
         return response()->json($utilisateur);
@@ -92,6 +94,8 @@ class ProfilController extends Controller
         }
 
         // transaction : soit tout est fait, soit rien (pas de compte à moitié anonymisé)
+        $photo = $utilisateur->photo;
+
         DB::transaction(function () use ($utilisateur) {
             // 1. Ses brouillons : personne d'autre ne les voit, on les supprime
             $utilisateur->evenementsOrganises()->where('statut', 'brouillon')->delete();
@@ -119,6 +123,9 @@ class ProfilController extends Controller
             // 5. Tous ses jetons de connexion ne marchent plus (sur tous ses appareils)
             $utilisateur->tokens()->delete();
         });
+
+        // 6. Sa photo est effacée de R2 (après la transaction : seulement si tout a réussi)
+        Fichiers::supprimer($photo);
 
         return response()->json(['message' => 'Votre compte a été supprimé.']);
     }

@@ -5,10 +5,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /*
-  AUT-05 : la photo de profil est gardée DANS la base, sous forme de texte (« data:image/jpeg;base64,... »).
-  Pourquoi pas un fichier ? Railway efface les fichiers envoyés à chaque déploiement.
-  La photo est réduite à 256 × 256 pixels dans le navigateur : elle pèse environ 20 Ko.
-  Une colonne string (255 caractères) est trop petite : on passe en text.
+  AUT-05 : la colonne « photo » passe en text.
+  Au départ, la photo était gardée dans la base en texte (« data:image/jpeg;base64,... »).
+  Depuis, les fichiers sont rangés dans Cloudflare R2 et la colonne garde seulement leur adresse
+  (voir app/Support/Fichiers.php et la commande fichiers:vers-r2).
 */
 return new class extends Migration
 {

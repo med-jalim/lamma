@@ -9,6 +9,7 @@ use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -69,16 +70,24 @@ class ProfilEtAgendaTest extends TestCase
         ])->assertStatus(422)->assertJsonValidationErrors(['telephone', 'fuseau']);
     }
 
-    public function test_la_photo_est_gardee_dans_la_base(): void
+    public function test_la_photo_est_rangee_dans_r2_et_l_ancienne_est_effacee(): void
     {
         $sara = $this->creerUtilisateur();
 
-        $this->actingAs($sara)->post('/profil/photo', ['photo' => UploadedFile::fake()->image('moi.jpg', 256, 256)])
-            ->assertOk();
-        $this->assertStringStartsWith('data:image/jpeg;base64,', $sara->fresh()->photo);
+        $this->actingAs($sara)->post('/profil/photo', ['photo' => UploadedFile::fake()->create('moi.jpg', 30, 'image/jpeg')])->assertOk();
+        $premiere = $sara->fresh()->photo;
+        $this->assertStringContainsString('photos/', $premiere); // la base garde une adresse, pas l'image
+        Storage::disk('r2')->assertCount('photos', 1);
 
+        // Une nouvelle photo remplace l'ancienne : un seul fichier reste dans R2
+        $this->actingAs($sara)->post('/profil/photo', ['photo' => UploadedFile::fake()->create('moi2.jpg', 30, 'image/jpeg')])->assertOk();
+        $this->assertNotSame($premiere, $sara->fresh()->photo);
+        Storage::disk('r2')->assertCount('photos', 1);
+
+        // Retirer la photo l'efface aussi de R2
         $this->actingAs($sara)->deleteJson('/profil/photo')->assertOk();
         $this->assertNull($sara->fresh()->photo);
+        Storage::disk('r2')->assertCount('photos', 0);
     }
 
     public function test_un_fichier_qui_n_est_pas_une_image_est_refuse(): void

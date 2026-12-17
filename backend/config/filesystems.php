@@ -47,6 +47,26 @@ return [
             'report' => false,
         ],
 
+        /*
+          Cloudflare R2 : TOUS les fichiers envoyés par les utilisateurs (photos de profil, couvertures...).
+          R2 parle le même langage que Amazon S3, on utilise donc le pilote « s3 ».
+          - endpoint : https://<identifiant-du-compte>.r2.cloudflarestorage.com
+          - url : l'adresse publique du bucket (domaine personnalisé ou r2.dev), pour afficher les images
+          Les clés sont dans les variables d'environnement de Railway, jamais dans le code.
+        */
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            'url' => env('R2_URL'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'throw' => true, // une erreur d'envoi doit se voir, pas passer en silence
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Evenements;
 
 use App\Http\Controllers\Controller;
 use App\Models\Evenement;
+use App\Support\Fichiers;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -67,6 +68,8 @@ class DuplicationController extends Controller
         $copie->recurrence = 'aucune';
         $copie->date_debut = $this->decaler($original->date_debut, $frequence, $numero);
         $copie->date_fin = $this->decaler($original->date_fin, $frequence, $numero);
+        // Chaque copie a son propre fichier de couverture : retirer celle d'une copie ne touche pas les autres
+        $copie->couverture = Fichiers::copier($original->couverture, 'couvertures');
         if ($frequence === 'aucune') {
             $copie->titre = mb_substr($original->titre.' (copie)', 0, 120); // le titre fait 120 caractères au plus
         }

@@ -5,11 +5,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /*
-  EVT-01 : l'image de couverture d'un événement. Elle contient soit :
-  - l'adresse d'une photo de notre galerie (Unsplash), soit
-  - une image envoyée par l'organisateur, réduite dans le navigateur et gardée en texte
-    (« data:image/jpeg;base64,... »), comme la photo de profil : Railway efface les fichiers envoyés.
-  255 caractères ne suffisent pas pour une image : on passe en text.
+  EVT-01 : la colonne « couverture » passe en text. Elle contient une adresse :
+  - celle d'une photo de notre galerie (Unsplash), ou
+  - celle d'une image envoyée par l'organisateur et rangée dans Cloudflare R2 (voir app/Support/Fichiers.php).
+  Au départ, l'image envoyée était gardée en texte dans la base : la commande fichiers:vers-r2 les a déplacées.
 */
 return new class extends Migration
 {

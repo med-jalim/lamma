@@ -7,6 +7,7 @@ use App\Models\Evenement;
 use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -122,17 +123,52 @@ class DuplicationEtCouvertureTest extends TestCase
             ->assertStatus(422);
     }
 
-    public function test_envoyer_sa_propre_image_puis_la_retirer(): void
+    public function test_envoyer_sa_propre_image_dans_r2_puis_la_retirer(): void
     {
         $sara = $this->creerUtilisateur();
         $evenement = $this->creerEvenement($sara);
 
-        $this->actingAs($sara)->post('/evenements/'.$evenement->id.'/couverture', ['image' => UploadedFile::fake()->image('fete.jpg', 1200, 600)])
+        $this->actingAs($sara)->post('/evenements/'.$evenement->id.'/couverture', ['image' => UploadedFile::fake()->create('fete.jpg', 30, 'image/jpeg')])
             ->assertOk();
-        $this->assertStringStartsWith('data:image/jpeg;base64,', $evenement->fresh()->couverture);
+        $this->assertStringContainsString('couvertures/', $evenement->fresh()->couverture);
+        Storage::disk('r2')->assertCount('couvertures', 1);
 
         $this->actingAs($sara)->deleteJson('/evenements/'.$evenement->id.'/couverture')->assertOk();
         $this->assertNull($evenement->fresh()->couverture);
+        Storage::disk('r2')->assertCount('couvertures', 0);
+    }
+
+    public function test_chaque_copie_a_son_propre_fichier_de_couverture(): void
+    {
+        $sara = $this->creerUtilisateur();
+        $evenement = $this->creerEvenement($sara);
+        $this->actingAs($sara)->post('/evenements/'.$evenement->id.'/couverture', ['image' => UploadedFile::fake()->create('fete.jpg', 30, 'image/jpeg')]);
+
+        $reponse = $this->actingAs($sara)->postJson('/evenements/'.$evenement->id.'/dupliquer', ['frequence' => 'aucune']);
+        $copie = Evenement::find($reponse->json('ids.0'));
+
+        $this->assertNotSame($evenement->fresh()->couverture, $copie->couverture);
+        Storage::disk('r2')->assertCount('couvertures', 2);
+
+        // Retirer la couverture de la copie ne touche pas celle de l'original
+        $this->actingAs($sara)->deleteJson('/evenements/'.$copie->id.'/couverture')->assertOk();
+        Storage::disk('r2')->assertCount('couvertures', 1);
+    }
+
+    public function test_la_commande_range_les_anciennes_images_dans_r2(): void
+    {
+        $sara = $this->creerUtilisateur();
+        $evenement = $this->creerEvenement($sara);
+        // Une ancienne couverture gardée en texte dans la base (avant R2)
+        $evenement->update(['couverture' => 'data:image/png;base64,'.base64_encode('faux contenu')]);
+
+        $this->artisan('fichiers:vers-r2')->assertSuccessful();
+
+        $adresse = $evenement->fresh()->couverture;
+        $this->assertStringEndsWith('.png', $adresse);
+        Storage::disk('r2')->assertCount('couvertures', 1);
+        $this->artisan('fichiers:vers-r2')->assertSuccessful(); // relancée : rien ne change
+        $this->assertSame($adresse, $evenement->fresh()->couverture);
     }
 
     public function test_la_liste_n_envoie_pas_la_couverture(): void

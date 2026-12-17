@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Evenements;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\EvenementResource;
 use App\Models\Evenement;
+use App\Support\Fichiers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -30,14 +31,14 @@ class CouvertureController extends Controller
             'image.max' => 'L\'image est trop lourde (2 Mo au plus).',
         ]);
 
-        if ($request->hasFile('image')) {
-            $fichier = $request->file('image');
-            $couverture = 'data:'.$fichier->getMimeType().';base64,'.base64_encode($fichier->get());
-        } else {
-            $couverture = $request->galerie;
-        }
+        // Une image envoyée est rangée dans Cloudflare R2 ; une photo de la galerie garde son adresse
+        $couverture = $request->hasFile('image')
+            ? Fichiers::envoyer($request->file('image'), 'couvertures')
+            : $request->galerie;
 
+        $ancienne = $evenement->couverture;
         $evenement->update(['couverture' => $couverture]);
+        Fichiers::supprimer($ancienne); // l'ancienne image ne sert plus (ignoré si c'était la galerie)
 
         return new EvenementResource($evenement->load('categorie'));
     }
@@ -46,6 +47,7 @@ class CouvertureController extends Controller
     {
         Gate::authorize('update', $evenement);
 
+        Fichiers::supprimer($evenement->couverture);
         $evenement->update(['couverture' => null]);
 
         return response()->json(['message' => 'Couverture retirée.']);
