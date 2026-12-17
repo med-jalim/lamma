@@ -21,8 +21,8 @@ class CouvertureController extends Controller
         Gate::authorize('update', $evenement);
 
         $request->validate([
-            // Soit une photo de la galerie (une adresse Unsplash)...
-            'galerie' => ['required_without:image', 'nullable', 'string', 'max:500', 'starts_with:https://images.unsplash.com/'],
+            // Soit une photo de notre galerie (rangée dans R2, dossier site/photos/)...
+            'galerie' => ['required_without:image', 'nullable', 'string', 'max:500', 'starts_with:'.Fichiers::adresseGalerie()],
             // ...soit une image envoyée (déjà réduite par le navigateur) : JPEG, PNG ou WebP, 2 Mo au plus
             'image' => ['required_without:galerie', 'nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
         ], [

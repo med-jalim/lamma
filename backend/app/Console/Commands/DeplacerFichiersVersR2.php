@@ -11,8 +11,9 @@ use Illuminate\Console\Command;
   À lancer une fois : php artisan fichiers:vers-r2
   Avant R2, les photos de profil et les couvertures envoyées étaient gardées DANS la base,
   en texte « data:image/jpeg;base64,... ». Cette commande les range dans R2 et remplace
-  le texte par l'adresse du fichier. On peut la relancer sans risque : elle ne traite que
-  ce qui commence encore par « data: ».
+  le texte par l'adresse du fichier. Elle fait aussi pointer les couvertures de l'ancienne galerie
+  (Unsplash) vers nos copies dans R2. On peut la relancer sans risque : elle ne traite que
+  ce qui commence encore par « data: » ou par l'adresse d'Unsplash.
 */
 class DeplacerFichiersVersR2 extends Command
 {
@@ -35,7 +36,16 @@ class DeplacerFichiersVersR2 extends Command
             $couvertures++;
         }
 
-        $this->info("$photos photo(s) de profil et $couvertures couverture(s) déplacées vers R2.");
+        // Les couvertures choisies dans la galerie quand elle était chez Unsplash :
+        // « https://images.unsplash.com/photo-123?... » devient « .../site/photos/photo-123-1200.webp »
+        $galerie = 0;
+        foreach (Evenement::withTrashed()->where('couverture', 'like', 'https://images.unsplash.com/%')->get() as $evenement) {
+            $id = strtok(substr($evenement->couverture, strlen('https://images.unsplash.com/')), '?');
+            $evenement->update(['couverture' => Fichiers::adresseGalerie().$id.'-1200.webp']);
+            $galerie++;
+        }
+
+        $this->info("$photos photo(s) de profil, $couvertures couverture(s) envoyée(s) et $galerie couverture(s) de la galerie passées à R2.");
 
         return self::SUCCESS;
     }

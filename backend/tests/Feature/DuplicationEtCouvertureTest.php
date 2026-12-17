@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Categorie;
 use App\Models\Evenement;
 use App\Models\Utilisateur;
+use App\Support\Fichiers;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -108,10 +109,34 @@ class DuplicationEtCouvertureTest extends TestCase
     {
         $sara = $this->creerUtilisateur();
         $evenement = $this->creerEvenement($sara);
-        $adresse = 'https://images.unsplash.com/photo-123?w=1200';
+        $adresse = Fichiers::adresseGalerie().'photo-123-1200.webp';
 
         $this->actingAs($sara)->postJson('/evenements/'.$evenement->id.'/couverture', ['galerie' => $adresse])
             ->assertOk()->assertJsonPath('data.couverture', $adresse);
+    }
+
+    public function test_retirer_une_photo_de_la_galerie_ne_l_efface_pas_de_r2(): void
+    {
+        // La photo de la galerie est partagée par tous les événements : elle doit rester dans R2
+        Storage::disk('r2')->put('site/photos/photo-123-1200.webp', 'image partagée');
+        $sara = $this->creerUtilisateur();
+        $evenement = $this->creerEvenement($sara);
+        $this->actingAs($sara)->postJson('/evenements/'.$evenement->id.'/couverture', ['galerie' => Fichiers::adresseGalerie().'photo-123-1200.webp']);
+
+        $this->actingAs($sara)->deleteJson('/evenements/'.$evenement->id.'/couverture')->assertOk();
+
+        Storage::disk('r2')->assertExists('site/photos/photo-123-1200.webp');
+    }
+
+    public function test_la_commande_fait_pointer_l_ancienne_galerie_unsplash_vers_r2(): void
+    {
+        $sara = $this->creerUtilisateur();
+        $evenement = $this->creerEvenement($sara);
+        $evenement->update(['couverture' => 'https://images.unsplash.com/photo-123?auto=format&q=70&w=1200&h=600&fit=crop']);
+
+        $this->artisan('fichiers:vers-r2')->assertSuccessful();
+
+        $this->assertSame(Fichiers::adresseGalerie().'photo-123-1200.webp', $evenement->fresh()->couverture);
     }
 
     public function test_une_adresse_qui_n_est_pas_de_la_galerie_est_refusee(): void
@@ -175,9 +200,9 @@ class DuplicationEtCouvertureTest extends TestCase
     {
         $sara = $this->creerUtilisateur();
         $evenement = $this->creerEvenement($sara);
-        $evenement->update(['couverture' => 'https://images.unsplash.com/photo-123']);
+        $evenement->update(['couverture' => Fichiers::adresseGalerie().'photo-123-1200.webp']);
 
         $this->actingAs($sara)->getJson('/evenements')->assertJsonMissingPath('data.0.couverture');
-        $this->actingAs($sara)->getJson('/evenements/'.$evenement->id)->assertJsonPath('data.couverture', 'https://images.unsplash.com/photo-123');
+        $this->actingAs($sara)->getJson('/evenements/'.$evenement->id)->assertJsonPath('data.couverture', Fichiers::adresseGalerie().'photo-123-1200.webp');
     }
 }

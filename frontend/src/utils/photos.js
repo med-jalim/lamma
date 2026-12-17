@@ -1,6 +1,8 @@
+import { MEDIAS } from './images'
+
 /*
   Les photos des pages publiques. Elles viennent d'Unsplash (licence gratuite : https://unsplash.com/license)
-  et sont servies directement par Unsplash, en WebP et à la bonne taille pour chaque écran.
+  et sont rangées dans notre Cloudflare R2, en WebP, en 4 largeurs : 480, 800, 1200 et 1600 pixels.
   On garde ici le nom de l'auteur et la page Unsplash de chaque photo, pour savoir d'où elle vient.
   Ce sont des photos d'illustration, à remplacer un jour par les nôtres.
 */
@@ -28,8 +30,15 @@ export const photos = {
   goutersEte: { id: 'photo-1618031312993-f93038f30365', auteur: 'Jojo Yuen', page: 'IeJ2G9xepUg', alt: 'Un goûter entre amis en plein air' },
 }
 
-// L'adresse d'une photo à une largeur donnée ; avec une hauteur, Unsplash recadre l'image
-export function urlPhoto(photo, largeur, hauteur) {
-  const recadrage = hauteur ? `&h=${hauteur}&fit=crop` : ''
-  return `https://images.unsplash.com/${photo.id}?auto=format&q=70&w=${largeur}${recadrage}`
+// Les largeurs rangées dans R2 pour chaque photo
+const LARGEURS = [480, 800, 1200, 1600]
+
+/*
+  L'adresse d'une photo, dans la plus petite largeur qui suffit.
+  Ex. urlPhoto(photos.couscous, 700) → https://media.uselamma.com/site/photos/photo-1541...-800.webp
+  La photo n'est pas recadrée : son cadre (aspect-[4/3], h-80...) et object-cover s'en chargent.
+*/
+export function urlPhoto(photo, largeur) {
+  const choisie = LARGEURS.find((l) => l >= largeur) ?? 1600
+  return `${MEDIAS}/site/photos/${photo.id}-${choisie}.webp`
 }

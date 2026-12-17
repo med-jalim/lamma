@@ -65,14 +65,14 @@ function ChoixCouverture({ evenement, ouverte, onFermer, onChangement }) {
 
       <div className="mt-4 grid grid-cols-3 gap-2">
         {galerie.map((photo) => {
-          const adresse = urlPhoto(photo, LARGEUR, HAUTEUR)
+          const adresse = urlPhoto(photo, LARGEUR)
           const choisie = evenement.couverture === adresse
           return (
             <button key={photo.id} type="button" onClick={() => choisirDansLaGalerie(adresse)} disabled={enCours !== ''}
               aria-label={photo.alt} aria-pressed={choisie}
               className={`relative aspect-[2/1] cursor-pointer overflow-hidden rounded-xl outline-offset-2 transition hover:opacity-85 disabled:cursor-wait
                 ${choisie ? 'outline-3 outline-orange' : ''} ${enCours === adresse ? 'motion-safe:animate-pulse' : ''}`}>
-              <img src={urlPhoto(photo, 300, 150)} alt="" loading="lazy" width={300} height={150} className="size-full object-cover" />
+              <img src={urlPhoto(photo, 300)} alt="" loading="lazy" width={300} height={150} className="size-full object-cover" />
               {choisie && <span className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-orange text-encre"><Check size={14} /></span>}
             </button>
           )

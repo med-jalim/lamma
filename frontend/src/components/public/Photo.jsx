@@ -23,8 +23,8 @@ function Photo({ photo, ratio = [4, 3], tailles = '100vw', prioritaire = false, 
   return (
     <img
       ref={image}
-      src={urlPhoto(photo, 1200, hauteur(1200))}
-      srcSet={largeurs.map((l) => `${urlPhoto(photo, l, hauteur(l))} ${l}w`).join(', ')}
+      src={urlPhoto(photo, 1200)}
+      srcSet={largeurs.map((l) => `${urlPhoto(photo, l)} ${l}w`).join(', ')}
       sizes={tailles}
       width={1200}
       height={hauteur(1200)}

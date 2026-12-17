@@ -147,7 +147,7 @@ export function EcranLien() {
     <>
       <Etiquette>Groupe « La famille »</Etiquette>
       <div className="ml-auto w-[88%] overflow-hidden rounded-2xl rounded-br-md bg-[#D9FDD3]">
-        <img src={urlPhoto(photos.couscous, 480, 260)} alt="" width={480} height={260} loading="lazy" className="h-28 w-full object-cover" />
+        <img src={urlPhoto(photos.couscous, 480)} alt="" width={480} height={260} loading="lazy" className="h-28 w-full object-cover" />
         <div className="space-y-0.5 bg-encre/5 p-2.5">
           <p className="text-xs font-medium">Couscous du vendredi · Lamma</p>
           <p className="text-[11px] text-encre/60">Omar vous invite · vendredi 27 décembre à 13:00</p>

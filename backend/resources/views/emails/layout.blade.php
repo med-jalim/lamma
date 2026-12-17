@@ -20,7 +20,7 @@
                     {{-- Logo --}}
                     <tr>
                         <td style="padding:0 8px 24px;">
-                            <img src="{{ config('app.frontend_url') }}/images/logo-email.png" width="140" alt="Lamma" style="display:block; border:0;">
+                            <img src="{{ config('filesystems.disks.r2.url') }}/site/images/logo-email.png" width="140" alt="Lamma" style="display:block; border:0;">
                         </td>
                     </tr>
 

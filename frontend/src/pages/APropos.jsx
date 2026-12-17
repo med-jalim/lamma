@@ -24,7 +24,7 @@ function APropos() {
     '@type': 'Organization',
     name: 'Lamma',
     url: 'https://uselamma.com',
-    logo: 'https://uselamma.com/og-image.png',
+    logo: 'https://media.uselamma.com/site/images/og-image.png',
     email: 'info@uselamma.com',
   }
 
