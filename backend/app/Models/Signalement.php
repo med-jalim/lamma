@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/*
+  Modèle SIGNALEMENT (MED-06, ADM-02) : un contenu signalé par un utilisateur.
+  Il vise un seul contenu (un média ou un événement). Un administrateur le traite ensuite.
+*/
+class Signalement extends Model
+{
+    protected $table = 'signalements';
+
+    protected $fillable = ['motif'];
+
+    protected function casts(): array
+    {
+        return ['date_traitement' => 'datetime'];
+    }
+
+    public function auteur(): BelongsTo
+    {
+        return $this->belongsTo(Utilisateur::class, 'auteur_id');
+    }
+
+    public function media(): BelongsTo
+    {
+        return $this->belongsTo(Media::class);
+    }
+}

@@ -39,6 +39,22 @@ class EvenementPolicy
     // Voir le budget, ajouter une dépense ou un remboursement : les participants (règle C3)
     public function participerAuBudget(Utilisateur $utilisateur, Evenement $evenement): bool
     {
-        return $evenement->participeAuBudget($utilisateur);
+        return $evenement->estParticipantConfirme($utilisateur);
+    }
+
+    // Voir l'album, aimer et signaler : les organisateurs et toutes les personnes invitées
+    public function voirAlbum(Utilisateur $utilisateur, Evenement $evenement): bool
+    {
+        return $evenement->estOrganisePar($utilisateur) || $evenement->aInvite($utilisateur);
+    }
+
+    /*
+      Ajouter des photos : les organisateurs et les invités qui ont confirmé leur venue,
+      quand l'événement est publié, en cours ou terminé (pas en brouillon, ni annulé, ni archivé).
+    */
+    public function ajouterMedias(Utilisateur $utilisateur, Evenement $evenement): bool
+    {
+        return in_array($evenement->statut, ['publie', 'en_cours', 'termine'])
+            && $evenement->estParticipantConfirme($utilisateur);
     }
 }

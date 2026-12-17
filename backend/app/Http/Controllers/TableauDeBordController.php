@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\EvenementResource;
 use App\Models\Evenement;
 use App\Models\Invitation;
+use App\Models\Media;
 use App\Models\Tache;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -65,12 +66,13 @@ class TableauDeBordController extends Controller
                 'evenement' => ['id' => $tache->evenement->id, 'titre' => $tache->evenement->titre],
             ]);
 
-        // 4. Mes statistiques (DSH-03). Les photos partagées viendront avec l'album (MED).
+        // 4. Mes statistiques (DSH-03)
         $statistiques = [
             'evenements_organises' => Evenement::where('organisateur_id', $moi->id)->where('statut', '!=', 'brouillon')->count(),
             'participations' => Invitation::where(fn ($q) => $q->where('utilisateur_id', $moi->id)->orWhere('email', $moi->email))
                 ->where('statut', 'confirmee')->count(),
             'taches_terminees' => Tache::where('responsable_id', $moi->id)->where('statut', 'terminee')->count(),
+            'photos_partagees' => Media::where('auteur_id', $moi->id)->where('type', 'photo')->count(),
         ];
 
         return response()->json([

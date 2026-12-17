@@ -114,7 +114,7 @@ class BudgetController extends Controller
         $remboursements = $evenement->remboursements()->orderByDesc('date_remboursement')->orderByDesc('id')->get();
 
         // Tous les noms utiles : participants actuels et personnes présentes dans le bilan
-        $participants = $evenement->participantsBudget();
+        $participants = $evenement->participantsConfirmes();
         $personnes = $participants->keyBy('id')->union($bilan->personnes());
 
         $total = $depenses->sum(fn ($depense) => Bilan::enCentimes($depense->montant));

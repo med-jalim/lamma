@@ -3,6 +3,8 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\MotDePasseController;
 use App\Http\Controllers\Auth\ProfilController;
+use App\Http\Controllers\Album\MediaController;
+use App\Http\Controllers\Album\SignalementController;
 use App\Http\Controllers\Auth\VerificationEmailController;
 use App\Http\Controllers\Budget\BudgetController;
 use App\Http\Controllers\Budget\DepenseController;
@@ -85,6 +87,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/evenements/{evenement}/invitations', [InvitationController::class, 'store']);
     Route::delete('/evenements/{evenement}/invitations/{invitation}', [InvitationController::class, 'destroy']);
     Route::post('/evenements/{evenement}/invitations/groupe', [InvitationController::class, 'inviterGroupe']); // GRP-03
+
+    // Album (MED-01 à MED-06) : envoi direct vers R2 en trois temps (préparer, envoyer, confirmer)
+    Route::get('/evenements/{evenement}/medias', [MediaController::class, 'index']);
+    Route::post('/evenements/{evenement}/medias/preparer', [MediaController::class, 'preparer'])->middleware('throttle:30,1');
+    Route::post('/evenements/{evenement}/medias', [MediaController::class, 'store'])->middleware('throttle:30,1');
+    Route::get('/evenements/{evenement}/medias/zip', [MediaController::class, 'zip'])->middleware('throttle:5,1');
+    Route::post('/medias/{media}/aimer', [MediaController::class, 'aimer']);
+    Route::get('/medias/{media}/telecharger', [MediaController::class, 'telecharger']);
+    Route::delete('/medias/{media}', [MediaController::class, 'destroy']);
+    Route::post('/medias/{media}/signaler', [SignalementController::class, 'media'])->middleware('throttle:10,1');
 
     // Budget partagé (BUD-01 à BUD-06)
     Route::get('/evenements/{evenement}/budget', [BudgetController::class, 'show']);

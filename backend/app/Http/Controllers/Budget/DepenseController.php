@@ -95,7 +95,7 @@ class DepenseController extends Controller
     {
         abort_if($evenement->statut === 'archive', 422, 'Cet événement est archivé : son budget ne change plus.');
 
-        $participants = $evenement->participantsBudget()->pluck('id');
+        $participants = $evenement->participantsConfirmes()->pluck('id');
         $moi = $request->user();
 
         if (! $participants->contains($request->payeur_id)) {

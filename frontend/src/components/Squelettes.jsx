@@ -209,8 +209,8 @@ export function SqueletteTableauDeBord() {
       <Bloc className="h-3 w-40" />
       <Bloc className="mt-3 h-12 w-72" />
       <Bloc className="mt-3 h-4 w-60" />
-      <div className="mt-8 grid grid-cols-3 gap-3">
-        {[1, 2, 3].map((n) => <Bloc key={n} className="h-24 rounded-3xl" />)}
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[1, 2, 3, 4].map((n) => <Bloc key={n} className="h-24 rounded-3xl" />)}
       </div>
       <div className="mt-10 grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
@@ -314,6 +314,20 @@ export function SqueletteBudget() {
           <Bloc className="h-5 w-32" />
           {[1, 2, 3].map((n) => <Bloc key={n} className="h-3 w-full rounded-full" />)}
         </div>
+      </div>
+    </ZoneChargement>
+  )
+}
+
+// L'onglet Album : l'en-tête, la zone d'envoi, puis la grille de miniatures carrées
+export function SqueletteAlbum() {
+  return (
+    <ZoneChargement libelle="Chargement de l'album…" className="mt-8">
+      <Bloc className="h-8 w-28" />
+      <Bloc className="mt-2 h-3 w-40" />
+      <Bloc className="mt-6 h-36 w-full rounded-3xl" />
+      <div className="mt-6 grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-5">
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <Bloc key={n} className="aspect-square w-full" />)}
       </div>
     </ZoneChargement>
   )

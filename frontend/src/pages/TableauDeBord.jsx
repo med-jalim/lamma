@@ -64,6 +64,7 @@ function TableauDeBord() {
     { valeur: statistiques.evenements_organises, libelle: accord(statistiques.evenements_organises, 'événement organisé', 'événements organisés') },
     { valeur: statistiques.participations, libelle: accord(statistiques.participations, 'participation', 'participations') },
     { valeur: statistiques.taches_terminees, libelle: accord(statistiques.taches_terminees, 'tâche terminée', 'tâches terminées') },
+    { valeur: statistiques.photos_partagees, libelle: accord(statistiques.photos_partagees, 'photo partagée', 'photos partagées') },
   ]
 
   return (
@@ -83,7 +84,7 @@ function TableauDeBord() {
       </div>
 
       {/* DSH-03 : mes chiffres */}
-      <dl className="mt-8 grid grid-cols-3 gap-3">
+      <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {chiffres.map((chiffre) => (
           <div key={chiffre.libelle} className="flex flex-col rounded-3xl bg-creme p-4 sm:p-5">
             <dt className="text-sm text-encre/60">{chiffre.libelle}</dt>

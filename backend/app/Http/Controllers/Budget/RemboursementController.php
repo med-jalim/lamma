@@ -23,7 +23,7 @@ class RemboursementController extends Controller
         Gate::authorize('participerAuBudget', $evenement);
         abort_if($evenement->statut === 'archive', 422, 'Cet événement est archivé : son budget ne change plus.');
 
-        $participants = $evenement->participantsBudget()->pluck('id');
+        $participants = $evenement->participantsConfirmes()->pluck('id');
         if (! $participants->contains($request->payeur_id) || ! $participants->contains($request->beneficiaire_id)) {
             throw ValidationException::withMessages(['payeur_id' => 'Les deux personnes doivent participer à l\'événement.']);
         }

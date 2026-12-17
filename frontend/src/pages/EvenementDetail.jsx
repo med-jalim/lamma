@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, Wallet, CalendarPlus, Copy, CopyPlus, ImagePlus, ExternalLink, FileText, ListChecks, MapPin, Pencil, Send, Users } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Images, Wallet, CalendarPlus, Copy, CopyPlus, ImagePlus, ExternalLink, FileText, ListChecks, MapPin, Pencil, Send, Users } from 'lucide-react'
 import api from '../api/client'
 import { erreursDesChamps, messageGeneral } from '../api/erreurs'
 import MiseEnPageApp from '../components/MiseEnPageApp'
@@ -13,6 +13,7 @@ import CoOrganisateurs from '../components/CoOrganisateurs'
 import Invites from '../components/evenement/Invites'
 import Taches from '../components/evenement/Taches'
 import Budget from '../components/budget/Budget'
+import Album from '../components/album/Album'
 import ChoixCouverture from '../components/evenement/ChoixCouverture'
 import FenetreDuplication from '../components/evenement/FenetreDuplication'
 import FenetreConfirmation from '../components/FenetreConfirmation'
@@ -144,6 +145,7 @@ function PageEvenement() {
     estOrganisateur && { cle: 'invites', libelle: 'Invités', Icone: Users },
     { cle: 'taches', libelle: 'Tâches', Icone: ListChecks },
     participeAuBudget && statut !== 'brouillon' && { cle: 'budget', libelle: 'Budget', Icone: Wallet },
+    statut !== 'brouillon' && { cle: 'album', libelle: 'Album', Icone: Images },
     { cle: 'details', libelle: 'Détails', Icone: FileText },
   ].filter(Boolean)
   // Par défaut : les invités pour un organisateur (sauf un brouillon, qu'on ne peut pas encore partager), sinon les tâches
@@ -335,6 +337,9 @@ function PageEvenement() {
 
       {/* Budget partagé (module BUD) : affiché seulement quand l'onglet est ouvert (les chiffres sont chargés à ce moment-là) */}
       {onglet === 'budget' && <Budget evenementId={id} titre={evenement.titre} />}
+
+      {/* Album (module MED) : chargé seulement quand l'onglet est ouvert */}
+      {onglet === 'album' && <Album evenementId={id} titre={evenement.titre} />}
 
       <div hidden={onglet !== 'details'} className="mt-8 grid gap-6 lg:grid-cols-[1fr_22rem]">
         <section aria-labelledby="titre-description" className="self-start rounded-3xl bg-creme p-6">

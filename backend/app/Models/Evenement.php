@@ -55,6 +55,12 @@ class Evenement extends Model
         return $this->belongsTo(Categorie::class);
     }
 
+    // Les photos et vidéos de l'album (PUBLIER, MED)
+    public function medias(): HasMany
+    {
+        return $this->hasMany(Media::class);
+    }
+
     // Les dépenses de l'événement (ENGAGER, BUD-02)
     public function depenses(): HasMany
     {
@@ -68,11 +74,11 @@ class Evenement extends Model
     }
 
     /*
-      Les participants au budget (règle C3) : l'organisateur, les co-organisateurs
+      Les participants confirmés : l'organisateur, les co-organisateurs
       et les invités qui ont confirmé leur venue et qui ont un compte Lamma.
-      Ce sont les seules personnes qui peuvent payer, partager une dépense ou rembourser.
+      Ce sont eux qui partagent le budget (règle C3) et qui ajoutent des photos à l'album.
     */
-    public function participantsBudget(): Collection
+    public function participantsConfirmes(): Collection
     {
         $emailsConfirmes = $this->invitations()->where('statut', 'confirmee')->pluck('email');
 
@@ -83,9 +89,9 @@ class Evenement extends Model
             ->get();
     }
 
-    public function participeAuBudget(Utilisateur $utilisateur): bool
+    public function estParticipantConfirme(Utilisateur $utilisateur): bool
     {
-        return $this->participantsBudget()->contains('id', $utilisateur->id);
+        return $this->participantsConfirmes()->contains('id', $utilisateur->id);
     }
 
     // Les groupes invités à l'événement (INVITER_GROUPE, GRP-03)

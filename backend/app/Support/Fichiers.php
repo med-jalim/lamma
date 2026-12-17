@@ -17,7 +17,7 @@ class Fichiers
 
     // Les seuls dossiers qu'on copie ou supprime : ceux des fichiers envoyés par les utilisateurs.
     // Les images du site (dossier site/, ex. la galerie) sont partagées : on n'y touche jamais.
-    private const DOSSIERS_UTILISATEURS = ['photos/', 'couvertures/', 'groupes/', 'justificatifs/'];
+    private const DOSSIERS_UTILISATEURS = ['photos/', 'couvertures/', 'groupes/', 'justificatifs/', 'medias/'];
 
     // Le début de l'adresse des photos de la galerie de couvertures
     public static function adresseGalerie(): string
@@ -65,6 +65,54 @@ class Fichiers
         if ($chemin !== null) {
             Storage::disk(self::DISQUE)->delete($chemin);
         }
+    }
+
+    /*
+      MED-02 : les photos et vidéos de l'album ne passent PAS par notre serveur (une vidéo peut peser 200 Mo).
+      Le serveur fabrique une adresse d'envoi signée, valable 30 minutes, pour UN fichier précis :
+      le navigateur y envoie le fichier directement dans R2.
+      Le type et la taille sont inscrits dans la signature : R2 refuse un autre fichier que celui annoncé.
+    */
+    public static function adresseEnvoi(string $chemin, string $type, int $taille): string
+    {
+        $envoi = Storage::disk(self::DISQUE)->temporaryUploadUrl($chemin, now()->addMinutes(30), [
+            'ContentType' => $type,
+            'ContentLength' => $taille,
+        ]);
+
+        return $envoi['url'];
+    }
+
+    // Vrai si le fichier est bien arrivé dans R2
+    public static function existe(string $chemin): bool
+    {
+        return Storage::disk(self::DISQUE)->exists($chemin);
+    }
+
+    // La taille d'un fichier rangé dans R2, en octets
+    public static function taille(string $chemin): int
+    {
+        return Storage::disk(self::DISQUE)->size($chemin);
+    }
+
+    // L'adresse publique d'un chemin, ex. « medias/5/abc.jpg » → « https://media.uselamma.com/medias/5/abc.jpg »
+    public static function adresse(string $chemin): string
+    {
+        return Storage::disk(self::DISQUE)->url($chemin);
+    }
+
+    // Ouvre un de nos fichiers en lecture (pour le mettre dans un ZIP sans tout charger en mémoire)
+    public static function lire(string $adresse)
+    {
+        return Storage::disk(self::DISQUE)->readStream(self::cheminDe($adresse));
+    }
+
+    // Une adresse temporaire qui fait TÉLÉCHARGER le fichier (au lieu de l'ouvrir dans le navigateur)
+    public static function adresseTelechargement(string $adresse, string $nom): string
+    {
+        return Storage::disk(self::DISQUE)->temporaryUrl(self::cheminDe($adresse), now()->addMinutes(10), [
+            'ResponseContentDisposition' => 'attachment; filename="'.$nom.'"',
+        ]);
     }
 
     /*
