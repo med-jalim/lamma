@@ -54,7 +54,8 @@ Route::get('/public/evenements/{jeton}/ics', [CalendrierController::class, 'pour
 
 // ----- Réponse à une invitation (INV-03), sans compte : le jeton du lien personnel suffit -----
 Route::get('/invitations/{jeton}', [ReponseInvitationController::class, 'show'])->middleware('throttle:30,1');
-Route::put('/invitations/{jeton}', [ReponseInvitationController::class, 'update'])->middleware('throttle:10,1');
+// 30 par minute : la page enregistre à chaque changement (réponse, accompagnants, régime)
+Route::put('/invitations/{jeton}', [ReponseInvitationController::class, 'update'])->middleware('throttle:30,1');
 Route::get('/invitations/{jeton}/ics', [CalendrierController::class, 'pourInvite'])->middleware('throttle:30,1');
 
 // ----- Routes réservées aux utilisateurs connectés (jeton obligatoire) -----
@@ -94,6 +95,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/evenements/{evenement}/invitations', [InvitationController::class, 'index']);
     Route::post('/evenements/{evenement}/invitations', [InvitationController::class, 'store']);
     Route::delete('/evenements/{evenement}/invitations/{invitation}', [InvitationController::class, 'destroy']);
+    Route::post('/evenements/{evenement}/invitations/{invitation}/relancer', [InvitationController::class, 'relancer'])->middleware('throttle:30,1'); // INV-06
     Route::post('/evenements/{evenement}/invitations/groupe', [InvitationController::class, 'inviterGroupe']); // GRP-03
 
     // Administration (ADM-01 à ADM-04) : réservée au rôle « admin » (middleware EstAdmin)

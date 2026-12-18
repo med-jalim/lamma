@@ -9,6 +9,7 @@ use App\Models\Groupe;
 use App\Models\Invitation;
 use App\Models\Utilisateur;
 use App\Notifications\InvitationRecue;
+use App\Notifications\RelanceInvitation;
 use App\Support\Prevenir;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -96,6 +97,25 @@ class InvitationController extends Controller
         return [$nouvelles->count(), $emails->count() - $nouvelles->count()];
     }
 
+    // INV-06 : relancer tout de suite un invité qui n'a pas répondu (en plus des relances automatiques)
+    public function relancer(Evenement $evenement, Invitation $invitation): JsonResponse
+    {
+        Gate::authorize('update', $evenement);
+        abort_if($invitation->evenement_id !== $evenement->id, 404);
+        abort_unless($evenement->accepteDesReponses(), 422, 'Cet événement n\'accepte plus de réponses.');
+        abort_unless($invitation->peutEtreRelancee(), 422, 'Cette personne a déjà répondu, ou vient de recevoir un e-mail.');
+
+        Prevenir::personne($invitation->email, 'relance', $evenement->organisateur->prenom.' attend votre réponse pour « '.$evenement->titre.' ».',
+            $evenement, new RelanceInvitation($evenement, $invitation));
+        $invitation->date_relance = now();
+        $invitation->save();
+
+        return response()->json([
+            'message' => 'Rappel envoyé à '.$invitation->email.'.',
+            ...$this->listeEtCompteurs($evenement),
+        ]);
+    }
+
     // Retirer un invité. S'il était confirmé, sa place revient à la liste d'attente (INV-07).
     public function destroy(Evenement $evenement, Invitation $invitation): JsonResponse
     {
@@ -132,6 +152,7 @@ class InvitationController extends Controller
                 'statut' => $invitation->statut,
                 'nb_accompagnants' => $invitation->nb_accompagnants,
                 'regime' => $invitation->regime,
+                'peut_etre_relancee' => $invitation->peutEtreRelancee(),
             ]),
             'compteurs' => $evenement->compteurs(),
             'places_occupees' => $evenement->placesOccupees(),

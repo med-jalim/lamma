@@ -47,6 +47,7 @@ class ReponseInvitationController extends Controller
         $ancienStatut = $invitation->statut;
         DB::transaction(function () use ($request, $invitation, $accompagnants) {
             Evenement::whereKey($invitation->evenement_id)->lockForUpdate()->first();
+            $this->garderSaPlace($invitation, $request->validated('reponse'), $accompagnants);
             $invitation->repondre($request->validated('reponse'), $accompagnants, $request->validated('regime'));
         });
 
@@ -56,6 +57,27 @@ class ReponseInvitationController extends Controller
         }
 
         return response()->json($this->donnees($invitation->fresh()));
+    }
+
+    /*
+      Un invité déjà confirmé ajoute des accompagnants, mais il ne reste pas assez de places :
+      on refuse l'ajout. Sinon il passerait en liste d'attente et perdrait la place qu'il avait déjà.
+    */
+    private function garderSaPlace(Invitation $invitation, string $reponse, int $accompagnants): void
+    {
+        $ajoute = $accompagnants > $invitation->nb_accompagnants;
+        if ($invitation->statut !== 'confirmee' || $reponse !== 'confirmee' || ! $ajoute) {
+            return;
+        }
+
+        $essai = $invitation->replicate(); // une copie, jamais enregistrée, pour faire le calcul
+        $essai->id = $invitation->id;
+        $essai->nb_accompagnants = $accompagnants;
+        if (! $invitation->evenement->aDeLaPlacePour($essai)) {
+            throw ValidationException::withMessages([
+                'nb_accompagnants' => 'Il ne reste pas assez de places. Votre place à vous est bien gardée.',
+            ]);
+        }
     }
 
     // « Karim vient à … », « Karim ne viendra pas à … » : pour l'organisateur et les co-organisateurs
@@ -92,6 +114,7 @@ class ReponseInvitationController extends Controller
 
         return [
             'evenement' => [
+                'id' => $evenement->id, // pour le lien « Voir l'événement » d'un invité connecté
                 'titre' => $evenement->titre,
                 'description' => $evenement->description,
                 'couverture' => $evenement->couverture, // EVT-01 : l'image en haut de la page

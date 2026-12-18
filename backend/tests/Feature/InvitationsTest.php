@@ -212,6 +212,38 @@ class InvitationsTest extends TestCase
 
     // ----- INV-08 : compteurs -----
 
+    public function test_ajouter_un_accompagnant_sans_place_ne_fait_pas_perdre_la_sienne(): void
+    {
+        $evenement = $this->creerEvenement(['capacite' => 2]);
+        [$omar, $nihad] = $this->inviter($evenement, ['omar@test.ma', 'nihad@test.ma']);
+        $this->repondre($omar, 'confirmee')->assertOk();
+        $this->repondre($nihad, 'confirmee')->assertOk();
+
+        $this->repondre($omar, 'confirmee', 1)->assertJsonValidationErrors('nb_accompagnants');
+
+        $this->assertSame('confirmee', $omar->fresh()->statut);
+        $this->assertSame(0, $omar->fresh()->nb_accompagnants);
+    }
+
+    public function test_l_organisateur_relance_un_invite_sans_reponse(): void
+    {
+        $evenement = $this->creerEvenement();
+        [$omar] = $this->inviter($evenement, ['omar@test.ma']);
+        $adresse = "/evenements/{$evenement->id}/invitations/{$omar->id}/relancer";
+
+        $this->actingAs($this->sara)->postJson($adresse)->assertStatus(422); // l'invitation vient de partir
+
+        $this->travel(2)->hours();
+        $this->actingAs($this->creerUtilisateur('autre@test.ma'))->postJson($adresse)->assertForbidden();
+        $this->actingAs($this->sara)->postJson($adresse)->assertOk()->assertJsonPath('invitations.0.peut_etre_relancee', false);
+        Notification::assertSentOnDemandTimes(RelanceInvitation::class, 1);
+
+        // Il a répondu : plus de relance possible
+        $this->travel(2)->hours();
+        $this->repondre($omar, 'declinee')->assertOk();
+        $this->actingAs($this->sara)->postJson($adresse)->assertStatus(422);
+    }
+
     public function test_les_compteurs_de_l_organisateur(): void
     {
         $evenement = $this->creerEvenement();

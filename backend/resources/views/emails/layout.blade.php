@@ -10,11 +10,22 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Lamma</title>
+    {{-- Sur téléphone, des marges plus petites : le message prend toute la largeur --}}
+    <style>
+        @media (max-width: 480px) {
+            .page { padding: 16px 8px !important; }
+            .carte { padding: 28px 20px !important; }
+        }
+    </style>
 </head>
 <body style="margin:0; padding:0; background:#EAF4EC; font-family:'Readex Pro', Arial, sans-serif; color:#1F2A1A;">
+    {{-- La ligne grise affichée à côté du sujet dans la boîte de réception (invisible dans le message) --}}
+    @hasSection('apercu')
+        <div style="display:none; max-height:0; overflow:hidden;">@yield('apercu')</div>
+    @endif
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EAF4EC;">
         <tr>
-            <td align="center" style="padding:32px 16px;">
+            <td class="page" align="center" style="padding:32px 16px;">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
 
                     {{-- Logo --}}
@@ -26,7 +37,7 @@
 
                     {{-- Carte du message --}}
                     <tr>
-                        <td style="background:#FBF7F0; border-radius:24px; padding:40px 32px; font-size:16px; line-height:1.6;">
+                        <td class="carte" style="background:#FBF7F0; border-radius:24px; padding:40px 32px; font-size:16px; line-height:1.6;">
                             @yield('contenu')
                         </td>
                     </tr>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { FileUp, Mail, Send, UserPlus, Users, X } from 'lucide-react'
+import { BellRing, FileUp, Mail, Send, UserPlus, Users, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import api from '../../api/client'
 import { erreursDesChamps, messageGeneral } from '../../api/erreurs'
@@ -7,6 +7,7 @@ import Bouton from '../Bouton'
 import Alerte from '../Alerte'
 import FenetreConfirmation from '../FenetreConfirmation'
 import Fenetre from '../Fenetre'
+import ChampEmails from './ChampEmails'
 import ImageGroupe from '../groupe/ImageGroupe'
 import { SqueletteInvites } from '../Squelettes'
 import { extraireEmails, reponses } from '../../utils/invitations'
@@ -22,13 +23,15 @@ import { pluriel } from '../../utils/pluriel'
 */
 function Invites({ evenementId, peutInviter, onChangement }) {
   const [donnees, setDonnees] = useState(null) // { invitations, compteurs, places_occupees }
-  const [texte, setTexte] = useState('')       // les adresses tapées ou importées
+  const [emails, setEmails] = useState([])     // les adresses prêtes à inviter
+  const [saisie, setSaisie] = useState('')     // l'adresse en cours de frappe
   const [erreur, setErreur] = useState('')
   const [message, setMessage] = useState('')
   const [enCours, setEnCours] = useState(false)
   const [aRetirer, setARetirer] = useState(null) // l'invité dont on demande confirmation
   const [retraitEnCours, setRetraitEnCours] = useState(false)
   const [fenetreOuverte, setFenetreOuverte] = useState(false) // la fenêtre « Inviter des proches »
+  const [relanceEnCours, setRelanceEnCours] = useState(null) // l'id de l'invité qu'on relance
   const fichier = useRef(null)
   const [mode, setMode] = useState('emails') // dans la fenêtre : 'emails' ou 'groupe'
   const [groupes, setGroupes] = useState(null) // mes groupes, chargés la première fois qu'on choisit « Un groupe »
@@ -45,39 +48,48 @@ function Invites({ evenementId, peutInviter, onChangement }) {
     onChangement(nouvelles.places_occupees)
   }
 
-  const emails = extraireEmails(texte)
+  // Une adresse tapée mais pas encore validée avec Entrée compte aussi
+  const dejaInvites = donnees?.invitations.map((invitation) => invitation.email) ?? []
+  const aInviter = [...new Set([...emails, ...extraireEmails(saisie)])].filter((email) => !dejaInvites.includes(email))
 
   // INV-01 : un fichier CSV est lu dans le navigateur, puis ses adresses sont ajoutées au champ
   async function importer(evenement) {
-    const contenu = await evenement.target.files[0]?.text()
+    const champ = evenement.target
+    const contenu = await champ.files[0]?.text()
     if (contenu) {
-      const trouvees = extraireEmails(contenu)
-      // Le compteur « N adresses prêtes » sous le champ montre combien d'adresses ont été trouvées
-      setTexte((avant) => [avant.trim(), ...trouvees].filter(Boolean).join('\n'))
+      const trouvees = extraireEmails(contenu).filter((email) => !dejaInvites.includes(email))
+      setEmails((avant) => [...new Set([...avant, ...trouvees])])
+      setErreur(trouvees.length === 0 ? 'Aucune nouvelle adresse dans ce fichier.' : '')
     }
-    evenement.target.value = '' // pour pouvoir réimporter le même fichier
+    champ.value = '' // pour pouvoir réimporter le même fichier
   }
 
   async function envoyer(evenement) {
     evenement.preventDefault()
     setErreur('')
     setMessage('')
-    if (emails.length === 0) {
-      setErreur('Écrivez au moins une adresse e-mail valide.')
+    if (aInviter.length === 0) {
+      setErreur('Ajoutez au moins une nouvelle adresse e-mail.')
       return
     }
     setEnCours(true)
     try {
-      const reponse = await api.post(`/evenements/${evenementId}/invitations`, { emails })
+      const reponse = await api.post(`/evenements/${evenementId}/invitations`, { emails: aInviter })
       mettreAJour(reponse.data)
       setMessage(reponse.data.message) // affiché sur la page, une fois la fenêtre fermée
-      setTexte('')
+      setEmails([])
+      setSaisie('')
       setFenetreOuverte(false)
     } catch (e) {
       setErreur(Object.values(erreursDesChamps(e))[0] ?? messageGeneral(e))
     } finally {
       setEnCours(false)
     }
+  }
+
+  function fermerFenetre() {
+    setFenetreOuverte(false)
+    setErreur('')
   }
 
   // GRP-03 : la liste de mes groupes n'est demandée qu'une fois, quand on en a besoin
@@ -103,6 +115,22 @@ function Invites({ evenementId, peutInviter, onChangement }) {
       setErreur(messageGeneral(e))
     } finally {
       setEnCours(false)
+    }
+  }
+
+  // INV-06 : renvoyer un e-mail à quelqu'un qui n'a pas répondu
+  async function relancer(invitation) {
+    setRelanceEnCours(invitation.id)
+    setErreur('')
+    setMessage('')
+    try {
+      const reponse = await api.post(`/evenements/${evenementId}/invitations/${invitation.id}/relancer`)
+      mettreAJour(reponse.data)
+      setMessage(reponse.data.message)
+    } catch (e) {
+      setErreur(messageGeneral(e))
+    } finally {
+      setRelanceEnCours(null)
     }
   }
 
@@ -149,6 +177,7 @@ function Invites({ evenementId, peutInviter, onChangement }) {
         <p className="mt-6 rounded-3xl bg-creme p-6 text-encre/70">Publiez l'événement pour envoyer les invitations.</p>
       )}
       {message && <div className="mt-4"><Alerte type="succes">{message}</Alerte></div>}
+      {erreur && !fenetreOuverte && <div className="mt-4"><Alerte type="erreur">{erreur}</Alerte></div>}
 
       {/* Personne n'est encore invité : une seule action proposée */}
       {peutInviter && donnees.invitations.length === 0 && (
@@ -162,7 +191,7 @@ function Invites({ evenementId, peutInviter, onChangement }) {
       )}
 
       {/* INV-01 : la fenêtre pour inviter (adresses tapées ou fichier CSV) */}
-      <Fenetre ouverte={fenetreOuverte} titre="Inviter des proches" onFermer={() => setFenetreOuverte(false)}>
+      <Fenetre ouverte={fenetreOuverte} titre="Inviter des proches" onFermer={fermerFenetre}>
         {/* Deux façons d'inviter : des adresses, ou un groupe entier */}
         <div className="mb-5 flex rounded-xl bg-encre/5 p-1" role="group" aria-label="Façon d'inviter">
           {[{ valeur: 'emails', libelle: 'Des adresses', Icone: Mail }, { valeur: 'groupe', libelle: 'Un groupe', Icone: Users }].map(({ valeur, libelle, Icone }) => (
@@ -206,7 +235,7 @@ function Invites({ evenementId, peutInviter, onChangement }) {
             )}
             {erreur && <p className="apparaitre mt-3 text-sm text-grenade">{erreur}</p>}
             <div className="mt-6 grid gap-2 sm:grid-cols-2">
-              <Bouton type="button" variante="secondaire" onClick={() => setFenetreOuverte(false)}>Annuler</Bouton>
+              <Bouton type="button" variante="secondaire" onClick={fermerFenetre}>Annuler</Bouton>
               <Bouton type="button" enCours={enCours} disabled={!groupeChoisi} onClick={inviterGroupe}>
                 <Send size={18} /> {groupeChoisi ? 'Inviter le groupe' : 'Choisissez un groupe'}
               </Bouton>
@@ -215,23 +244,8 @@ function Invites({ evenementId, peutInviter, onChangement }) {
         )}
 
         <form onSubmit={envoyer} noValidate className={mode === 'emails' ? '' : 'hidden'}>
-          <label htmlFor="emails-invites" className="block text-sm font-medium">Adresses e-mail</label>
-          <textarea
-            id="emails-invites"
-            rows={5}
-            value={texte}
-            onChange={(e) => setTexte(e.target.value)}
-            placeholder={'sara@exemple.ma\nomar@exemple.ma'}
-            aria-invalid={erreur ? 'true' : 'false'}
-            aria-describedby="emails-invites-aide"
-            className={`mt-1.5 w-full rounded-xl border-2 bg-white/60 px-4 py-3 outline-none transition-colors placeholder:text-encre/35 focus:border-orange
-              ${erreur ? 'border-grenade' : 'border-encre/10 hover:border-encre/25'}`}
-          />
-          <p id="emails-invites-aide" className="mt-1.5 text-sm text-encre/60">
-            Une par ligne, ou séparées par des virgules.
-            {emails.length > 0 && <strong className="text-encre"> {pluriel(emails.length, 'adresse prête', 'adresses prêtes')}.</strong>}
-          </p>
-          {erreur && <p className="apparaitre mt-1.5 text-sm text-grenade">{erreur}</p>}
+          <ChampEmails emails={emails} onChange={(liste) => { setEmails(liste); setErreur('') }}
+            saisie={saisie} onSaisie={setSaisie} dejaInvites={dejaInvites} erreur={erreur} />
 
           <button type="button" onClick={() => fichier.current.click()}
             className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-menthe hover:underline">
@@ -239,9 +253,15 @@ function Invites({ evenementId, peutInviter, onChangement }) {
           </button>
           <input ref={fichier} type="file" accept=".csv,.txt,text/csv" onChange={importer} className="hidden" />
 
-          <div className="mt-6 grid gap-2 sm:grid-cols-2">
-            <Bouton type="button" variante="secondaire" onClick={() => setFenetreOuverte(false)}>Annuler</Bouton>
-            <Bouton enCours={enCours}><Send size={18} /> Envoyer</Bouton>
+          <p className="mt-4 rounded-xl bg-menthe-pale p-3 text-sm text-encre/80">
+            Chacun reçoit un e-mail et répond en un clic, sans créer de compte.
+          </p>
+
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            <Bouton type="button" variante="secondaire" onClick={fermerFenetre}>Annuler</Bouton>
+            <Bouton enCours={enCours}>
+              <Send size={18} /> {aInviter.length > 0 ? `Envoyer ${pluriel(aInviter.length, 'invitation', 'invitations')}` : 'Envoyer'}
+            </Bouton>
           </div>
         </form>
       </Fenetre>
@@ -264,7 +284,14 @@ function Invites({ evenementId, peutInviter, onChangement }) {
               <span className={`rounded-full px-3 py-1 text-xs font-medium ${reponses[invitation.statut].couleur}`}>
                 {reponses[invitation.statut].libelle}
               </span>
-              <button onClick={() => setARetirer(invitation)} aria-label={`Retirer ${invitation.email}`}
+              {/* Sans réponse : un rappel en un toucher (le serveur limite à un e-mail par heure). Sur téléphone, le bouton passe sous le nom */}
+              {peutInviter && invitation.peut_etre_relancee && (
+                <button type="button" onClick={() => relancer(invitation)} disabled={relanceEnCours !== null} aria-label={`Relancer ${invitation.email}`}
+                  className="order-last -ml-2.5 flex h-10 w-full cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-menthe hover:bg-menthe/10 disabled:opacity-50 sm:order-none sm:ml-0 sm:w-auto">
+                  <BellRing size={16} aria-hidden="true" /> Relancer
+                </button>
+              )}
+              <button type="button" onClick={() => setARetirer(invitation)} aria-label={`Retirer ${invitation.email}`}
                 className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-encre/50 hover:bg-grenade/10 hover:text-grenade">
                 <X size={16} />
               </button>

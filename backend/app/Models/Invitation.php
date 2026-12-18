@@ -43,6 +43,14 @@ class Invitation extends Model
         return config('app.frontend_url').'/invitation/'.$this->jeton;
     }
 
+    // L'organisateur peut relancer un invité sans réponse, mais pas plus d'un e-mail par heure
+    public function peutEtreRelancee(): bool
+    {
+        $dernierEmail = $this->date_relance ?? $this->date_envoi;
+
+        return $this->statut === 'sans_reponse' && ($dernierEmail === null || $dernierEmail->lte(now()->subHour()));
+    }
+
     // Nombre de places que prend cette invitation : l'invité plus ses accompagnants
     public function places(): int
     {

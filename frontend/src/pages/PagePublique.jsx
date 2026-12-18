@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { CalendarDays, CalendarPlus, ExternalLink, MapPin } from 'lucide-react'
 import api from '../api/client'
-import Logo from '../components/Logo'
+import MiseEnPageInvitation from '../components/invitation/MiseEnPageInvitation'
 import Alerte from '../components/Alerte'
 import Seo from '../components/Seo'
 import { SqueletteEvenementSombre } from '../components/Squelettes'
@@ -21,30 +21,28 @@ function PagePublique() {
   }, [jeton])
 
   return (
-    <div className="min-h-screen p-3">
+    <MiseEnPageInvitation>
       {/* Lien secret : le titre de l'onglet, mais pas dans Google (l'aperçu WhatsApp est fait par api/apercu.js) */}
       <Seo titre={evenement?.titre ?? 'Événement'} chemin={`/e/${jeton}`} prive />
-      <div className="mx-auto max-w-3xl overflow-hidden rounded-[2rem] bg-encre text-creme">
+      <div className="overflow-hidden rounded-3xl bg-encre text-creme">
         {/* EVT-01 : l'image de couverture choisie par l'organisateur */}
         {evenement?.couverture && <img src={evenement.couverture} alt="" className="aspect-[5/2] w-full object-cover" />}
-        <div className="p-8 sm:p-12">
-          <Logo forme="horizontal" className="h-7 brightness-0 invert" />
-
-          {introuvable && <p className="mt-16 font-titre text-4xl">Ce lien n'existe pas ou n'est plus actif.</p>}
+        <div className="p-6 sm:p-10">
+          {introuvable && <p className="font-titre text-3xl">Ce lien n'existe pas ou n'est plus actif.</p>}
           {!evenement && !introuvable && <SqueletteEvenementSombre />}
 
           {evenement && (
-            <div className="apparaitre mt-16">
+            <div className="apparaitre">
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-orange">
                 {evenement.organisateur} vous invite · {evenement.categorie.libelle}
               </p>
-              <h1 className="mt-4 font-titre text-5xl leading-tight sm:text-7xl">{evenement.titre}</h1>
+              <h1 className="mt-4 break-words font-titre text-4xl leading-tight sm:text-5xl">{evenement.titre}</h1>
 
               {evenement.statut === 'annule' && (
                 <div className="mt-6 text-encre"><Alerte type="erreur">Événement annulé : {evenement.motif_annulation}</Alerte></div>
               )}
 
-              <div className="mt-10 space-y-4 text-lg">
+              <div className="mt-6 space-y-4">
                 <p className="flex items-start gap-3">
                   <CalendarDays className="mt-1 shrink-0 text-orange" />
                   <span>
@@ -72,18 +70,12 @@ function PagePublique() {
                 </p>
               </div>
 
-              {evenement.description && <p className="mt-10 whitespace-pre-line leading-relaxed text-creme/80">{evenement.description}</p>}
+              {evenement.description && <p className="mt-8 whitespace-pre-line leading-relaxed text-creme/80">{evenement.description}</p>}
             </div>
           )}
         </div>
       </div>
-
-      {/* Les invités découvrent Lamma */}
-      <p className="mx-auto mt-6 max-w-3xl px-2 text-center text-sm text-encre/60">
-        Organisé avec Lamma.{' '}
-        <Link to="/" className="font-medium text-menthe hover:underline">Organisez le vôtre, c'est gratuit</Link>
-      </p>
-    </div>
+    </MiseEnPageInvitation>
   )
 }
 

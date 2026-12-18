@@ -169,7 +169,7 @@ export function SqueletteCategories() {
 // Le haut d'une page d'invitation ou d'une page publique (fond sombre)
 export function SqueletteEvenementSombre() {
   return (
-    <ZoneChargement libelle="Chargement de l'invitation…" className="mt-12">
+    <ZoneChargement libelle="Chargement de l'invitation…">
       <Bloc sombre className="h-3 w-52" />
       <Bloc sombre className="mt-5 h-12 w-3/4" />
       <Bloc sombre className="mt-3 h-12 w-1/2" />
