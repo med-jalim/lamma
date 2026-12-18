@@ -12,3 +12,8 @@ export function pluriel(nombre, singulier, plurielDuMot) {
 export function accord(nombre, singulier, plurielDuMot) {
   return nombre > 1 ? plurielDuMot : singulier
 }
+
+// « d'Omar », « de Sara » : devant une voyelle, « de » devient « d' »
+export function deQui(prenom) {
+  return /^[aeiouyàâéèêëîïôû]/i.test(prenom) ? `d'${prenom}` : `de ${prenom}`
+}

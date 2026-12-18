@@ -105,7 +105,7 @@ function Taches({ evenementId, categorieId, peutPrendre, modifiable }) {
   }
 
   return (
-    <section ref={zone} className="mt-8" aria-labelledby="titre-taches">
+    <section ref={zone} aria-labelledby="titre-taches">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="titre-taches" className="font-titre text-3xl">Tâches</h2>

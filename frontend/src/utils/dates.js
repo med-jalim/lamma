@@ -82,3 +82,18 @@ export function ilYa(texte) {
   if (secondes < 7 * 86400) return format.format(-Math.floor(secondes / 86400), 'day')
   return new Date(texte).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
 }
+
+// Le jour seul, sans l'heure : « vendredi 8 janvier 2027 »
+export function jourLong(texte) {
+  if (!texte) return 'Date à définir'
+  return new Date(texte).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+}
+
+// Les heures de début et de fin : « 13:00 à 17:00 », ou « 13:00, jusqu'au dimanche 10 janvier 2027 à 11:00 » (plus d'un jour)
+export function horaires(debut, fin) {
+  const heure = (texte) => new Date(texte).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+  if (!debut) return ''
+  if (!fin) return heure(debut)
+  const duree = (new Date(fin) - new Date(debut)) / 3600000 // en heures (3 600 000 ms = une heure)
+  return duree < 24 ? `${heure(debut)} à ${heure(fin)}` : `${heure(debut)}, jusqu'au ${dateLongue(fin)}`
+}

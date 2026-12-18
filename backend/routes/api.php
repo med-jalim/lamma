@@ -14,6 +14,7 @@ use App\Http\Controllers\Budget\BudgetController;
 use App\Http\Controllers\Budget\DepenseController;
 use App\Http\Controllers\Budget\RemboursementController;
 use App\Http\Controllers\Echanges\CommentaireController;
+use App\Http\Controllers\Evenements\ApercuController;
 use App\Http\Controllers\Evenements\CalendrierController;
 use App\Http\Controllers\Evenements\CoOrganisateurController;
 use App\Http\Controllers\Evenements\CouvertureController;
@@ -82,6 +83,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Événements (EVT) : apiResource crée index, store, show, update et destroy
     Route::apiResource('evenements', EvenementController::class)
         ->parameters(['evenements' => 'evenement']);
+    Route::get('/evenements/{evenement}/apercu', ApercuController::class); // le résumé de chaque section
     Route::post('/evenements/{evenement}/publier', [EvenementController::class, 'publier']);
     Route::post('/evenements/{evenement}/annuler', [EvenementController::class, 'annuler']);
     Route::get('/evenements/{evenement}/ics', [CalendrierController::class, 'pourMoi']); // EVT-11

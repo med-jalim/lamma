@@ -21,8 +21,9 @@ import { pluriel } from '../../utils/pluriel'
   - la liste des invités, avec leur réponse
   groupe : le groupe à qui l'événement est réservé (EVT-02), ou null
   peutInviter : faux tant que l'événement n'est pas publié
+  ouvrirFenetre : vrai si on arrive par le bouton « Inviter » de l'aperçu
 */
-function Invites({ evenementId, groupe, peutInviter, onChangement }) {
+function Invites({ evenementId, groupe, peutInviter, ouvrirFenetre, onChangement }) {
   const [donnees, setDonnees] = useState(null) // { invitations, compteurs, places_occupees }
   const [emails, setEmails] = useState([])     // les adresses prêtes à inviter
   const [saisie, setSaisie] = useState('')     // l'adresse en cours de frappe
@@ -31,7 +32,7 @@ function Invites({ evenementId, groupe, peutInviter, onChangement }) {
   const [enCours, setEnCours] = useState(false)
   const [aRetirer, setARetirer] = useState(null) // l'invité dont on demande confirmation
   const [retraitEnCours, setRetraitEnCours] = useState(false)
-  const [fenetreOuverte, setFenetreOuverte] = useState(false) // la fenêtre « Inviter des proches »
+  const [fenetreOuverte, setFenetreOuverte] = useState(ouvrirFenetre) // la fenêtre « Inviter des proches »
   const [relanceEnCours, setRelanceEnCours] = useState(null) // l'id de l'invité qu'on relance
   const fichier = useRef(null)
   const [mode, setMode] = useState('emails') // dans la fenêtre : 'emails' ou 'groupe'
@@ -153,7 +154,7 @@ function Invites({ evenementId, groupe, peutInviter, onChangement }) {
   }
 
   return (
-    <section className="mt-8" aria-labelledby="titre-invites">
+    <section aria-labelledby="titre-invites">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="titre-invites" className="font-titre text-3xl">Invités</h2>
         {/* Le formulaire d'invitation s'ouvre dans une fenêtre, au milieu de l'écran */}

@@ -23,7 +23,7 @@ function confirmation({ nom, sondage, option }) {
 }
 
 /*
-  Module Sondages (SON-01 à SON-03) : l'onglet « Sondages » de la page d'un événement.
+  Module Sondages (SON-01 à SON-03) : la section « Sondages » de la page d'un événement.
   Chaque action renvoie la liste à jour : on remplace simplement nos données par la réponse du serveur.
   - onEvenementChange(evenement) : appelée quand un résultat a changé la date, le lieu ou la description
 */
@@ -81,7 +81,7 @@ function Sondages({ evenementId, onEvenementChange }) {
   }
 
   if (erreurChargement) {
-    return <div className="mt-8"><Alerte type="erreur">{erreurChargement}</Alerte></div>
+    return <Alerte type="erreur">{erreurChargement}</Alerte>
   }
   if (!donnees) {
     return <SqueletteSondages />
@@ -92,7 +92,7 @@ function Sondages({ evenementId, onEvenementChange }) {
   const ouverts = sondages.some((sondage) => sondage.ouvert)
 
   return (
-    <section aria-labelledby="titre-sondages" className="mt-8">
+    <section aria-labelledby="titre-sondages">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="titre-sondages" className="font-titre text-3xl">Sondages</h2>
         {peutCreer && sondages.length > 0 && (
@@ -119,7 +119,7 @@ function Sondages({ evenementId, onEvenementChange }) {
           )}
         </div>
       ) : (
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <div className="mt-4 grid gap-4 xl:grid-cols-2">
           {sondages.map((sondage) => (
             <CarteSondage key={sondage.id} sondage={sondage} peutVoter={peutVoter} estOrganisateur={estOrganisateur} evenementActif={evenementActif}
               onVoter={(options) => voter(sondage, options)}

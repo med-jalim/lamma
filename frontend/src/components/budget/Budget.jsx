@@ -20,7 +20,7 @@ import { pluriel } from '../../utils/pluriel'
 const classeIcone = 'grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl text-encre/50 hover:bg-encre/5 hover:text-encre'
 
 /*
-  Module Budget partagé (BUD-01 à BUD-06) : l'onglet « Budget » de la page d'un événement.
+  Module Budget partagé (BUD-01 à BUD-06) : la section « Budget » de la page d'un événement.
   Le serveur fait tous les calculs (soldes, qui doit à qui) : après chaque action, on recharge simplement le budget.
   - evenementId : l'événement
   - titre : son titre (pour le nom des fichiers exportés)
@@ -104,7 +104,7 @@ function Budget({ evenementId, titre }) {
   }
 
   if (erreurChargement) {
-    return <div className="mt-8"><Alerte type="erreur">{erreurChargement}</Alerte></div>
+    return <Alerte type="erreur">{erreurChargement}</Alerte>
   }
   if (!budget) {
     return <SqueletteBudget />
@@ -123,11 +123,11 @@ function Budget({ evenementId, titre }) {
   const monSolde = budget.soldes.find((ligne) => ligne.utilisateur_id === moi)?.solde ?? 0
 
   return (
-    <div className="mt-8 space-y-6">
+    <div className="space-y-6">
       {/* L'en-tête : le titre, l'ajout d'une dépense et les exports */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-titre text-2xl">Budget partagé</h2>
+          <h2 className="font-titre text-3xl">Budget partagé</h2>
           <p className="mt-1 text-sm text-encre/60">
             {budget.depenses.length > 0
               ? `${pluriel(budget.depenses.length, 'dépense', 'dépenses')} · partagées à parts égales`
@@ -196,7 +196,7 @@ function Budget({ evenementId, titre }) {
           )}
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+        <div className="grid gap-6 xl:grid-cols-[1fr_18rem]">
           <div className="min-w-0 space-y-6">
             {/* BUD-03 : qui rembourse qui */}
             <section aria-labelledby="titre-reglements" className="rounded-3xl bg-creme p-5 sm:p-6">

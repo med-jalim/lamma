@@ -11,7 +11,7 @@ import { telechargerDepuisApi } from '../../utils/fichiers'
 import { pluriel } from '../../utils/pluriel'
 
 /*
-  Module Album (MED-01 à MED-06) : l'onglet « Album » de la page d'un événement.
+  Module Album (MED-01 à MED-06) : la section « Album » de la page d'un événement.
   - En haut : la zone d'envoi (pour les participants confirmés) et le téléchargement des photos en ZIP
   - Ensuite : la grille des miniatures ; un clic ouvre la visionneuse en plein écran
   - evenementId, titre : l'événement (le titre sert au nom du fichier ZIP)
@@ -83,7 +83,7 @@ function Album({ evenementId, titre }) {
   }
 
   if (erreurChargement) {
-    return <div className="mt-8"><Alerte type="erreur">{erreurChargement}</Alerte></div>
+    return <Alerte type="erreur">{erreurChargement}</Alerte>
   }
   if (!album) {
     return <SqueletteAlbum />
@@ -95,10 +95,10 @@ function Album({ evenementId, titre }) {
   const resume = [nbPhotos > 0 && pluriel(nbPhotos, 'photo', 'photos'), nbVideos > 0 && pluriel(nbVideos, 'vidéo', 'vidéos')].filter(Boolean).join(' · ')
 
   return (
-    <div className="mt-8 space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-titre text-2xl">Album</h2>
+          <h2 className="font-titre text-3xl">Album</h2>
           <p className="mt-1 text-sm text-encre/60">{resume || 'Les souvenirs de la rencontre, partagés entre vous.'}</p>
         </div>
         {nbPhotos > 0 && (

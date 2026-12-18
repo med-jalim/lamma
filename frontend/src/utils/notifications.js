@@ -18,7 +18,7 @@ const ICONES = {
   sondage: Vote,
 }
 
-// L'onglet de l'événement à ouvrir selon le type (les autres types ouvrent la page de l'événement)
+// La section de l'événement à ouvrir selon le type (les autres types ouvrent la page de l'événement)
 const ONGLETS = {
   mention: 'echanges',
   resume: 'album',

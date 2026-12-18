@@ -52,7 +52,7 @@ export function SqueletteListeEvenements() {
 // Les compteurs et la liste des invités
 export function SqueletteInvites() {
   return (
-    <ZoneChargement libelle="Chargement des invités…" className="mt-8">
+    <ZoneChargement libelle="Chargement des invités…">
       <div className="flex items-center justify-between">
         <Bloc className="h-9 w-32" />
         <Bloc className="h-12 w-48" />
@@ -75,7 +75,7 @@ export function SqueletteInvites() {
 // Le titre, la barre de progression et quelques cartes de tâches
 function ContenuTaches() {
   return (
-    <div className="mt-8">
+    <div>
       <Bloc className="h-9 w-32" />
       <Bloc className="mt-2 h-3 w-40" />
       <Bloc className="mt-4 h-2 w-full rounded-full" />
@@ -109,33 +109,56 @@ export function SqueletteTaches() {
   )
 }
 
-// La page d'un événement : le résumé, les onglets, puis le contenu du premier onglet
+// L'aperçu d'un événement : la bande « À faire », puis une tuile (téléphone) ou une carte (ordinateur) par section
+function ContenuApercu() {
+  return (
+    <div className="space-y-4">
+      <div className="space-y-3 rounded-3xl bg-creme p-6">
+        <Bloc className="h-4 w-5/6" />
+        <Bloc className="h-4 w-2/3" />
+      </div>
+      <Bloc className="h-44 w-full rounded-3xl" />
+      <div className="grid grid-cols-2 gap-3 lg:gap-4">
+        {[1, 2, 3, 4].map((n) => (
+          <div key={n} className="space-y-3 rounded-3xl bg-creme p-4 lg:p-6">
+            <Bloc className="h-5 w-24 max-w-full" />
+            <Bloc className="h-7 w-16 lg:h-24 lg:w-full" />
+            <Bloc className="h-3 w-20" />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function SqueletteApercu() {
+  return (
+    <ZoneChargement libelle="Chargement de l'aperçu…">
+      <ContenuApercu />
+    </ZoneChargement>
+  )
+}
+
+// La page d'un événement : la fiche (photo, titre, date, lieu, boutons, menu) à côté de l'aperçu
 export function SqueletteDetailEvenement() {
   return (
     <ZoneChargement libelle="Chargement de l'événement…">
       <Bloc className="h-4 w-36" />
-      <div className="mt-8 rounded-3xl bg-creme p-6 sm:p-8 lg:flex lg:gap-10">
-        <div className="flex-1">
-          <div className="flex gap-2">
-            <Bloc className="h-5 w-28" />
-            <Bloc className="h-5 w-16 rounded-full" />
-          </div>
-          <Bloc className="mt-4 h-11 w-2/3" />
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <Bloc className="h-5 w-4/5" />
-            <Bloc className="h-5 w-3/5" />
+      <div className="mt-5 grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-5">
+        <div className="overflow-hidden rounded-3xl bg-creme">
+          <Bloc className="h-32 w-full rounded-none lg:h-44" />
+          <div className="space-y-4 p-5">
+            <Bloc className="h-8 w-3/4" />
             <Bloc className="h-5 w-2/3" />
+            <Bloc className="h-5 w-1/2" />
+            <Bloc className="h-12 w-full" />
+          </div>
+          <div className="hidden space-y-5 border-t border-encre/10 p-6 lg:block">
+            {[1, 2, 3, 4, 5, 6].map((n) => <Bloc key={n} className="h-6 w-full" />)}
           </div>
         </div>
-        <div className="mt-6 space-y-2 lg:mt-0 lg:w-60">
-          <Bloc className="h-12 w-full" />
-          <Bloc className="h-12 w-full" />
-        </div>
+        <ContenuApercu />
       </div>
-      <div className="mt-8 flex gap-6 border-b border-encre/10 pb-3">
-        {[1, 2, 3].map((n) => <Bloc key={n} className="h-5 w-20" />)}
-      </div>
-      <ContenuTaches />
     </ZoneChargement>
   )
 }
@@ -281,7 +304,7 @@ export function SqueletteGroupe() {
 // L'onglet Budget : l'en-tête, les trois chiffres clés, puis la liste des dépenses à côté du graphique
 export function SqueletteBudget() {
   return (
-    <ZoneChargement libelle="Chargement du budget…" className="mt-8">
+    <ZoneChargement libelle="Chargement du budget…">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Bloc className="h-8 w-48" />
@@ -297,7 +320,7 @@ export function SqueletteBudget() {
           </div>
         ))}
       </div>
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_18rem]">
         <div className="min-w-0 space-y-2">
           {[1, 2, 3, 4].map((n) => (
             <div key={n} className="flex items-center gap-3 rounded-2xl bg-creme p-3 pl-4">
@@ -322,7 +345,7 @@ export function SqueletteBudget() {
 // L'onglet Album : l'en-tête, la zone d'envoi, puis la grille de miniatures carrées
 export function SqueletteAlbum() {
   return (
-    <ZoneChargement libelle="Chargement de l'album…" className="mt-8">
+    <ZoneChargement libelle="Chargement de l'album…">
       <Bloc className="h-8 w-28" />
       <Bloc className="mt-2 h-3 w-40" />
       <Bloc className="mt-6 h-36 w-full rounded-3xl" />
@@ -351,9 +374,9 @@ export function SqueletteEchanges() {
 // Les sondages : deux cartes, avec une question et trois options
 export function SqueletteSondages() {
   return (
-    <ZoneChargement libelle="Chargement des sondages…" className="mt-8">
+    <ZoneChargement libelle="Chargement des sondages…">
       <Bloc className="h-9 w-40" />
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid gap-4 xl:grid-cols-2">
         {[1, 2].map((carte) => (
           <div key={carte} className="rounded-3xl bg-creme p-5 sm:p-6">
             <Bloc className="h-4 w-32" />

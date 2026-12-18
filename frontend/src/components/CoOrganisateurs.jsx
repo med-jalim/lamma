@@ -46,7 +46,7 @@ function CoOrganisateurs({ evenementId, liste, peutGerer }) {
             <span className="grid h-9 w-9 place-items-center rounded-full bg-menthe font-titre text-creme">{personne.prenom[0]}</span>
             <span className="flex-1 text-sm">{personne.prenom} {personne.nom}</span>
             {peutGerer && (
-              <button onClick={() => retirer(personne)} aria-label={`Retirer ${personne.prenom}`}
+              <button type="button" onClick={() => retirer(personne)} aria-label={`Retirer ${personne.prenom}`}
                 className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-encre/50 hover:bg-grenade/10 hover:text-grenade">
                 <X size={16} />
               </button>
