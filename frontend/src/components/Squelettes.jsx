@@ -348,6 +348,26 @@ export function SqueletteEchanges() {
   )
 }
 
+// Les sondages : deux cartes, avec une question et trois options
+export function SqueletteSondages() {
+  return (
+    <ZoneChargement libelle="Chargement des sondages…" className="mt-8">
+      <Bloc className="h-9 w-40" />
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        {[1, 2].map((carte) => (
+          <div key={carte} className="rounded-3xl bg-creme p-5 sm:p-6">
+            <Bloc className="h-4 w-32" />
+            <Bloc className="mt-2 h-7 w-2/3" />
+            <div className="mt-5 space-y-2">
+              {[1, 2, 3].map((option) => <Bloc key={option} className="h-12 w-full" />)}
+            </div>
+          </div>
+        ))}
+      </div>
+    </ZoneChargement>
+  )
+}
+
 // Le centre de notifications : une liste de lignes (une pastille ronde et deux lignes de texte)
 export function SqueletteNotifications() {
   return (

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\EvenementModifie;
 use App\Notifications\PlaceLiberee;
 use App\Support\Prevenir;
 use Illuminate\Database\Eloquent\Builder;
@@ -65,6 +66,12 @@ class Evenement extends Model
     public function medias(): HasMany
     {
         return $this->hasMany(Media::class);
+    }
+
+    // Les sondages de l'événement (LANCER, SON)
+    public function sondages(): HasMany
+    {
+        return $this->hasMany(Sondage::class);
     }
 
     // Les dépenses de l'événement (ENGAGER, BUD-02)
@@ -184,6 +191,20 @@ class Evenement extends Model
     public function invitationsAPrevenir(): Collection
     {
         return $this->invitations()->where('statut', '!=', 'declinee')->get();
+    }
+
+    // EVT-04 : à appeler après save(). Si la date ou le lieu vient de changer, chaque invité est prévenu.
+    public function prevenirSiDateOuLieuChange(): void
+    {
+        $changementImportant = $this->wasChanged(['date_debut', 'date_fin', 'lieu_nom', 'lieu_adresse']);
+        if (! $changementImportant || $this->statut === 'brouillon') {
+            return;
+        }
+
+        foreach ($this->invitationsAPrevenir() as $invitation) {
+            Prevenir::personne($invitation->email, 'modification', '« '.$this->titre.' » change de date ou de lieu : vérifiez les nouvelles informations.',
+                $this, new EvenementModifie($this, $invitation));
+        }
     }
 
     // Date lisible en français pour les e-mails, par exemple « samedi 20 décembre 2026 à 19h30 »

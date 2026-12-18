@@ -1,4 +1,4 @@
-import { Bell, CalendarClock, CalendarX2, ClipboardCheck, Images, Mail, MessageCircle, PartyPopper, UserCheck } from 'lucide-react'
+import { Bell, CalendarClock, CalendarX2, ClipboardCheck, Images, Mail, MessageCircle, PartyPopper, UserCheck, Vote } from 'lucide-react'
 
 /*
   NOT-01 : ce qu'affiche chaque type de notification (son icône) et où mène un clic dessus.
@@ -15,6 +15,7 @@ const ICONES = {
   mention: MessageCircle,
   resume: Images,
   reponse: UserCheck,
+  sondage: Vote,
 }
 
 // L'onglet de l'événement à ouvrir selon le type (les autres types ouvrent la page de l'événement)
@@ -23,6 +24,7 @@ const ONGLETS = {
   resume: 'album',
   rappel_tache: 'taches',
   reponse: 'invites',
+  sondage: 'sondages',
 }
 
 export function iconeNotification(type) {

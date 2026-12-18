@@ -70,6 +70,8 @@ class ProfilController extends Controller
                 ]),
             'taches' => $utilisateur->taches()->with('evenement')->get()
                 ->map(fn ($t) => ['evenement' => $t->evenement->titre, 'tache' => $t->titre, 'statut' => $t->statut]),
+            'votes' => $utilisateur->votes()->with('sondage.evenement')->get()
+                ->map(fn ($o) => ['evenement' => $o->sondage->evenement->titre, 'question' => $o->sondage->question, 'choix' => $o->libelle]),
         ];
 
         // « attachment » : le navigateur enregistre le fichier au lieu de l'afficher

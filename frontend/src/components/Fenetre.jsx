@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import { animate } from 'animejs'
+import { animate, cleanInlineStyles } from 'animejs'
 import { X } from 'lucide-react'
 import { mouvementReduit } from '../utils/mouvement'
 
@@ -30,7 +30,12 @@ function Fenetre({ ouverte, titre, onFermer, children }) {
       dialogue.querySelector('textarea, input:not([type=file])')?.focus()
       if (!mouvementReduit()) {
         // La carte monte doucement en apparaissant
-        animate(dialogue.querySelector('.carte'), { y: [30, 0], opacity: [0, 1], duration: 350, ease: 'outQuad' })
+        animate(dialogue.querySelector('.carte'), {
+          y: [30, 0], opacity: [0, 1], duration: 350, ease: 'outQuad',
+          // On efface le « transform » laissé par l'animation : sinon, sur téléphone, le calendrier
+          // (position: fixed) se place par rapport à la carte au lieu de l'écran, et son bouton OK est coupé
+          onComplete: cleanInlineStyles,
+        })
       }
     }
     if (!ouverte && dialogue.open) {

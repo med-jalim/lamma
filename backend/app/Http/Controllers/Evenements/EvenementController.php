@@ -8,7 +8,6 @@ use App\Http\Requests\Evenements\EvenementRequest;
 use App\Http\Resources\EvenementResource;
 use App\Models\Evenement;
 use App\Notifications\EvenementAnnule;
-use App\Notifications\EvenementModifie;
 use App\Support\Prevenir;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -100,14 +99,7 @@ class EvenementController extends Controller
 
         $evenement->update($request->validated());
 
-        // EVT-04 : si la date ou le lieu a changé, on prévient chaque invité par e-mail
-        $changementImportant = $evenement->wasChanged(['date_debut', 'date_fin', 'lieu_nom', 'lieu_adresse']);
-        if ($changementImportant && $evenement->statut !== 'brouillon') {
-            foreach ($evenement->invitationsAPrevenir() as $invitation) {
-                Prevenir::personne($invitation->email, 'modification', '« '.$evenement->titre.' » change de date ou de lieu : vérifiez les nouvelles informations.',
-                    $evenement, new EvenementModifie($evenement, $invitation));
-            }
-        }
+        $evenement->prevenirSiDateOuLieuChange();
 
         return new EvenementResource($evenement->load('categorie'));
     }

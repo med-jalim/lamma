@@ -11,6 +11,7 @@ import { dateCourte } from '../utils/dates'
   - sansPasse : si vrai, les jours déjà passés sont grisés aussi
   - heureParDefaut : l'heure proposée tant qu'on n'en a pas choisi
   - aDroite : la fenêtre s'aligne sur le bord droit du champ (pour un champ placé à droite)
+  - labelMasque : le label est lu par les lecteurs d'écran mais pas affiché
   - sansHeure : on choisit seulement un jour ; la valeur est alors « 2027-01-15 » (ex. la date d'une dépense)
 
   Clavier : flèches pour changer de jour, Entrée pour choisir, Échap pour fermer.
@@ -23,7 +24,12 @@ function texteJour(annee, mois, jour) {
   return `${annee}-${String(mois + 1).padStart(2, '0')}-${String(jour).padStart(2, '0')}`
 }
 
-function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansPasse = false, heureParDefaut = '19:00', aDroite = false, sansHeure = false }) {
+// Le calendrier vient de s'ouvrir : si le bas dépasse (dans une Fenetre par exemple), on défile juste assez pour le voir
+function montrerEnEntier(calendrier) {
+  calendrier?.scrollIntoView({ block: 'nearest' })
+}
+
+function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansPasse = false, heureParDefaut = '19:00', aDroite = false, labelMasque = false, sansHeure = false }) {
   // La date du jour, calculée une seule fois à l'affichage du composant
   const [aujourdhui] = useState(() => {
     const maintenant = new Date()
@@ -115,7 +121,7 @@ function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansP
 
   return (
     <div ref={conteneur} className="relative">
-      <p id={`${name}-label`} className="mb-1.5 text-sm font-medium">{label}</p>
+      <p id={`${name}-label`} className={labelMasque ? 'sr-only' : 'mb-1.5 text-sm font-medium'}>{label}</p>
 
       {/* Le champ : affiche la date en toutes lettres */}
       <button
@@ -146,6 +152,7 @@ function ChoixDateHeure({ label, name, valeur, onChange, erreur, min = '', sansP
           <div onClick={fermer} className="fixed inset-0 z-40 bg-encre/30 sm:hidden" />
 
           <div
+            ref={montrerEnEntier}
             role="dialog"
             aria-label={`${label} : choisir une date`}
             onKeyDown={(evenement) => evenement.key === 'Escape' && fermer()}

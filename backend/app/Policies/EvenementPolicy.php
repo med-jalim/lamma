@@ -42,6 +42,12 @@ class EvenementPolicy
         return $evenement->estParticipantConfirme($utilisateur);
     }
 
+    // Voter dans un sondage (SON-02) : les participants confirmés, qui ont un compte
+    public function voter(Utilisateur $utilisateur, Evenement $evenement): bool
+    {
+        return $evenement->estParticipantConfirme($utilisateur);
+    }
+
     // Lire les échanges et commenter (COM) : les mêmes personnes que l'album
     public function commenter(Utilisateur $utilisateur, Evenement $evenement): bool
     {

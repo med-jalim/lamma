@@ -27,6 +27,7 @@ use App\Http\Controllers\Invitations\ReponseInvitationController;
 use App\Http\Controllers\Notifications\DesinscriptionController;
 use App\Http\Controllers\Notifications\NotificationController;
 use App\Http\Controllers\Notifications\PreferenceController;
+use App\Http\Controllers\Sondages\SondageController;
 use App\Http\Controllers\TableauDeBordController;
 use App\Http\Controllers\Taches\TacheController;
 use App\Models\Categorie;
@@ -135,6 +136,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/medias/{media}', [MediaController::class, 'destroy']);
     Route::post('/medias/{media}/signaler', [SignalementController::class, 'media'])->middleware('throttle:10,1');
     Route::post('/evenements/{evenement}/signaler', [SignalementController::class, 'evenement'])->middleware('throttle:10,1');
+
+    // Sondages (SON-01 à SON-03)
+    Route::get('/evenements/{evenement}/sondages', [SondageController::class, 'index']);
+    Route::post('/evenements/{evenement}/sondages', [SondageController::class, 'store'])->middleware('throttle:20,1');
+    Route::put('/sondages/{sondage}/vote', [SondageController::class, 'voter'])->middleware('throttle:60,1');
+    Route::post('/sondages/{sondage}/cloturer', [SondageController::class, 'cloturer']);
+    Route::post('/sondages/{sondage}/appliquer', [SondageController::class, 'appliquer']);
+    Route::delete('/sondages/{sondage}', [SondageController::class, 'destroy']);
 
     // Budget partagé (BUD-01 à BUD-06)
     Route::get('/evenements/{evenement}/budget', [BudgetController::class, 'show']);

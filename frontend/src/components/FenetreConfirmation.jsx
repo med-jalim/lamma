@@ -12,7 +12,8 @@ import { mouvementReduit } from '../utils/mouvement'
   - ouverte : vrai pour l'afficher
   - titre, texte : la question posée
   - libelle : le texte du bouton qui confirme (ex. « Retirer »)
-  - Icone : l'icône dans le rond rouge (une poubelle par défaut)
+  - Icone : l'icône dans le rond (une poubelle par défaut)
+  - variante : 'danger' (rouge, par défaut) ou 'principal' pour une action qui ne détruit rien
   - enCours : pendant l'envoi au serveur, le bouton tourne
   - onConfirmer, onAnnuler : ce qui se passe après le choix
 
@@ -20,7 +21,7 @@ import { mouvementReduit } from '../utils/mouvement'
     <FenetreConfirmation ouverte={!!aRetirer} titre="Retirer cet invité ?" libelle="Retirer"
       onConfirmer={retirer} onAnnuler={() => setARetirer(null)} />
 */
-function FenetreConfirmation({ ouverte, titre, texte, libelle = 'Confirmer', Icone = Trash2, enCours = false, onConfirmer, onAnnuler }) {
+function FenetreConfirmation({ ouverte, titre, texte, libelle = 'Confirmer', Icone = Trash2, variante = 'danger', enCours = false, onConfirmer, onAnnuler }) {
   const fenetre = useRef(null)
   // Identifiant unique : une page peut contenir plusieurs fenêtres de confirmation
   const id = useId()
@@ -54,7 +55,7 @@ function FenetreConfirmation({ ouverte, titre, texte, libelle = 'Confirmer', Ico
       className="m-auto w-[min(92vw,26rem)] bg-transparent p-0 backdrop:bg-encre/45 backdrop:backdrop-blur-sm"
     >
       <div className="carte rounded-3xl bg-creme p-6 text-encre shadow-2xl sm:p-7">
-        <span className="bulle grid h-12 w-12 place-items-center rounded-full bg-grenade/10 text-grenade">
+        <span className={`bulle grid h-12 w-12 place-items-center rounded-full ${variante === 'danger' ? 'bg-grenade/10 text-grenade' : 'bg-menthe/10 text-menthe'}`}>
           <Icone size={22} />
         </span>
         <h2 id={`${id}-titre`} className="mt-4 font-titre text-2xl leading-tight">{titre}</h2>
@@ -62,7 +63,7 @@ function FenetreConfirmation({ ouverte, titre, texte, libelle = 'Confirmer', Ico
 
         <div className="mt-6 grid gap-2 sm:grid-cols-2">
           <Bouton type="button" variante="secondaire" onClick={onAnnuler}>Annuler</Bouton>
-          <Bouton type="button" variante="danger" enCours={enCours} onClick={onConfirmer}>{libelle}</Bouton>
+          <Bouton type="button" variante={variante} enCours={enCours} onClick={onConfirmer}>{libelle}</Bouton>
         </div>
       </div>
     </dialog>

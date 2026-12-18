@@ -67,6 +67,12 @@ class Utilisateur extends Authenticatable implements MustVerifyEmail
         return $this->belongsToMany(Groupe::class, 'groupe_membres')->withPivot('role')->withTimestamps();
     }
 
+    // Les options choisies dans les sondages (VOTER)
+    public function votes(): BelongsToMany
+    {
+        return $this->belongsToMany(OptionSondage::class, 'votes', 'utilisateur_id', 'option_id');
+    }
+
     // Les tâches dont je suis responsable (ASSIGNER)
     public function taches(): HasMany
     {

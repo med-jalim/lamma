@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, Flag, Images, MessageCircle, Wallet, CalendarPlus, Copy, CopyPlus, ImagePlus, ExternalLink, FileText, ListChecks, MapPin, Pencil, Send, Users } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Flag, Images, MessageCircle, Wallet, CalendarPlus, Copy, CopyPlus, ImagePlus, ExternalLink, FileText, ListChecks, MapPin, Pencil, Send, Users, Vote } from 'lucide-react'
 import api from '../api/client'
 import { erreursDesChamps, messageGeneral } from '../api/erreurs'
 import MiseEnPageApp from '../components/MiseEnPageApp'
@@ -14,6 +14,7 @@ import Invites from '../components/evenement/Invites'
 import Taches from '../components/evenement/Taches'
 import Budget from '../components/budget/Budget'
 import Album from '../components/album/Album'
+import Sondages from '../components/sondage/Sondages'
 import Conversation from '../components/echanges/Conversation'
 import ChoixCouverture from '../components/evenement/ChoixCouverture'
 import FenetreDuplication from '../components/evenement/FenetreDuplication'
@@ -28,10 +29,16 @@ import { telechargerDepuisApi } from '../utils/fichiers'
 // Le style d'un lien qui ressemble à un bouton secondaire (clair, avec une bordure)
 const classeLienSecondaire = 'flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-encre/10 bg-white/60 px-5 font-medium hover:border-encre/30'
 
+// Sur téléphone, les onglets défilent : celui qui vient de s'ouvrir glisse jusqu'à être visible en entier
+function montrerOnglet(bouton) {
+  const barre = bouton?.parentElement
+  barre?.scrollTo({ left: bouton.offsetLeft - barre.offsetLeft - 48 })
+}
+
 /*
   Page de détail d'un événement, avec les actions de l'organisateur (EVT-03 à EVT-07).
   En haut : un résumé (titre, date, lieu, places) et les boutons d'action.
-  En dessous : des onglets (Invités, Tâches, Budget, Échanges, Album, Détails) pour ne pas tout empiler sur une seule longue page.
+  En dessous : des onglets (Invités, Tâches, Sondages, Budget, Échanges, Album, Détails) pour ne pas tout empiler sur une seule longue page.
 
   key={id} : quand on passe d'un événement à un autre (par exemple vers une copie), React repart
   d'une page neuve, sans garder les messages ni les fenêtres de l'événement précédent.
@@ -147,6 +154,7 @@ function PageEvenement() {
   const onglets = [
     estOrganisateur && { cle: 'invites', libelle: 'Invités', Icone: Users },
     { cle: 'taches', libelle: 'Tâches', Icone: ListChecks },
+    statut !== 'brouillon' && { cle: 'sondages', libelle: 'Sondages', Icone: Vote },
     participeAuBudget && statut !== 'brouillon' && { cle: 'budget', libelle: 'Budget', Icone: Wallet },
     statut !== 'brouillon' && { cle: 'echanges', libelle: 'Échanges', Icone: MessageCircle },
     statut !== 'brouillon' && { cle: 'album', libelle: 'Album', Icone: Images },
@@ -322,9 +330,9 @@ function PageEvenement() {
       )}
 
       {/* Les onglets */}
-      <nav aria-label="Sections de l'événement" className="mt-8 flex gap-1 overflow-x-auto border-b border-encre/10">
+      <nav aria-label="Sections de l'événement" className="mt-8 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-encre/10">
         {onglets.map(({ cle, libelle, Icone }) => (
-          <button key={cle} type="button" onClick={() => ouvrirOnglet(cle)} aria-pressed={onglet === cle}
+          <button key={cle} type="button" ref={onglet === cle ? montrerOnglet : null} onClick={() => ouvrirOnglet(cle)} aria-pressed={onglet === cle}
             className={`-mb-px flex cursor-pointer items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 font-medium transition-colors
               ${onglet === cle ? 'border-orange text-encre' : 'border-transparent text-encre/55 hover:text-encre'}`}>
             <Icone size={18} /> {libelle}
@@ -349,6 +357,11 @@ function PageEvenement() {
           peutPrendre={estOrganisateur || Boolean(evenement.mon_invitation)}
           modifiable={modifiable} />
       </div>
+
+      {/* Sondages (module SON) : appliquer un résultat change la date ou le lieu affichés en haut de la page */}
+      {onglet === 'sondages' && (
+        <Sondages evenementId={id} onEvenementChange={(nouveau) => setEvenement((avant) => ({ ...avant, ...nouveau }))} />
+      )}
 
       {/* Budget partagé (module BUD) : affiché seulement quand l'onglet est ouvert (les chiffres sont chargés à ce moment-là) */}
       {onglet === 'budget' && <Budget evenementId={id} titre={evenement.titre} />}
