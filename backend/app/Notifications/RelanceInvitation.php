@@ -33,7 +33,10 @@ class RelanceInvitation extends Notification implements ShouldQueue
     {
         return $this->avecDesinscription((new MailMessage)
             ->subject('Vous venez ? '.$this->evenement->titre)
-            ->view('emails.relance', [
+            // Le nom de l'organisateur s'affiche dans la boîte de réception ; l'adresse reste celle de Lamma
+            ->from(config('mail.from.address'), $this->evenement->organisateur->prenom.' via Lamma')
+            ->view(['html' => 'emails.relance', 'text' => 'emails.invitation-texte'], [
+                'relance' => true,
                 'evenement' => $this->evenement,
                 'organisateur' => $this->evenement->organisateur->prenom,
                 'lien' => $this->invitation->lienPersonnel(),

@@ -11,6 +11,7 @@ use App\Notifications\PlaceLiberee;
 use App\Notifications\RelanceInvitation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Notifications\Channels\MailChannel;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -295,5 +296,27 @@ class InvitationsTest extends TestCase
         $this->artisan('invitations:relances');
 
         Notification::assertNotSentTo(new AnonymousNotifiable, RelanceInvitation::class);
+    }
+
+    // L'invité reconnaît la personne qui l'invite, et l'e-mail existe aussi en texte simple (mieux vu par Gmail)
+    public function test_l_invitation_part_au_nom_de_l_organisateur_avec_une_version_texte(): void
+    {
+        config(['mail.default' => 'array']);
+        $evenement = $this->creerEvenement(['titre' => "L'anniversaire d'Ali"]);
+        $invitation = $this->inviter($evenement, ['ami@test.ma'])->first();
+
+        foreach ([InvitationRecue::class, RelanceInvitation::class] as $classe) {
+            app(MailChannel::class)->send(
+                (new AnonymousNotifiable)->route('mail', 'ami@test.ma'),
+                tap(new $classe($evenement, $invitation), fn ($notification) => $notification->id = 'test'),
+            );
+            $email = app('mailer')->getSymfonyTransport()->messages()->last()->getOriginalMessage();
+
+            $this->assertSame($evenement->organisateur->prenom.' via Lamma', $email->getFrom()[0]->getName());
+            $this->assertStringContainsString('logo-email.png', $email->getHtmlBody());
+            $this->assertStringContainsString('?reponse=confirmee', $email->getHtmlBody());
+            $this->assertStringContainsString("L'anniversaire d'Ali", $email->getTextBody());
+            $this->assertStringContainsString($invitation->lienPersonnel(), $email->getTextBody());
+        }
     }
 }
