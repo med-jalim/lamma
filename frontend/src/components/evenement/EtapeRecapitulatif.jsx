@@ -19,8 +19,10 @@ function Ligne({ titre, children, etape, allerA }) {
 }
 
 // Étape 5 : tout relire avant d'enregistrer
-function EtapeRecapitulatif({ formulaire, categories, allerA }) {
+function EtapeRecapitulatif({ formulaire, categories, groupes, allerA }) {
   const categorie = categories.find((c) => String(c.id) === String(formulaire.categorie_id))
+  const groupe = groupes?.find((g) => g.id === formulaire.groupe_id)
+  const visibilites = { prive: 'Privé', lien: 'Sur lien', groupe: `Réservé à « ${groupe?.nom} »` }
 
   // Ce qu'il faudra compléter pour publier (même règle que l'API : O4)
   const manquant = []
@@ -45,7 +47,7 @@ function EtapeRecapitulatif({ formulaire, categories, allerA }) {
           {formulaire.lieu_adresse && <p className="text-sm text-encre/60">{formulaire.lieu_adresse}</p>}
         </Ligne>
         <Ligne titre="Invités" etape={3} allerA={allerA}>
-          {formulaire.visibilite === 'lien' ? 'Sur lien' : 'Privé'}
+          {visibilites[formulaire.visibilite]}
           {' · '}{formulaire.capacite ? `${formulaire.capacite} places` : 'sans limite de places'}
           {' · '}{formulaire.max_accompagnants} accompagnant(s) par invité
         </Ligne>

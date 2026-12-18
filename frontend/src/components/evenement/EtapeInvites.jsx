@@ -1,16 +1,18 @@
-import { Globe, Lock } from 'lucide-react'
+import { Globe, Lock, Users } from 'lucide-react'
+import ChoixGroupe from './ChoixGroupe'
 import ChoixNombre from '../ChoixNombre'
 import Interrupteur from '../Interrupteur'
 import EnTeteEtape from './EnTeteEtape'
 
-// Les deux choix de visibilité (EVT-02)
+// Les trois choix de visibilité (EVT-02)
 const visibilites = [
   { valeur: 'prive', Icone: Lock, titre: 'Privé', texte: 'Seuls les invités voient l\'événement.' },
+  { valeur: 'groupe', Icone: Users, titre: 'Un groupe', texte: 'Tous ses membres le voient et peuvent venir.' },
   { valeur: 'lien', Icone: Globe, titre: 'Sur lien', texte: 'Toute personne qui a le lien peut le voir.' },
 ]
 
 // Étape 4 : qui peut voir l'événement, combien de places, les relances
-function EtapeInvites({ formulaire, modifier, changer, erreurs }) {
+function EtapeInvites({ formulaire, modifier, changer, erreurs, groupes }) {
   const capaciteLimitee = formulaire.capacite !== ''
 
   return (
@@ -18,10 +20,10 @@ function EtapeInvites({ formulaire, modifier, changer, erreurs }) {
       <EnTeteEtape question="Qui peut venir ?" aide="Vous pourrez changer ces réglages à tout moment." />
 
       <div className="space-y-6">
-        {/* Visibilité : deux grandes cartes à choisir */}
+        {/* Visibilité : trois grandes cartes à choisir */}
         <fieldset>
           <legend className="mb-2 text-sm font-medium">Visibilité</legend>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-3">
             {visibilites.map(({ valeur, Icone, titre, texte }) => (
               <label key={valeur}
                 className={`cursor-pointer rounded-2xl border-2 p-4 transition has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-orange
@@ -34,6 +36,11 @@ function EtapeInvites({ formulaire, modifier, changer, erreurs }) {
             ))}
           </div>
         </fieldset>
+
+        {formulaire.visibilite === 'groupe' && (
+          <ChoixGroupe groupes={groupes} valeur={formulaire.groupe_id}
+            onChange={(id) => changer('groupe_id', id)} erreur={erreurs.groupe_id} />
+        )}
 
         {/* Capacité : vide = sans limite. L'interrupteur met 20 places par défaut. */}
         <div className="space-y-3">

@@ -28,6 +28,7 @@ class EvenementResource extends JsonResource
             'capacite' => $this->capacite,
             'max_accompagnants' => $this->max_accompagnants,
             'visibilite' => $this->visibilite,
+            'groupe_id' => $this->groupe_id, // EVT-02 : rempli si l'événement est réservé à un groupe
             'statut' => $this->statut,
             'relances_actives' => $this->relances_actives,
             'motif_annulation' => $this->motif_annulation,
@@ -55,6 +56,7 @@ class EvenementResource extends JsonResource
                 'nom' => $personne->nom,
                 'email' => $personne->email,
             ])),
+            'groupe' => $this->whenLoaded('groupeReserve', fn () => $this->groupeReserve?->only(['id', 'nom'])),
             'places_occupees' => $this->when($request->routeIs('evenements.show'), fn () => $this->placesOccupees()),
 
             // Pour un invité connecté : le jeton de SA propre invitation, pour ouvrir sa page de réponse

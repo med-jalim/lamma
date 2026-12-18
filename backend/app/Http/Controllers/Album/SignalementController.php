@@ -42,7 +42,7 @@ class SignalementController extends Controller
     // ADM-02 : signaler un événement (un invité qui le trouve inapproprié ; pas l'organisateur lui-même)
     public function evenement(Request $request, Evenement $evenement): JsonResponse
     {
-        Gate::authorize('voirAlbum', $evenement); // organisateurs et invités
+        Gate::authorize('view', $evenement); // toute personne qui voit l'événement
         $moi = $request->user();
 
         $request->validate(

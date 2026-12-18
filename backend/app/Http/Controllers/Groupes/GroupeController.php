@@ -107,7 +107,7 @@ class GroupeController extends Controller
         return response()->json(['message' => 'Nouveau lien créé. L\'ancien ne fonctionne plus.', 'groupe' => $this->detail($groupe, $request)]);
     }
 
-    // GRP-04 : supprimer le groupe. Les événements déjà créés ne changent pas.
+    // GRP-04 : supprimer le groupe. Les événements qui lui étaient réservés deviennent privés (voir le modèle Groupe).
     public function destroy(Groupe $groupe): JsonResponse
     {
         Gate::authorize('update', $groupe);

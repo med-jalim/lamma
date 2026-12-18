@@ -19,9 +19,10 @@ import { pluriel } from '../../utils/pluriel'
   - INV-01 : inviter plusieurs adresses (saisie ou fichier CSV)
   - GRP-03 : ou inviter tout un groupe de proches en une action
   - la liste des invités, avec leur réponse
+  groupe : le groupe à qui l'événement est réservé (EVT-02), ou null
   peutInviter : faux tant que l'événement n'est pas publié
 */
-function Invites({ evenementId, peutInviter, onChangement }) {
+function Invites({ evenementId, groupe, peutInviter, onChangement }) {
   const [donnees, setDonnees] = useState(null) // { invitations, compteurs, places_occupees }
   const [emails, setEmails] = useState([])     // les adresses prêtes à inviter
   const [saisie, setSaisie] = useState('')     // l'adresse en cours de frappe
@@ -182,8 +183,12 @@ function Invites({ evenementId, peutInviter, onChangement }) {
       {/* Personne n'est encore invité : une seule action proposée */}
       {peutInviter && donnees.invitations.length === 0 && (
         <div className="mt-6 flex flex-col items-center rounded-3xl border-2 border-dashed border-encre/15 px-6 py-10 text-center">
-          <p className="font-titre text-2xl">Personne n'est encore invité</p>
-          <p className="mt-1 text-encre/60">Ajoutez les adresses e-mail de vos proches : chacun reçoit son lien pour répondre.</p>
+          <p className="font-titre text-2xl">{groupe ? 'Pas encore de réponse' : 'Personne n\'est encore invité'}</p>
+          <p className="mt-1 text-pretty text-encre/60">
+            {groupe
+              ? `Les membres de « ${groupe.nom} » voient l'événement et répondent eux-mêmes. Vous pouvez aussi inviter d'autres proches.`
+              : 'Ajoutez les adresses e-mail de vos proches : chacun reçoit son lien pour répondre.'}
+          </p>
           <div className="mt-5">
             <Bouton type="button" pleineLargeur={false} onClick={() => setFenetreOuverte(true)}><UserPlus size={18} /> Inviter des proches</Bouton>
           </div>

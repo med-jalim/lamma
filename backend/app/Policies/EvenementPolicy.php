@@ -12,10 +12,18 @@ use App\Models\Utilisateur;
 */
 class EvenementPolicy
 {
-    // Voir l'événement : organisateurs et invités
+    // Voir l'événement : organisateurs, invités, et membres du groupe à qui il est réservé (EVT-02)
     public function view(Utilisateur $utilisateur, Evenement $evenement): bool
     {
-        return $evenement->estOrganisePar($utilisateur) || $evenement->aInvite($utilisateur);
+        return $evenement->estOrganisePar($utilisateur)
+            || $evenement->aInvite($utilisateur)
+            || $evenement->estOuvertAuGroupeDe($utilisateur);
+    }
+
+    // Participer sans avoir été invité : les membres du groupe à qui l'événement est réservé (EVT-02)
+    public function participer(Utilisateur $utilisateur, Evenement $evenement): bool
+    {
+        return $evenement->estOuvertAuGroupeDe($utilisateur) && ! $evenement->estOrganisePar($utilisateur);
     }
 
     // Modifier, publier, annuler : organisateur ou co-organisateur

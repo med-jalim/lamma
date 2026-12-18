@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 // Modèle EVENEMENT
 class Evenement extends Model
@@ -28,7 +29,7 @@ class Evenement extends Model
     protected $fillable = [
         'categorie_id', 'titre', 'description', 'date_debut', 'date_fin', 'fuseau',
         'lieu_nom', 'lieu_adresse', 'lien_carte', 'couverture',
-        'capacite', 'max_accompagnants', 'visibilite', 'devise', 'budget_prevu',
+        'capacite', 'max_accompagnants', 'visibilite', 'groupe_id', 'devise', 'budget_prevu',
         'relances_actives', 'recurrence',
     ];
 
@@ -107,6 +108,12 @@ class Evenement extends Model
         return $this->participantsConfirmes()->contains('id', $utilisateur->id);
     }
 
+    // EVT-02 : le groupe à qui l'événement est réservé (vide s'il est privé ou sur lien)
+    public function groupeReserve(): BelongsTo
+    {
+        return $this->belongsTo(Groupe::class, 'groupe_id');
+    }
+
     // Les groupes invités à l'événement (INVITER_GROUPE, GRP-03)
     public function groupes(): BelongsToMany
     {
@@ -130,7 +137,7 @@ class Evenement extends Model
 
     /*
       « Scope » : les événements qui concernent un utilisateur
-      (il les organise, les co-organise, ou il y est invité).
+      (il les organise, les co-organise, il y est invité, ou ils sont réservés à un de ses groupes).
       S'utilise comme ceci : Evenement::de($utilisateur)->get()
     */
     public function scopeDe(Builder $requete, Utilisateur $utilisateur): void
@@ -138,7 +145,11 @@ class Evenement extends Model
         $requete->where(function ($q) use ($utilisateur) {
             $q->where('organisateur_id', $utilisateur->id)
                 ->orWhereHas('coOrganisateurs', fn ($co) => $co->where('utilisateur_id', $utilisateur->id))
-                ->orWhereHas('invitations', fn ($inv) => $inv->where('email', $utilisateur->email));
+                ->orWhereHas('invitations', fn ($inv) => $inv->where('email', $utilisateur->email))
+                // EVT-02 : réservé à un groupe dont il est membre (un brouillon reste caché)
+                ->orWhere(fn ($reserve) => $reserve->where('visibilite', 'groupe')
+                    ->where('statut', '!=', 'brouillon')
+                    ->whereHas('groupeReserve.membres', fn ($membre) => $membre->where('utilisateurs.id', $utilisateur->id)));
         });
     }
 
@@ -166,6 +177,45 @@ class Evenement extends Model
             ->exists();
     }
 
+    // EVT-02 : vrai si l'événement est réservé à un groupe dont l'utilisateur est membre (un brouillon reste caché)
+    public function estOuvertAuGroupeDe(Utilisateur $utilisateur): bool
+    {
+        return $this->visibilite === 'groupe'
+            && $this->statut !== 'brouillon'
+            && $this->groupeReserve !== null
+            && $this->groupeReserve->aPourMembre($utilisateur);
+    }
+
+    // Crée l'invitation d'une adresse, avec son lien personnel secret
+    public function creerInvitation(string $email): Invitation
+    {
+        $invitation = new Invitation;
+        $invitation->evenement_id = $this->id;
+        $invitation->email = $email;
+        $invitation->utilisateur_id = Utilisateur::where('email', $email)->value('id'); // vide sans compte
+        $invitation->jeton = Str::random(64);
+        $invitation->date_envoi = now();
+        $invitation->save();
+
+        return $invitation;
+    }
+
+    // EVT-02 : les membres du groupe voient le nouvel événement dans leurs notifications (pas d'e-mail)
+    public function prevenirGroupe(): void
+    {
+        if ($this->groupeReserve === null) {
+            return;
+        }
+
+        foreach ($this->groupeReserve->membres as $membre) {
+            // Les organisateurs et les personnes déjà invitées sont au courant
+            if (! $this->estOrganisePar($membre) && ! $this->aInvite($membre)) {
+                Prevenir::personne($membre, 'invitation',
+                    $this->organisateur->prenom.' propose « '.$this->titre.' » au groupe « '.$this->groupeReserve->nom.' ».', $this);
+            }
+        }
+    }
+
     /*
       Opération O4 : un événement ne peut être publié que s'il a un titre, des dates et un lieu.
       Renvoie la liste des informations manquantes (vide = l'événement est complet).
@@ -186,7 +236,6 @@ class Evenement extends Model
         return $manquantes;
     }
 
-    // Statuts dans lesquels l'événement peut encore être modifié
     // Les invités à prévenir d'un changement : tous, sauf ceux qui ont refusé
     public function invitationsAPrevenir(): Collection
     {
@@ -217,6 +266,7 @@ class Evenement extends Model
         return $this->date_debut->locale('fr')->translatedFormat('l j F Y \à H\hi');
     }
 
+    // Statuts dans lesquels l'événement peut encore être modifié
     public function estModifiable(): bool
     {
         return in_array($this->statut, ['brouillon', 'publie', 'en_cours']);

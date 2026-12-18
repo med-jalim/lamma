@@ -7,7 +7,6 @@ use App\Http\Requests\Invitations\InvitationRequest;
 use App\Models\Evenement;
 use App\Models\Groupe;
 use App\Models\Invitation;
-use App\Models\Utilisateur;
 use App\Notifications\InvitationRecue;
 use App\Notifications\RelanceInvitation;
 use App\Support\Prevenir;
@@ -82,13 +81,7 @@ class InvitationController extends Controller
         $nouvelles = $emails->diff($dejaInvitees)->diff($this->emailsOrganisateurs($evenement));
 
         foreach ($nouvelles as $email) {
-            $invitation = new Invitation;
-            $invitation->evenement_id = $evenement->id;
-            $invitation->email = $email;
-            $invitation->utilisateur_id = Utilisateur::where('email', $email)->value('id'); // vide sans compte
-            $invitation->jeton = Str::random(64); // lien personnel secret
-            $invitation->date_envoi = now();
-            $invitation->save();
+            $invitation = $evenement->creerInvitation($email);
 
             Prevenir::personne($email, 'invitation', $evenement->organisateur->prenom.' vous invite à « '.$evenement->titre.' ».',
                 $evenement, new InvitationRecue($evenement, $invitation));

@@ -23,6 +23,7 @@ use App\Http\Controllers\Evenements\PagePubliqueController;
 use App\Http\Controllers\Groupes\GroupeController;
 use App\Http\Controllers\Groupes\MembreController;
 use App\Http\Controllers\Invitations\InvitationController;
+use App\Http\Controllers\Invitations\ParticipationController;
 use App\Http\Controllers\Invitations\ReponseInvitationController;
 use App\Http\Controllers\Notifications\DesinscriptionController;
 use App\Http\Controllers\Notifications\NotificationController;
@@ -98,6 +99,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/evenements/{evenement}/invitations/{invitation}', [InvitationController::class, 'destroy']);
     Route::post('/evenements/{evenement}/invitations/{invitation}/relancer', [InvitationController::class, 'relancer'])->middleware('throttle:30,1'); // INV-06
     Route::post('/evenements/{evenement}/invitations/groupe', [InvitationController::class, 'inviterGroupe']); // GRP-03
+
+    // EVT-02 : un membre du groupe participe à un événement réservé à son groupe
+    Route::post('/evenements/{evenement}/participer', [ParticipationController::class, 'store']);
 
     // Administration (ADM-01 à ADM-04) : réservée au rôle « admin » (middleware EstAdmin)
     Route::prefix('admin')->middleware('admin')->group(function () {

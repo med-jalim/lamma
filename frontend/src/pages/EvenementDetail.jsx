@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, Flag, Images, MessageCircle, Wallet, CalendarPlus, Copy, CopyPlus, ImagePlus, ExternalLink, FileText, ListChecks, MapPin, Pencil, Send, Users, Vote } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Flag, Images, MessageCircle, Wallet, CalendarPlus, Copy, CopyPlus, ImagePlus, ExternalLink, FileText, ListChecks, Lock, MapPin, Pencil, Send, Users, Vote } from 'lucide-react'
 import api from '../api/client'
 import { erreursDesChamps, messageGeneral } from '../api/erreurs'
 import MiseEnPageApp from '../components/MiseEnPageApp'
@@ -10,6 +10,7 @@ import Bouton from '../components/Bouton'
 import Alerte from '../components/Alerte'
 import Champ from '../components/Champ'
 import CoOrganisateurs from '../components/CoOrganisateurs'
+import ParticiperAuGroupe from '../components/evenement/ParticiperAuGroupe'
 import Invites from '../components/evenement/Invites'
 import Taches from '../components/evenement/Taches'
 import Budget from '../components/budget/Budget'
@@ -80,7 +81,12 @@ function PageEvenement() {
     try {
       const reponse = await api.post(`/evenements/${id}/publier`)
       setEvenement({ ...evenement, ...reponse.data.data })
-      setMessage({ type: 'succes', texte: 'Événement publié ! Vous pouvez maintenant inviter vos proches.' })
+      setMessage({
+        type: 'succes',
+        texte: evenement.groupe
+          ? `Événement publié ! Les membres de « ${evenement.groupe.nom} » sont prévenus.`
+          : 'Événement publié ! Vous pouvez maintenant inviter vos proches.',
+      })
       ouvrirOnglet('invites')
     } catch (erreur) {
       setMessage({ type: 'erreur', texte: messageGeneral(erreur) })
@@ -150,14 +156,17 @@ function PageEvenement() {
   // Le budget est partagé entre les organisateurs et les invités qui ont confirmé leur venue (règle C3)
   const participeAuBudget = estOrganisateur || evenement.mon_invitation?.statut === 'confirmee'
 
+  // EVT-02 : un membre du groupe qui n'a pas encore répondu voit l'événement, mais pas les échanges ni l'album
+  const participe = estOrganisateur || Boolean(evenement.mon_invitation)
+
   // Les onglets : un invité ne voit pas la liste des invités
   const onglets = [
     estOrganisateur && { cle: 'invites', libelle: 'Invités', Icone: Users },
     { cle: 'taches', libelle: 'Tâches', Icone: ListChecks },
     statut !== 'brouillon' && { cle: 'sondages', libelle: 'Sondages', Icone: Vote },
     participeAuBudget && statut !== 'brouillon' && { cle: 'budget', libelle: 'Budget', Icone: Wallet },
-    statut !== 'brouillon' && { cle: 'echanges', libelle: 'Échanges', Icone: MessageCircle },
-    statut !== 'brouillon' && { cle: 'album', libelle: 'Album', Icone: Images },
+    participe && statut !== 'brouillon' && { cle: 'echanges', libelle: 'Échanges', Icone: MessageCircle },
+    participe && statut !== 'brouillon' && { cle: 'album', libelle: 'Album', Icone: Images },
     { cle: 'details', libelle: 'Détails', Icone: FileText },
   ].filter(Boolean)
   // Par défaut : les invités pour un organisateur (sauf un brouillon, qu'on ne peut pas encore partager), sinon les tâches
@@ -246,6 +255,12 @@ function PageEvenement() {
                 )}
               </span>
             </li>
+            {evenement.groupe && (
+              <li className="flex items-start gap-3">
+                <Lock size={20} className="mt-0.5 shrink-0 text-orange" />
+                <span className="min-w-0 break-words">Réservé à « {evenement.groupe.nom} »</span>
+              </li>
+            )}
           </ul>
         </div>
 
@@ -318,6 +333,11 @@ function PageEvenement() {
         </div>
       )}
 
+      {/* EVT-02 : membre du groupe, pas encore de réponse */}
+      {!participe && evenement.groupe && ['publie', 'en_cours'].includes(statut) && (
+        <ParticiperAuGroupe evenementId={id} groupe={evenement.groupe} />
+      )}
+
       {/* ADM-02 : un invité peut signaler l'événement à l'équipe Lamma (lien discret, sous sa réponse) */}
       {!estOrganisateur && statut !== 'brouillon' && (
         <>
@@ -346,7 +366,7 @@ function PageEvenement() {
       */}
       {estOrganisateur && (
         <div hidden={onglet !== 'invites'}>
-          <Invites evenementId={id} peutInviter={['publie', 'en_cours'].includes(statut)}
+          <Invites evenementId={id} groupe={evenement.groupe} peutInviter={['publie', 'en_cours'].includes(statut)}
             onChangement={(places) => setEvenement((avant) => ({ ...avant, places_occupees: places }))} />
         </div>
       )}
@@ -354,7 +374,7 @@ function PageEvenement() {
       {/* Tâches (module TAC) : pour les organisateurs et les invités */}
       <div hidden={onglet !== 'taches'}>
         <Taches evenementId={id} categorieId={evenement.categorie.id}
-          peutPrendre={estOrganisateur || Boolean(evenement.mon_invitation)}
+          peutPrendre={participe}
           modifiable={modifiable} />
       </div>
 

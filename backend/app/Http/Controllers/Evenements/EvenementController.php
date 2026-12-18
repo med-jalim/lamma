@@ -27,7 +27,8 @@ class EvenementController extends Controller
     {
         $utilisateur = $request->user();
 
-        // Point de départ : les événements que j'organise, que je co-organise ou auxquels je suis invité
+        // Point de départ : les événements que j'organise, que je co-organise, auxquels je suis invité
+        // ou réservés à un de mes groupes
         // (le « scope » de() est écrit dans le modèle Evenement)
         $requete = Evenement::with('categorie')->de($utilisateur);
 
@@ -37,7 +38,9 @@ class EvenementController extends Controller
                 ->orWhereHas('coOrganisateurs', fn ($co) => $co->where('utilisateur_id', $utilisateur->id)));
         }
         if ($request->role === 'invite') {
-            $requete->whereHas('invitations', fn ($inv) => $inv->where('email', $utilisateur->email));
+            // Tous les autres : j'y suis invité, ou ils sont réservés à un de mes groupes
+            $requete->where('organisateur_id', '!=', $utilisateur->id)
+                ->whereDoesntHave('coOrganisateurs', fn ($co) => $co->where('utilisateur_id', $utilisateur->id));
         }
 
         // Autres filtres, appliqués seulement s'ils sont remplis
@@ -77,7 +80,7 @@ class EvenementController extends Controller
     {
         Gate::authorize('view', $evenement);
 
-        return new EvenementResource($evenement->load('categorie', 'organisateur', 'coOrganisateurs'));
+        return new EvenementResource($evenement->load('categorie', 'organisateur', 'coOrganisateurs', 'groupeReserve'));
     }
 
     // EVT-04 : modifier un événement
@@ -100,6 +103,10 @@ class EvenementController extends Controller
         $evenement->update($request->validated());
 
         $evenement->prevenirSiDateOuLieuChange();
+        // EVT-02 : l'événement déjà publié vient d'être réservé à un (autre) groupe
+        if ($evenement->wasChanged('groupe_id') && $evenement->accepteDesReponses()) {
+            $evenement->prevenirGroupe();
+        }
 
         return new EvenementResource($evenement->load('categorie'));
     }
@@ -140,6 +147,7 @@ class EvenementController extends Controller
         $evenement->statut = 'publie';
         $evenement->jeton_public = Str::random(40); // lien secret, impossible à deviner (EVT-08)
         $evenement->save();
+        $evenement->prevenirGroupe(); // EVT-02 : seulement s'il est réservé à un groupe
 
         return new EvenementResource($evenement->load('categorie'));
     }

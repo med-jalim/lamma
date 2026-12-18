@@ -167,7 +167,7 @@ function GroupeDetail() {
   const textesConfirmation = {
     retirer: { titre: 'Retirer ce membre ?', texte: `${aConfirmer?.membre?.prenom} ne fera plus partie du groupe. Il pourra revenir avec le lien.`, libelle: 'Retirer' },
     quitter: { titre: 'Quitter le groupe ?', texte: 'Vous ne serez plus invité avec ce groupe. Pour revenir, il faudra le lien.', libelle: 'Quitter' },
-    supprimer: { titre: 'Supprimer le groupe ?', texte: 'Le groupe disparaît pour tous ses membres. Les événements déjà créés ne changent pas.', libelle: 'Supprimer' },
+    supprimer: { titre: 'Supprimer le groupe ?', texte: 'Le groupe disparaît pour tous ses membres. Les événements qui lui sont réservés deviennent privés.', libelle: 'Supprimer' },
   }
 
   return (

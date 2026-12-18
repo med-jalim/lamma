@@ -22,7 +22,7 @@ const formulaireVide = {
   titre: '', categorie_id: '', description: '',
   date_debut: '', date_fin: '',
   lieu_nom: '', lieu_adresse: '', lien_carte: '',
-  capacite: '', max_accompagnants: 0, visibilite: 'prive', relances_actives: true,
+  capacite: '', max_accompagnants: 0, visibilite: 'prive', groupe_id: '', relances_actives: true,
 }
 
 // Les étapes de l'assistant : leur titre, leur écran, et les champs qu'elles contiennent
@@ -30,7 +30,7 @@ const etapes = [
   { titre: "L'essentiel", Ecran: EtapeEssentiel, champs: ['titre', 'categorie_id', 'description'] },
   { titre: 'Quand', Ecran: EtapeQuand, champs: ['date_debut', 'date_fin'] },
   { titre: 'Où', Ecran: EtapeOu, champs: ['lieu_nom', 'lieu_adresse', 'lien_carte'] },
-  { titre: 'Invités', Ecran: EtapeInvites, champs: ['capacite', 'max_accompagnants', 'visibilite', 'relances_actives'] },
+  { titre: 'Invités', Ecran: EtapeInvites, champs: ['capacite', 'max_accompagnants', 'visibilite', 'groupe_id', 'relances_actives'] },
   { titre: 'Récapitulatif', Ecran: EtapeRecapitulatif, champs: [] },
 ]
 
@@ -56,6 +56,9 @@ function verifierEtape(numero, formulaire, creation) {
   if (numero === 2 && formulaire.lien_carte && !formulaire.lien_carte.startsWith('http')) {
     erreurs.lien_carte = 'Le lien doit commencer par https://'
   }
+  if (numero === 3 && formulaire.visibilite === 'groupe' && !formulaire.groupe_id) {
+    erreurs.groupe_id = 'Choisissez le groupe qui verra l\'événement.'
+  }
   return erreurs
 }
 
@@ -66,6 +69,8 @@ function EvenementFormulaire() {
 
   const [formulaire, setFormulaire] = useState(formulaireVide)
   const [categories, setCategories] = useState([])
+  const [mesGroupes, setMesGroupes] = useState(null) // null pendant le chargement (EVT-02)
+  const [groupeActuel, setGroupeActuel] = useState(null) // en modification : le groupe déjà choisi
   const [etape, setEtape] = useState(0)
   const [plusLoin, setPlusLoin] = useState(0) // l'étape la plus avancée déjà atteinte
   const [sens, setSens] = useState(1) // 1 = on avance, -1 = on recule (pour l'animation)
@@ -89,11 +94,22 @@ function EvenementFormulaire() {
         }
         rempli.categorie_id = evenement.categorie.id
         setFormulaire(rempli)
+        setGroupeActuel(evenement.groupe)
         setPlusLoin(etapes.length - 1)
         setPret(true)
       })
     }
   }, [id])
+
+  // EVT-02 : mes groupes, relus quand on revient sur cette page (après avoir créé un groupe dans un autre onglet)
+  useEffect(() => {
+    function chargerGroupes() {
+      api.get('/groupes').then((reponse) => setMesGroupes(reponse.data))
+    }
+    chargerGroupes()
+    window.addEventListener('focus', chargerGroupes)
+    return () => window.removeEventListener('focus', chargerGroupes)
+  }, [])
 
   // À chaque changement d'étape : l'écran glisse depuis la droite (ou la gauche si on recule),
   // puis le focus va au titre de l'étape pour les personnes qui naviguent au clavier
@@ -177,6 +193,10 @@ function EvenementFormulaire() {
     }
   }
 
+  // Un co-organisateur n'est pas forcément membre du groupe déjà choisi : on l'ajoute à ses propres groupes
+  const groupeManquant = mesGroupes && groupeActuel && !mesGroupes.some((groupe) => groupe.id === groupeActuel.id)
+  const groupes = groupeManquant ? [groupeActuel, ...mesGroupes] : mesGroupes
+
   const { Ecran } = etapes[etape]
   const derniere = etape === etapes.length - 1
 
@@ -199,21 +219,22 @@ function EvenementFormulaire() {
             <div ref={ecran} className="p-6 sm:p-10">
               {!pret && <SqueletteFormulaire champs={4} />}
               {pret && <Ecran formulaire={formulaire} modifier={modifier} changer={changer}
-                erreurs={erreurs} categories={categories} allerA={allerA} creation={!id} />}
+                erreurs={erreurs} categories={categories} groupes={groupes} allerA={allerA} creation={!id} />}
             </div>
           </div>
 
-          {/* Boutons : collés en bas de l'écran sur téléphone */}
-          <div className="sticky bottom-0 -mx-4 mt-6 flex items-center justify-between gap-3 bg-menthe-pale/95 px-4 py-4 backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:backdrop-blur-none">
+          {/* Boutons : sur téléphone, collés juste au-dessus de la barre du menu (60 px + la barre de l'iPhone) */}
+          <div className="sticky bottom-[calc(60px+env(safe-area-inset-bottom))] -mx-4 mt-6 flex items-center justify-between gap-3 bg-menthe-pale/95 px-4 py-4 backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:backdrop-blur-none">
             {etape > 0 ? (
               <Bouton type="button" variante="secondaire" pleineLargeur={false} onClick={() => allerA(etape - 1)}>
-                <ArrowLeft size={18} /> Retour
+                {/* En modification il y a trois boutons : sur téléphone, celui-ci ne montre que sa flèche */}
+                <ArrowLeft size={18} /> <span className={id ? 'max-sm:sr-only' : ''}>Retour</span>
               </Bouton>
             ) : (
               <Bouton type="button" variante="secondaire" pleineLargeur={false} onClick={() => navigate(-1)}>Annuler</Bouton>
             )}
 
-            <div className="flex gap-3">
+            <div className="flex gap-2 sm:gap-3">
               {/* En modification, on peut enregistrer sans passer par toutes les étapes */}
               {id && !derniere && (
                 <Bouton type="button" variante="secondaire" pleineLargeur={false} onClick={enregistrer} enCours={enCours}>

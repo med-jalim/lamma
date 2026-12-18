@@ -26,6 +26,11 @@ class Groupe extends Model
         static::creating(function (Groupe $groupe) {
             $groupe->jeton_lien = Str::random(48);
         });
+
+        // EVT-02 : avant de supprimer un groupe, les événements qui lui étaient réservés deviennent privés
+        static::deleting(function (Groupe $groupe) {
+            Evenement::where('groupe_id', $groupe->id)->update(['visibilite' => 'prive', 'groupe_id' => null]);
+        });
     }
 
     // Les membres du groupe (APPARTENIR), avec leur rôle et leur date d'adhésion
